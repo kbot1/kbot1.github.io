@@ -32,7 +32,7 @@ header p{margin:2px 0 0;opacity:.85;font-size:16px}
 main{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,40px) max(3vw,12px) 40px}
 .hidden{display:none!important}
 #map{position:relative;width:100%;border-radius:28px;background:radial-gradient(80% 70% at 75% 25%,#2a2f78,transparent 60%),radial-gradient(60% 60% at 15% 85%,#3a1d5c,transparent 60%),var(--sky2);box-shadow:inset 0 0 0 2px rgba(255,255,255,.12)}
-#map>svg{position:absolute;inset:0;width:100%;height:100%}
+#map{padding:10px clamp(8px,2vw,24px) 20px}.sys h3{font-family:"Baloo 2",sans-serif;font-size:clamp(22px,3vw,30px);margin:18px 0 0;color:#fff}.sys h3 small{font-family:Nunito,sans-serif;font-size:15px;color:#ffc23a;margin-left:8px}.sys+.sys{border-top:1px solid rgba(255,255,255,.12)}.smap{position:relative;width:100%}.smap>svg{position:absolute;inset:0;width:100%;height:100%}
 .pl{position:absolute;transform:translate(-50%,-50%);border:0;background:none;padding:0;width:clamp(86px,13%,124px);display:flex;flex-direction:column;align-items:center;text-align:center;border-radius:18px}
 .pl svg{width:78%;height:auto;animation:spin 6s ease-in-out infinite;animation-delay:calc(var(--d)*-0.7s)}
 .pl b{display:block;font-family:"Baloo 2",sans-serif;font-size:15px;line-height:1.1;background:var(--card);color:var(--ink);padding:4px 9px;border-radius:12px;margin-top:2px}
@@ -127,7 +127,7 @@ dialog .row{justify-content:flex-end;margin:0}
 
 <header>
  <div><h1>Les Formules de Feynman</h1><p>Observe le phénomène, puis trouve la formule qui le décrit.</p></div>
- <div class="chest" aria-live="polite"><svg viewBox="0 0 24 24"><use href="#star" fill="#ffc23a"/></svg><span id="total">0 / 27 étoiles</span></div>
+ <div class="chest" aria-live="polite"><svg viewBox="0 0 24 24"><use href="#star" fill="#ffc23a"/></svg><span id="total">0 / 93 étoiles</span></div>
  <button class="whochip hidden" id="whoBtn" type="button"></button>
  <button class="whochip hidden" id="zeroBtn" type="button">Remettre à zéro</button>
 </header>
@@ -143,10 +143,10 @@ dialog .row{justify-content:flex-end;margin:0}
  </section>
  <section id="vMap" class="hidden">
   <div id="map" role="group" aria-label="Carte des planètes"></div>
-  <div class="intro"><svg viewBox="0 0 100 110"><use href="#owl"/></svg><span id="introTxt">Bienvenue dans le cosmos ! Sur chaque planète, une expérience t'attend. Regarde-la bien, joue avec les réglages, puis trouve la formule. Une étoile ouvre la planète suivante.</span></div>
+  <div class="intro"><svg viewBox="0 0 100 110"><use href="#owl"/></svg><span id="introTxt">Bienvenue dans le cosmos ! Sur chaque planète, une expérience t'attend. Regarde-la bien, joue avec les réglages, puis trouve la formule. Choisis un système : une étoile ouvre la planète suivante.</span></div>
   <details class="parents">
    <summary>Le coin des parents</summary>
-   <p>Neuf phénomènes tirés du cours de physique de Richard Feynman (Feynman Lectures on Physics) : chute libre, loi de Newton, gravitation, énergie, oscillateur, réfraction, ondes, loi de Coulomb et E = mc². Chaque planète commence par une animation réglable ; viennent ensuite 5 questions, dont toujours la formule elle-même. Le niveau visé est plutôt collège–lycée ; les explications restent simples.</p>
+   <p>Trente et une formules tirées du cours de physique de Richard Feynman (Feynman Lectures on Physics), réparties en cinq systèmes : le mouvement, les fluides et la chaleur, les ondes et la lumière, l’électricité et le magnétisme, la physique moderne. La première planète de chaque système est ouverte ; les suivantes s’ouvrent avec au moins une étoile sur la précédente. Chaque planète commence par une animation réglable ; viennent ensuite 5 questions, dont toujours la formule elle-même. Le niveau visé est plutôt collège–lycée ; les explications restent simples.</p>
    <p>La progression est gardée dans ce navigateur seulement.</p>
    <div class="row">
     <label class="chk"><input type="checkbox" id="all"> Ouvrir toutes les planètes</label>
@@ -185,7 +185,7 @@ function txt(c,s,x,y,o={}){c.font=`${o.b?800:700} ${o.size||15}px Nunito,sans-se
 const fmt=(n,d=1)=>n.toFixed(d).replace(".",",");
 
 /* ---------- les 9 planètes ---------- */
-const LV=[
+const OLD=[
 {n:"La chute libre",c:"#ff6b4a",ref:"Feynman, vol. I, chap. 8 et 9 (le mouvement, les lois de Newton)",
 obs:"Lâche la balle. Les traces pâles sont prises toutes les 0,25 seconde : regarde comme l'écart entre elles grandit. Essaie aussi sur la Lune.",
 ctrl:`<label>Lieu <select id="pl"><option value="9.8">Sur Terre</option><option value="1.6">Sur la Lune</option></select></label><button class="btn small" id="drop" type="button">Lâcher la balle</button>`,
@@ -352,16 +352,387 @@ q:[["Quelle formule relie l'énergie E et la masse m ?",["E = m c²","E = m c","
 ["Pourquoi le Soleil brille-t-il ?",["il transforme une partie de sa masse en énergie","il brûle du charbon","il renvoie la lumière d'autres étoiles"],"Au cœur du Soleil, des noyaux fusionnent : un peu de masse devient de la lumière et de la chaleur."]]}
 ];
 
-const D=[[100,170],[300,140],[500,175],[700,135],[900,180],[810,440],[600,470],[400,430],[190,465]];
+/* ---------- outils supplémentaires ---------- */
+const R_=(id,lab,min,max,step,v,u="")=>`<label>${lab} <input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${v}"><output id="o_${id}">${String(v).replace(".",",")}</output> ${u}</label>`;
+const O_=(id,lab,o)=>`<label>${lab} <select id="${id}">${o.map(([v,t])=>`<option value="${v}">${t}</option>`).join("")}</select></label>`;
+const cyc=(s,t,T)=>{if(s.t0==null||t-s.t0>T)s.t0=t;return t-s.t0};
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+function springV(c,x,y1,y2,n=12,w=10){c.strokeStyle="#cfd3e0";c.lineWidth=2.5;c.beginPath();c.moveTo(x,y1);for(let i=1;i<n;i++)c.lineTo(x+(i%2?-w:w),y1+(y2-y1)*i/n);c.lineTo(x,y2);c.stroke()}
+function cart(c,x,y,w,col,lab){c.fillStyle=col;c.fillRect(x,y-15,w,30);c.fillStyle="#111a3a";c.beginPath();c.arc(x+9,y+17,6,0,7);c.arc(x+w-9,y+17,6,0,7);c.fill();if(lab)txt(c,lab,x+w/2,y,{al:"center",b:1,col:"#111",size:13})}
+
+const NEW={
+vitesse:{n:"La vitesse",c:"#f97316",ref:"Feynman, vol. I, chap. 8 (le mouvement)",
+obs:"La voiture roule à vitesse constante. Regarde le chronomètre et la distance : de combien de mètres avance-t-elle chaque seconde ?",
+ctrl:R_("v","Vitesse",2,10,1,5,"m/s"),
+draw(c,W,H,t,s){const v=val("v"),sc=(W-80)/50,el=cyc(s,t,50/v+1.5),te=Math.min(el,50/v),x=40+v*te*sc,y=H*.62;
+ c.fillStyle="#2a335e";c.fillRect(0,y,W,46);c.strokeStyle="#ffffff60";c.setLineDash([14,12]);c.lineWidth=2;c.beginPath();c.moveTo(0,y+23);c.lineTo(W,y+23);c.stroke();c.setLineDash([]);
+ for(let m=0;m<=50;m+=10){const X=40+m*sc;c.fillStyle="#a8b3dc";c.fillRect(X-1,y+46,2,10);txt(c,m+" m",X,y+68,{al:"center",size:12,col:"#a8b3dc"})}
+ c.fillStyle="#f97316";c.fillRect(x-56,y-28,56,22);c.fillRect(x-44,y-42,30,16);c.fillStyle="#111a3a";c.beginPath();c.arc(x-44,y-4,7,0,7);c.arc(x-12,y-4,7,0,7);c.fill();
+ txt(c,`temps t = ${fmt(te)} s`,20,26,{b:1});txt(c,`distance d = ${fmt(v*te)} m`,20,50,{b:1,col:"#ffc23a"});txt(c,`v = d / t = ${v} m/s`,W-20,26,{al:"right",b:1})},
+q:[["Quelle formule donne la vitesse v quand on parcourt une distance d pendant un temps t ?",["v = d / t","v = d × t","v = t / d","v = d + t"],"La vitesse, c'est la distance divisée par le temps.",1],
+["Une voiture parcourt 100 km en 2 heures. Sa vitesse moyenne est de…",["50 km/h","200 km/h","100 km/h","2 km/h"],"100 km ÷ 2 h = 50 km/h."],
+["À vitesse constante, en 2 fois plus de temps, on parcourt…",["2 fois plus de distance","la même distance","4 fois plus de distance"],"d = v × t : doubler t double d."],
+["Laquelle de ces unités est une unité de vitesse ?",["m/s","m/s²","N","kg"],"Une vitesse, ce sont des mètres par seconde (ou des km/h)."],
+["Pour parcourir la même distance plus vite, il faut…",["moins de temps","plus de temps","autant de temps"],"v = d / t : à distance égale, plus t est petit, plus v est grande."],
+["Comment calculer la distance si on connaît v et t ?",["d = v × t","d = v / t","d = t / v"],"On multiplie la vitesse par le temps."]]},
+
+poids:{n:"Le poids",c:"#a16207",ref:"Feynman, vol. I, chap. 9 et 12 (les lois de Newton, les forces)",
+obs:"Le même objet est accroché à un ressort sur la Terre et sur la Lune. Change sa masse : lequel des ressorts s'étire le plus ?",
+ctrl:R_("m","Masse de l'objet",1,10,1,5,"kg"),
+draw(c,W,H,t,s){const m=val("m"),sc=(H-150)/98;[[W*.28,"Sur Terre",9.8],[W*.72,"Sur la Lune",1.6]].forEach(([x,n,g])=>{const P=m*g,y2=50+12+P*sc,b=26+m*2.5;
+ c.fillStyle="#3a4a8a";c.fillRect(x-50,30,100,8);springV(c,x,38,y2);c.fillStyle="#a16207";c.fillRect(x-b/2,y2,b,b);txt(c,m+" kg",x,y2+b/2,{al:"center",b:1,col:"#fff",size:12});
+ txt(c,n,x,16,{al:"center",b:1});txt(c,`P = ${fmt(P)} N`,x,H-20,{al:"center",b:1,col:"#ffc23a"})})},
+q:[["Quelle formule donne le poids P d'un objet de masse m ?",["P = m g","P = m / g","P = g / m","P = m + g"],"Le poids est la force de gravité sur l'objet : P = m g.",1],
+["Sur la Lune, ta masse…",["reste la même","est 6 fois plus petite","devient nulle"],"La masse, c'est la quantité de matière : elle ne change pas. C'est le poids qui change."],
+["Sur la Lune, ton poids est environ…",["6 fois plus petit","6 fois plus grand","le même"],"g vaut 1,6 sur la Lune contre 9,8 sur Terre : environ 6 fois moins."],
+["Le poids se mesure en…",["newtons (N)","kilogrammes (kg)","mètres (m)"],"Le poids est une force : il se mesure en newtons."],
+["Sur Terre, le poids d'un objet de 10 kg vaut environ…",["98 N","10 N","1 N","980 N"],"10 × 9,8 = 98 N."],
+["Dans quel sens agit le poids ?",["vers le centre de la Terre","vers le haut","à l'horizontale"],"Le poids attire tout vers le centre de la Terre, c'est-à-dire vers le bas."]]},
+
+choc:{n:"La quantité de mouvement",c:"#0891b2",ref:"Feynman, vol. I, chap. 10 (la conservation de la quantité de mouvement)",
+obs:"Le chariot rouge fonce sur le bleu (1 kg) et ils restent collés. Compare la quantité de mouvement avant et après le choc.",
+ctrl:R_("m1","Masse du chariot rouge",1,4,1,2,"kg"),
+draw(c,W,H,t,s){const m1=val("m1"),v=3,sc=(W-60)/12,w1=.6+.15*m1,tc=(6-.3-w1)/v,v2=m1*v/(m1+1),el=cyc(s,t,tc+(6)/v2+.8),y=H*.55;
+ let x1,x2;if(el<tc){x1=.3+v*el;x2=6}else{x1=6-w1+v2*(el-tc);x2=6+v2*(el-tc)}
+ c.strokeStyle="#ffffff44";c.lineWidth=2;c.beginPath();c.moveTo(10,y+24);c.lineTo(W-10,y+24);c.stroke();
+ cart(c,30+x1*sc,y,w1*sc,"#ef4444",m1+" kg");cart(c,30+x2*sc,y,.75*sc,"#4f8cff","1 kg");
+ txt(c,`Avant : p = ${m1} × 3 = ${m1*3} kg·m/s`,20,26,{b:1});txt(c,`Après : p = (${m1} + 1) × ${fmt(v2,2)} = ${fmt((m1+1)*v2)} kg·m/s`,20,50,{b:1,col:"#ffc23a",size:W<520?12:15})},
+q:[["Quelle formule donne la quantité de mouvement p d'un objet de masse m et de vitesse v ?",["p = m v","p = ½ m v²","p = m / v","p = m + v"],"La quantité de mouvement, c'est la masse fois la vitesse : p = m v.",1],
+["Lors d'un choc, la quantité de mouvement totale…",["se conserve","double","disparaît"],"C'est une des grandes lois de conservation de la physique."],
+["Si la vitesse d'un objet double, sa quantité de mouvement…",["double","quadruple","ne change pas"],"p = m v : elle est proportionnelle à la vitesse."],
+["Quand on tire au canon, le canon recule. Pourquoi ?",["la quantité de mouvement totale doit rester nulle","à cause du bruit","à cause de la gravité"],"Le boulet part en avant, donc le canon part en arrière pour que le total reste nul."],
+["Un chariot de 2 kg roulant à 3 m/s a une quantité de mouvement de…",["6 kg·m/s","1,5 kg·m/s","5 kg·m/s","9 kg·m/s"],"2 × 3 = 6 kg·m/s."],
+["Comment une fusée avance-t-elle dans le vide ?",["en éjectant des gaz vers l'arrière","en poussant sur l'air","en s'appuyant sur les étoiles"],"Les gaz partent en arrière, la fusée part en avant : la quantité de mouvement se conserve."]]},
+
+frottement:{n:"Le frottement",c:"#78716c",ref:"Feynman, vol. I, chap. 12 (les caractéristiques des forces)",
+obs:"Un palet est lancé à la même vitesse sur trois surfaces différentes. Sur laquelle glisse-t-il le plus loin ?",
+ctrl:O_("mu","Surface",[["0.05","Glace (μ = 0,05)"],["0.3","Bois (μ = 0,3)"],["0.8","Caoutchouc (μ = 0,8)"]]),
+draw(c,W,H,t,s){const mu=val("mu"),a=mu*9.8,v0=5,ts=v0/a,el=cyc(s,t,ts+1.5),te=Math.min(el,ts),d=v0*te-.5*a*te*te,v=v0-a*te,sc=(W-80)/30,y=H*.6;
+ c.fillStyle=mu<.1?"#bfe3ff":mu<.5?"#a16207":"#3f3f46";c.fillRect(0,y,W,30);
+ for(let m=0;m<=30;m+=5)txt(c,m+" m",40+m*sc,y+46,{al:"center",size:12,col:"#a8b3dc"});
+ const x=40+d*sc;c.fillStyle="#ef4444";c.beginPath();c.ellipse(x,y-9,22,9,0,0,7);c.fill();
+ if(v>.05)arrow(c,x-24,y-9,x-24-60*mu-12,y-9,"#ffc23a");
+ txt(c,`distance : ${fmt(d)} m`,20,26,{b:1,col:"#ffc23a"});txt(c,`vitesse : ${fmt(Math.max(v,0))} m/s`,20,50,{b:1});if(v>.05)txt(c,"flèche jaune = frottement",W-20,26,{al:"right",size:13,col:"#a8b3dc"})},
+q:[["Quand un objet glisse, quelle formule donne la force de frottement F, si N est la force qui l'appuie sur le sol et μ le coefficient de frottement ?",["F = μ N","F = N / μ","F = μ + N","F = μ N²"],"Le frottement est proportionnel à la force qui appuie : F = μ N.",1],
+["On glisse loin sur la glace parce que…",["le frottement y est très faible","la glace nous pousse","la gravité y est plus faible"],"Sur la glace, μ est tout petit : le frottement freine très peu."],
+["Si la caisse appuie 2 fois plus fort sur le sol, le frottement est…",["2 fois plus grand","2 fois plus petit","le même"],"F = μ N : doubler N double F."],
+["Sans aucun frottement, un palet lancé sur un sol plat…",["glisserait sans jamais s'arrêter","s'arrêterait vite","reviendrait en arrière"],"C'est la première loi de Newton : sans force, la vitesse ne change pas."],
+["Le frottement transforme l'énergie de mouvement en…",["chaleur","masse","électricité"],"Frotte tes mains : elles chauffent !"],
+["Pourquoi les chaussures de foot ont-elles des crampons ?",["pour augmenter le frottement","pour le diminuer","pour être plus légères"],"Plus de frottement, c'est plus d'adhérence pour courir et tourner."]]},
+
+travail:{n:"Le travail",c:"#65a30d",ref:"Feynman, vol. I, chap. 13 et 14 (le travail et l'énergie potentielle)",
+obs:"On pousse une caisse sur 5 mètres. Change la force : regarde le compteur de travail se remplir.",
+ctrl:R_("F","Force",10,50,10,20,"N"),
+draw(c,W,H,t,s){const F=val("F"),el=cyc(s,t,7),d=Math.min(el,5),sc=(W-200)/5,y=H*.6,x=90+d*sc;
+ c.fillStyle="#3a4a8a";c.fillRect(0,y+25,W,H);c.fillStyle="#65a30d";c.fillRect(x,y-25,50,50);
+ arrow(c,x-20-F*1.4,y,x-4,y,"#ff6b4a",5);txt(c,`F = ${F} N`,x-20-F*.7,y-20,{al:"center",b:1,col:"#ff6b4a"});
+ const W_=F*d,bh=H-90,bx=W-60;c.fillStyle="#ffffff18";c.fillRect(bx,30,30,bh);c.fillStyle="#ffc23a";c.fillRect(bx,30+bh*(1-W_/250),30,bh*W_/250);txt(c,"travail",bx+15,H-40,{al:"center",size:12});
+ txt(c,`distance : ${fmt(d)} m`,20,26,{b:1});txt(c,`travail W = ${F} × ${fmt(d)} = ${fmt(W_,0)} J`,20,50,{b:1,col:"#ffc23a"})},
+q:[["Quelle formule donne le travail W d'une force F qui déplace un objet sur une distance d, dans son sens ?",["W = F d","W = F / d","W = F + d","W = ½ F d²"],"Le travail, c'est la force multipliée par la distance : W = F d.",1],
+["Le travail se mesure en…",["joules (J)","newtons (N)","watts (W)"],"Le travail est une énergie : il se mesure en joules."],
+["Avec la même force sur 2 fois plus de distance, le travail…",["double","ne change pas","quadruple"],"W = F d : doubler d double W."],
+["Tu pousses de toutes tes forces un mur qui ne bouge pas. Le travail de ta force est…",["nul","très grand","impossible à calculer"],"La distance parcourue est nulle, donc W = F × 0 = 0. Tu te fatigues quand même !"],
+["Le travail reçu par un objet sert à changer…",["son énergie","sa masse","sa couleur"],"Le travail, c'est de l'énergie transférée à l'objet."],
+["Pousser avec 10 N sur 3 m, c'est un travail de…",["30 J","13 J","3,3 J","300 J"],"10 × 3 = 30 J."]]},
+
+levier:{n:"Le levier",c:"#b45309",ref:"Feynman, vol. I, chap. 4 et 18 (l'énergie, la rotation)",
+obs:"À gauche, 3 kg sont posés à 2 m du point d'appui. Règle la masse et la distance à droite pour trouver l'équilibre.",
+ctrl:R_("m2","Masse de droite",1,6,1,2,"kg")+R_("d2","Distance de droite",0.5,4,0.5,2,"m"),
+draw(c,W,H,t,s){const m2=val("m2"),d2=val("d2"),diff=m2*d2-6,tg=clamp(diff*.04,-.22,.22);s.a=(s.a||0)+(tg-(s.a||0))*Math.min(1,(s.dt||0)*4);
+ const cx=W/2,cy=H*.62,L=Math.min(W*.42,300),sc=L/4;c.fillStyle="#3a4a8a";c.beginPath();c.moveTo(cx,cy);c.lineTo(cx-22,cy+40);c.lineTo(cx+22,cy+40);c.fill();c.fillRect(0,cy+40,W,H);
+ c.save();c.translate(cx,cy);c.rotate(s.a);c.fillStyle="#b45309";c.fillRect(-L,-8,2*L,10);
+ const box=(x,m,col)=>{const b=18+m*4;c.fillStyle=col;c.fillRect(x-b/2,-8-b,b,b);txt(c,m+" kg",x,-8-b/2,{al:"center",b:1,col:"#fff",size:12})};
+ box(-2*sc,3,"#4f8cff");box(d2*sc,m2,"#ef4444");c.restore();
+ txt(c,"gauche : 3 × 2 = 6",20,26,{b:1});txt(c,`droite : ${m2} × ${fmt(d2)} = ${fmt(m2*d2)}`,20,50,{b:1,col:"#ffc23a"});
+ if(Math.abs(diff)<1e-9)txt(c,"Équilibre !",W-20,26,{al:"right",b:1,col:"#4ade80",size:18})},
+q:[["Un levier est en équilibre quand… (F = force, d = distance au point d'appui)",["F₁ d₁ = F₂ d₂","F₁ + d₁ = F₂ + d₂","F₁ / d₁ = F₂ / d₂","F₁ = F₂"],"Les produits force × distance doivent être égaux des deux côtés.",1],
+["Pour soulever un objet lourd avec un levier, on appuie…",["loin du point d'appui","tout près du point d'appui","directement sur l'objet"],"Plus on est loin, moins il faut de force."],
+["Sur une bascule, un adulte de 60 kg assis à 1 m équilibre un enfant de 30 kg placé à…",["2 m","1 m","0,5 m","30 m"],"60 × 1 = 30 × 2."],
+["Le produit force × distance au point d'appui s'appelle…",["le moment de la force","la pression","la puissance"],"C'est le moment : il mesure l'effet de rotation d'une force."],
+["Lequel de ces outils est un levier ?",["une paire de ciseaux","un ressort","une loupe"],"Les deux lames tournent autour de la vis, qui sert de point d'appui."],
+["Archimède aurait dit : « Donnez-moi un point d'appui et…",["je soulèverai le monde »","je volerai »","je trouverai de l'or »"],"Avec un levier assez long, une petite force peut soulever une énorme charge."]]},
+
+pendule:{n:"Le pendule",c:"#0d9488",ref:"Feynman, vol. I, chap. 21 (l'oscillateur harmonique)",
+obs:"Change la longueur du fil et regarde la durée d'un aller-retour. La masse, elle, ne compte pas !",
+ctrl:R_("L","Longueur du fil",0.25,2,0.25,1,"m"),
+draw(c,W,H,t,s){const L=val("L"),T=2*Math.PI*Math.sqrt(L/9.8);s.ph=(s.ph||0)+(s.dt||0)*2*Math.PI/T;
+ const px=W/2,py=24,Lp=30+L*(H-90)/2,th=.4*Math.cos(s.ph),bx=px+Lp*Math.sin(th),by=py+Lp*Math.cos(th);
+ c.fillStyle="#3a4a8a";c.fillRect(px-60,py-10,120,10);c.strokeStyle="#cfd3e0";c.lineWidth=2;c.beginPath();c.moveTo(px,py);c.lineTo(bx,by);c.stroke();ball(c,bx,by,14,"#0d9488");
+ txt(c,`période T = ${fmt(T,2)} s`,W-20,26,{al:"right",b:1,col:"#ffc23a"});txt(c,`L = ${fmt(L,2)} m`,20,26,{b:1})},
+q:[["Quelle formule donne la période T d'un pendule de longueur L ?",["T = 2π √(L / g)","T = 2π √(g / L)","T = 2π L g","T = L / g"],"Plus le fil est long, plus c'est lent : T = 2π √(L / g).",1],
+["Si le fil est 4 fois plus long, la période est…",["2 fois plus longue","4 fois plus longue","la même"],"√4 = 2."],
+["Si on accroche une masse plus lourde, la période…",["ne change pas","augmente","diminue"],"La masse n'apparaît pas dans la formule !"],
+["Sur la Lune (g plus petit), un pendule oscille…",["plus lentement","plus vite","pareil"],"g est sous la fraction : plus il est petit, plus T est grand."],
+["Quel objet utilisait un pendule pour mesurer le temps ?",["une horloge comtoise","un thermomètre","une boussole"],"Le balancier de l'horloge bat toujours au même rythme."],
+["Galilée a remarqué que, pour de petites oscillations, la période d'un pendule…",["ne dépend pas de l'écart de départ","dépend de sa couleur","double à chaque aller-retour"],"Petit ou grand balancement, le rythme reste le même."]]},
+
+cercle:{n:"Le mouvement circulaire",c:"#db2777",ref:"Feynman, vol. I, chap. 7 et 11 (gravitation, vecteurs)",
+obs:"Une balle tourne au bout d'une ficelle. Flèche blanche : la vitesse. Flèche jaune : l'accélération. Vers où pointe-t-elle ?",
+ctrl:R_("v","Vitesse",1,4,1,2,"m/s")+R_("r","Rayon",1,3,0.5,2,"m"),
+draw(c,W,H,t,s){const v=val("v"),r=val("r"),cx=W*.42,cy=H/2,R=r*H*.14;s.th=(s.th||0)+(s.dt||0)*v/r*1.2;
+ const x=cx+R*Math.cos(s.th),y=cy+R*Math.sin(s.th),ux=-Math.sin(s.th),uy=Math.cos(s.th);
+ c.setLineDash([4,6]);c.strokeStyle="#ffffff40";c.beginPath();c.arc(cx,cy,R,0,7);c.stroke();c.setLineDash([]);
+ c.strokeStyle="#cfd3e0";c.lineWidth=2;c.beginPath();c.moveTo(cx,cy);c.lineTo(x,y);c.stroke();c.fillStyle="#fff";c.beginPath();c.arc(cx,cy,4,0,7);c.fill();
+ arrow(c,x,y,x+ux*18*v,y+uy*18*v,"#ffffff",3);const a=v*v/r,La=Math.min(8*a,R-14);arrow(c,x,y,x+(cx-x)/R*La,y+(cy-y)/R*La,"#ffc23a");ball(c,x,y,11,"#db2777");
+ txt(c,`a = v² / r = ${fmt(a,2)} m/s²`,W-20,26,{al:"right",b:1,col:"#ffc23a"})},
+q:[["Quelle formule donne l'accélération a d'un objet qui tourne sur un cercle de rayon r à la vitesse v ?",["a = v² / r","a = v r","a = v / r²","a = r / v"],"C'est l'accélération centripète : a = v² / r.",1],
+["Cette accélération est dirigée…",["vers le centre du cercle","vers l'extérieur","dans le sens de la vitesse"],"Elle courbe sans cesse la trajectoire vers le centre."],
+["Si la vitesse double, l'accélération est…",["multipliée par 4","multipliée par 2","la même"],"Avec v², doubler v multiplie a par 4."],
+["Si la ficelle casse, la balle part…",["tout droit, dans la direction de sa vitesse","vers le centre","en continuant le cercle"],"Sans force, plus rien ne la fait tourner : elle file tout droit."],
+["Dans un virage, ce qui fait tourner la voiture, c'est…",["le frottement des pneus sur la route","le volant tout seul","le vent"],"Sur le verglas, sans frottement, la voiture ne tourne plus."],
+["À vitesse égale, un virage serré (petit rayon) demande…",["plus de force","moins de force","la même force"],"a = v² / r : petit r, grande accélération."]]},
+
+kepler:{n:"Les lois de Kepler",c:"#7c3aed",ref:"Feynman, vol. I, chap. 7 (la théorie de la gravitation)",
+obs:"La Terre (verte) et une autre planète (bleue) tournent autour du Soleil. Éloigne la planète bleue : son année devient-elle plus longue ?",
+ctrl:R_("a","Distance de la planète bleue",1.5,4,0.5,2,"× Terre"),
+draw(c,W,H,t,s){const a=val("a"),cx=W*.4,cy=H/2,k=Math.min(H*.45/4,W*.1),dt=s.dt||0;s.t1=(s.t1||0)+dt*1.6;s.t2=(s.t2||0)+dt*1.6/Math.pow(a,1.5);
+ ball(c,cx,cy,18,"#ffc23a");[[1,s.t1,"#3fae5a"],[a,s.t2,"#4f8cff"]].forEach(([r,th,col])=>{c.setLineDash([4,6]);c.strokeStyle="#ffffff40";c.beginPath();c.arc(cx,cy,r*k,0,7);c.stroke();c.setLineDash([]);ball(c,cx+r*k*Math.cos(th),cy+r*k*Math.sin(th),8,col)});
+ const T=Math.pow(a,1.5);txt(c,"Terre : a = 1, T = 1 an",W-20,26,{al:"right",b:1});txt(c,`Planète : a = ${fmt(a)}, T = ${fmt(T,2)} ans`,W-20,50,{al:"right",b:1,col:"#7fb0ff"});txt(c,"T² / a³ = 1 pour les deux !",W-20,H-22,{al:"right",b:1,col:"#ffc23a"})},
+q:[["Selon la 3e loi de Kepler, la période T d'une planète et sa distance a au Soleil vérifient…",["T² / a³ = constante","T / a = constante","T × a = constante","T² × a³ = constante"],"Le carré de la période est proportionnel au cube de la distance.",1],
+["Plus une planète est loin du Soleil, plus son année est…",["longue","courte","identique"],"Neptune met 165 ans à faire le tour du Soleil !"],
+["Une planète 4 fois plus loin que la Terre a une année d'environ…",["8 ans","4 ans","16 ans","2 ans"],"T² = 4³ = 64, donc T = 8 ans."],
+["D'après Kepler, les orbites des planètes sont des…",["ellipses","carrés","spirales"],"Ce sont des ellipses, des cercles un peu aplatis."],
+["Qui a expliqué les lois de Kepler grâce à la gravitation ?",["Isaac Newton","Kepler lui-même","Albert Einstein"],"Newton a montré qu'elles découlent de F = G m₁ m₂ / r²."],
+["Quelle planète fait le tour du Soleil le plus vite ?",["Mercure","Neptune","Jupiter"],"C'est la plus proche : son année ne dure que 88 jours."]]},
+
+patineuse:{n:"La patineuse",c:"#c026d3",ref:"Feynman, vol. I, chap. 18 et 20 (la rotation)",
+obs:"Vue d'en haut, une patineuse tourne sur elle-même. Ramène ses bras : que fait sa vitesse de rotation ?",
+ctrl:R_("r","Bras tendus",0.2,1,0.2,1,"m"),
+draw(c,W,H,t,s){const r=val("r"),I=1+6*r*r,w=10.5/I;s.th=(s.th||0)+(s.dt||0)*w;const cx=W*.4,cy=H/2,k=Math.min(H*.38,140);
+ c.strokeStyle="#c026d3";c.lineWidth=7;c.lineCap="round";c.beginPath();c.moveTo(cx-Math.cos(s.th)*(20+r*k),cy-Math.sin(s.th)*(20+r*k));c.lineTo(cx+Math.cos(s.th)*(20+r*k),cy+Math.sin(s.th)*(20+r*k));c.stroke();c.lineCap="butt";
+ ball(c,cx,cy,24,"#f0abfc");[1,-1].forEach(sg=>ball(c,cx+sg*Math.cos(s.th)*(20+r*k),cy+sg*Math.sin(s.th)*(20+r*k),8,"#fde68a"));
+ txt(c,`moment d'inertie I = ${fmt(I,2)}`,W-20,26,{al:"right",b:1});txt(c,`vitesse de rotation ω = ${fmt(w,2)} rad/s`,W-20,50,{al:"right",b:1,col:"#ffc23a"});txt(c,"L = I × ω = 10,5 (ne change pas)",W-20,H-22,{al:"right",b:1,size:W<520?12:15})},
+q:[["Le moment cinétique L d'un objet qui tourne (I = moment d'inertie, ω = vitesse de rotation) vaut…",["L = I ω","L = I / ω","L = ½ I ω","L = I + ω"],"C'est l'équivalent de p = m v pour la rotation : L = I ω.",1],
+["Quand la patineuse ramène ses bras, elle tourne…",["plus vite","moins vite","pareil"],"I diminue, donc ω augmente pour que L reste le même."],
+["Pourquoi tourne-t-elle plus vite ?",["son moment cinétique se conserve et son moment d'inertie diminue","elle pousse plus fort sur la glace","l'air la pousse"],"L = I ω reste constant : si I baisse, ω monte."],
+["Le moment d'inertie est plus grand quand la masse est…",["loin de l'axe de rotation","près de l'axe","au centre exact"],"La masse éloignée de l'axe compte beaucoup plus."],
+["Sans frottement, le moment cinétique…",["se conserve","diminue","double"],"Comme la quantité de mouvement, il se conserve."],
+["Un plongeur se met en boule pendant son saut pour…",["tourner plus vite","tomber moins vite","flotter"],"En boule, son moment d'inertie diminue : il fait plus de saltos."]]},
+
+pression:{n:"La pression dans l'eau",c:"#0284c7",ref:"Feynman, vol. II, chap. 40 (l'écoulement de l'eau sèche : l'hydrostatique)",
+obs:"Fais descendre le plongeur et regarde le manomètre : comment la pression change-t-elle avec la profondeur ?",
+ctrl:R_("h","Profondeur",0,40,5,10,"m"),
+draw(c,W,H,t,s){const h=val("h"),top=36,sc=(H-60)/40,p=1+h/10,dy=top+h*sc;s.y=(s.y==null?dy:s.y+(dy-s.y)*Math.min(1,(s.dt||0)*3));
+ c.fillStyle="#0c4a6e";c.fillRect(0,top,W,H);for(let m=0;m<=40;m+=10)txt(c,m+" m",12,top+m*sc,{size:12,col:"#a8b3dc"});
+ const x=W*.4,y=s.y+10;ball(c,x,y,14,"#fbbf24");c.fillStyle="#475569";c.fillRect(x-24,y-8,10,22);
+ for(let k=0;k<8;k++){const a=k*Math.PI/4,L=6+p*3;arrow(c,x+Math.cos(a)*(30+L),y+Math.sin(a)*(30+L),x+Math.cos(a)*20,y+Math.sin(a)*20,"#7dd3fc",2)}
+ for(let k=0;k<5;k++){const by=y-((t*40+k*30)%(y-top+1));ball(c,x+6+Math.sin(t*3+k)*4,by,3,"#e0f2fe")}
+ const bx=W-70,bh=H-80;c.fillStyle="#ffffff18";c.fillRect(bx,30,30,bh);c.fillStyle="#ffc23a";c.fillRect(bx,30+bh*(1-p/5),30,bh*p/5);
+ txt(c,`p = ${fmt(p)} bar`,bx+15,H-30,{al:"center",b:1,col:"#ffc23a"})},
+q:[["Quelle formule donne la pression p à la profondeur h dans l'eau (p₀ = pression de l'air, ρ = masse volumique de l'eau) ?",["p = p₀ + ρ g h","p = p₀ − ρ g h","p = ρ g / h","p = p₀ × h"],"Plus on descend, plus il y a d'eau au-dessus : p = p₀ + ρ g h.",1],
+["Tous les 10 m de profondeur, la pression de l'eau augmente d'environ…",["1 bar","10 bars","0,1 bar"],"10 m d'eau pèsent autant que toute l'atmosphère au-dessus de nous !"],
+["À la surface, la pression de l'air vaut environ…",["1 bar","0 bar","10 bars"],"C'est la pression atmosphérique."],
+["Pourquoi les oreilles font-elles mal au fond de la piscine ?",["la pression de l'eau appuie sur les tympans","l'eau est froide","à cause du chlore"],"Plus on descend, plus l'eau pousse fort sur les tympans."],
+["En général, la pression c'est une force F répartie sur une surface S :",["p = F / S","p = F × S","p = S / F"],"C'est pour ça qu'un clou pointu s'enfonce facilement : petite surface, grande pression."],
+["Pourquoi le bas d'un barrage est-il plus épais que le haut ?",["la pression de l'eau est plus forte en bas","c'est plus joli","l'eau est plus chaude en bas"],"La pression augmente avec la profondeur."]]},
+
+archimede:{n:"La poussée d'Archimède",c:"#0e7490",ref:"Feynman, vol. II, chap. 40 (l'hydrostatique)",
+obs:"Pose différents objets dans l'eau. Lesquels flottent ? Compare la flèche du poids et celle de la poussée.",
+ctrl:O_("rho","Objet",[["0.6","Bois (densité 0,6)"],["0.92","Glace (densité 0,92)"],["7.8","Fer (densité 7,8)"]]),
+draw(c,W,H,t,s){const rho=val("rho"),wl=H*.42,bot=H-20,b=64,x=W*.42;if(s.k!==s.kk){s.kk=s.k;s.y=wl-b-30}
+ const sub=Math.min(rho,1),tgt=rho<1?wl-b*(1-rho):bot-b;s.y+=(tgt-s.y)*Math.min(1,(s.dt||0)*1.5);const y=s.y+(rho<1?2*Math.sin(t*2):0);
+ c.fillStyle="#0c4a6e";c.fillRect(0,wl,W,H);c.fillStyle=rho>5?"#64748b":rho>.8?"#dbeafe":"#a16207";c.fillRect(x-b/2,y,b,b);
+ const imm=clamp((y+b-wl)/b,0,1);arrow(c,x-14,y+b/2,x-14,y+b/2+30*Math.min(rho,2.4),"#ef4444");arrow(c,x+14,y+b/2,x+14,y+b/2-30*imm,"#4ade80");
+ txt(c,"poids",x-24,y+b/2+30*Math.min(rho,2.4)+12,{al:"right",b:1,col:"#ef4444",size:13});txt(c,"poussée",x+24,y+b/2-30*imm-8,{b:1,col:"#4ade80",size:13});
+ txt(c,rho<1?`Il flotte : ${Math.round(rho*100)} % sous l'eau`:"Il coule : il est plus dense que l'eau",W-20,26,{al:"right",b:1,col:"#ffc23a"})},
+init(s){s.k=0;["rho"].forEach(id=>$("#"+id).addEventListener("change",()=>s.k++))},
+q:[["Quelle formule donne la poussée d'Archimède sur un objet qui déplace un volume V d'un liquide de masse volumique ρ ?",["F = ρ V g","F = ρ / (V g)","F = m g h","F = ρ V"],"La poussée est égale au poids du liquide déplacé : F = ρ V g.",1],
+["Un objet flotte quand il est…",["moins dense que l'eau","plus dense que l'eau","plus gros que l'eau"],"S'il est moins dense, la poussée peut compenser son poids avant qu'il soit entièrement sous l'eau."],
+["La glace flotte parce que…",["elle est un peu moins dense que l'eau liquide","elle est froide","elle contient de l'air seulement"],"Densité 0,92 : environ 9/10 de l'iceberg sont cachés sous l'eau."],
+["Un énorme bateau en acier flotte parce que…",["sa coque creuse déplace beaucoup d'eau","l'acier est plus léger que l'eau","la mer le repousse par magie"],"Avec l'air à l'intérieur, le bateau est en moyenne moins dense que l'eau."],
+["La poussée d'Archimède est égale au poids…",["du liquide déplacé","de l'objet, toujours","de l'air au-dessus"],"C'est l'énoncé du principe d'Archimède."],
+["On flotte plus facilement dans la mer Morte parce que son eau est…",["plus dense (très salée)","plus chaude","moins profonde"],"Plus ρ est grand, plus la poussée est forte."]]},
+
+gaz:{n:"Les gaz parfaits",c:"#ea580c",ref:"Feynman, vol. I, chap. 39 (la théorie cinétique des gaz)",
+obs:"Des molécules s'agitent dans une boîte. Chauffe le gaz ou écrase la boîte : que devient la pression ?",
+ctrl:R_("T","Température",100,600,100,300,"K")+R_("V","Volume",0.5,1,0.25,1,""),
+draw(c,W,H,t,s){const T=val("T"),V=val("V"),bw=W*.55*V,bh=H-60,x0=30,y0=30,sp=.35*Math.sqrt(T/300),dt=s.dt||0;
+ if(!s.p)s.p=Array.from({length:40},(_,i)=>{const a=i*2.4;return{x:Math.random(),y:Math.random(),vx:Math.cos(a),vy:Math.sin(a)}});
+ c.strokeStyle="#cfd3e0";c.lineWidth=3;c.strokeRect(x0,y0,bw,bh);c.fillStyle="#475569";c.fillRect(x0+bw,y0-6,10,bh+12);
+ s.p.forEach(q=>{q.x+=q.vx*sp*dt*(.55*W/bw);q.y+=q.vy*sp*dt*1.6;if(q.x<0||q.x>1){q.vx*=-1;q.x=clamp(q.x,0,1)}if(q.y<0||q.y>1){q.vy*=-1;q.y=clamp(q.y,0,1)}ball(c,x0+6+q.x*(bw-12),y0+6+q.y*(bh-12),5,T>400?"#f97316":"#60a5fa")});
+ const p=(T/300)/V,bx=W-60,gh=H-90;c.fillStyle="#ffffff18";c.fillRect(bx,30,30,gh);c.fillStyle="#ffc23a";c.fillRect(bx,30+gh*(1-p/4),30,gh*p/4);
+ txt(c,"pression",bx+15,H-40,{al:"center",size:12});txt(c,`× ${fmt(p,2)}`,bx+15,H-20,{al:"center",b:1,col:"#ffc23a"})},
+q:[["Quelle formule relie la pression p, le volume V, le nombre de molécules N et la température T d'un gaz ?",["p V = N k T","p = N k T V","p V = N / (k T)","p + V = N k T"],"C'est la loi des gaz parfaits : p V = N k T.",1],
+["Si on chauffe un gaz dans une boîte fermée, sa pression…",["augmente","diminue","ne change pas"],"Les molécules vont plus vite et frappent plus fort les parois."],
+["Si on écrase le gaz dans un volume 2 fois plus petit (même température), la pression…",["double","est divisée par 2","ne change pas"],"p = N k T / V : V divisé par 2, p multipliée par 2."],
+["Quand la température monte, les molécules vont…",["plus vite","moins vite","pareil"],"La température mesure l'agitation des molécules."],
+["D'où vient la pression d'un gaz ?",["des chocs des molécules sur les parois","du poids du gaz seulement","de la couleur du gaz"],"Des milliards de petits chocs par seconde poussent sur les parois."],
+["Un ballon gonflé se ratatine un peu au froid parce que…",["ses molécules ralentissent et poussent moins fort","l'air s'échappe à travers le froid","le caoutchouc fond"],"Moins de température, moins de pression à l'intérieur."]]},
+
+reflexion:{n:"La réflexion",c:"#94a3b8",ref:"Feynman, vol. I, chap. 26 (l'optique : le principe du temps minimal)",
+obs:"Un rayon de lumière frappe un miroir. Change l'angle d'arrivée et compare-le à l'angle de départ.",
+ctrl:R_("i","Angle d'arrivée",0,80,5,40,"°"),
+draw(c,W,H,t,s){const i=val("i")*Math.PI/180,px=W/2,py=H*.8,L=Math.min(W*.45,H*.72);
+ c.fillStyle="#cbd5e1";c.fillRect(W*.1,py,W*.8,6);c.strokeStyle="#64748b";for(let x=W*.1;x<W*.9;x+=12){c.beginPath();c.moveTo(x,py+6);c.lineTo(x-8,py+16);c.stroke()}
+ c.setLineDash([5,6]);c.strokeStyle="#ffffff70";c.lineWidth=1.5;c.beginPath();c.moveTo(px,py);c.lineTo(px,py-L);c.stroke();c.setLineDash([]);
+ const sx=px-L*Math.sin(i),sy=py-L*Math.cos(i),ex=px+L*Math.sin(i),ey=sy;c.strokeStyle="#ffc23a";c.lineWidth=4;c.beginPath();c.moveTo(sx,sy);c.lineTo(px,py);c.lineTo(ex,ey);c.stroke();
+ const u=(t%2.4)/2.4,qx=u<.5?sx+(px-sx)*u*2:px+(ex-px)*(u-.5)*2,qy=u<.5?sy+(py-sy)*u*2:py+(ey-py)*(u-.5)*2;ball(c,qx,qy,7,"#fff6c8");
+ c.strokeStyle="#fff";c.lineWidth=2;c.beginPath();c.arc(px,py,40,-Math.PI/2-i,-Math.PI/2);c.stroke();c.beginPath();c.arc(px,py,46,-Math.PI/2,-Math.PI/2+i);c.stroke();
+ txt(c,`i = ${Math.round(i*180/Math.PI)}°`,20,26,{b:1});txt(c,`r = ${Math.round(i*180/Math.PI)}°`,W-20,26,{al:"right",b:1,col:"#ffc23a"})},
+q:[["Sur un miroir, quelle relation lie l'angle d'incidence i et l'angle de réflexion r ?",["i = r","i = 2 r","i + r = 90°","r = 0"],"La lumière repart avec le même angle qu'à l'arrivée : i = r.",1],
+["Ces angles se mesurent par rapport à…",["la normale (la perpendiculaire au miroir)","la surface du miroir","l'horizon"],"On mesure toujours à partir de la normale, la ligne pointillée."],
+["Si le rayon arrive à 30°, il repart à…",["30°","60°","90°"],"i = r."],
+["Si le rayon arrive perpendiculairement au miroir, il…",["repart sur lui-même","traverse le miroir","disparaît"],"i = 0, donc r = 0 : il revient en arrière."],
+["Dans un miroir, ta main droite semble être…",["une main gauche","plus grande","la tête en bas"],"Le miroir inverse l'avant et l'arrière, ce qui échange droite et gauche."],
+["Feynman montre que la réflexion suit aussi le principe du chemin…",["le plus rapide","le plus long","au hasard"],"Parmi tous les trajets qui touchent le miroir, la lumière prend le plus rapide."]]},
+
+lentille:{n:"Les lentilles",c:"#38bdf8",ref:"Feynman, vol. I, chap. 27 (l'optique géométrique)",
+obs:"Une lentille forme l'image d'une flèche. Approche ou éloigne la flèche : où se forme l'image, et dans quel sens ?",
+ctrl:R_("p","Distance de l'objet",1,6,0.5,4,"cm"),
+draw(c,W,H,t,s){const p=val("p"),f=2,u=Math.min(W/15,52),ax=H/2,lx=W/2,ox=lx-p*u,oh=Math.min(56,H*.2),q=Math.abs(p-f)<1e-9?Infinity:1/(1/f-1/p);
+ c.strokeStyle="#ffffff50";c.lineWidth=1;c.beginPath();c.moveTo(0,ax);c.lineTo(W,ax);c.stroke();
+ c.fillStyle="#7dd3fc55";c.beginPath();c.ellipse(lx,ax,10,H*.4,0,0,7);c.fill();[-f,f].forEach(k=>{c.fillStyle="#fff";c.beginPath();c.arc(lx+k*u,ax,3,0,7);c.fill();txt(c,"F",lx+k*u,ax+16,{al:"center",size:13})});
+ arrow(c,ox,ax,ox,ax-oh,"#4ade80",4);
+ const ray=(x1,y1,x2,y2,ext)=>{c.strokeStyle="#ffc23a";c.lineWidth=2;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);const dx=x2-x1,dy=y2-y1,k=ext;c.lineTo(x2+dx*k,y2+dy*k);c.stroke()};
+ c.strokeStyle="#ffc23a";c.lineWidth=2;c.beginPath();c.moveTo(ox,ax-oh);c.lineTo(lx,ax-oh);c.stroke();ray(lx,ax-oh,lx+f*u,ax,8);ray(ox,ax-oh,lx,ax,8);
+ if(q===Infinity)txt(c,"objet au foyer : l'image est à l'infini",W-20,26,{al:"right",b:1,col:"#ffc23a"});
+ else if(q>0){const ih=-oh*q/p,ix=lx+q*u;if(ix<W)arrow(c,ix,ax,ix,ax-ih,"#ff6b4a",4);txt(c,`image réelle, renversée, à q = ${fmt(q)} cm`,W-20,26,{al:"right",b:1,col:"#ffc23a",size:W<520?12:15})}
+ else{const ih=-oh*q/p,ix=lx+q*u;c.setLineDash([4,5]);c.strokeStyle="#ff6b4a";c.beginPath();c.moveTo(lx,ax-oh);c.lineTo(ix,ax-ih);c.moveTo(lx,ax);c.lineTo(ix,ax-ih);c.stroke();c.setLineDash([]);arrow(c,ix,ax,ix,ax-ih,"#ff6b4aaa",3);txt(c,"image virtuelle et droite : effet loupe",W-20,26,{al:"right",b:1,col:"#ffc23a",size:W<520?12:15})}
+ txt(c,`f = 2 cm   p = ${fmt(p)} cm`,20,H-20,{b:1})},
+q:[["Pour une lentille convergente de distance focale f, quelle formule relie la distance de l'objet p et celle de l'image q ?",["1/f = 1/p + 1/q","f = p + q","1/f = p + q","f = p × q"],"C'est la formule de conjugaison : 1/f = 1/p + 1/q.",1],
+["Un rayon parallèle à l'axe ressort de la lentille en passant par…",["le foyer","le centre de la lentille","nulle part"],"C'est la définition du foyer."],
+["Un rayon qui passe par le centre de la lentille…",["n'est pas dévié","est renvoyé en arrière","s'arrête"],"Au centre, la lentille est comme une vitre fine."],
+["L'image d'un objet très lointain (une étoile) se forme…",["au foyer","sur la lentille","à l'infini"],"Si p est immense, 1/p ≈ 0, donc q = f."],
+["Si l'objet est plus près que le foyer, la lentille sert de…",["loupe","miroir","prisme"],"On voit alors une image agrandie et droite."],
+["Dans l'œil, la lentille s'appelle…",["le cristallin","la pupille","la rétine"],"Le cristallin forme l'image sur la rétine."]]},
+
+doppler:{n:"L'effet Doppler",c:"#f43f5e",ref:"Feynman, vol. I, chap. 34 (effets relativistes du rayonnement : l'effet Doppler)",
+obs:"L'ambulance avance en émettant des ondes sonores. Regarde les cercles : sont-ils plus serrés devant ou derrière elle ?",
+ctrl:R_("v","Vitesse de l'ambulance",0,0.8,0.2,0.4,"× vitesse du son"),
+draw(c,W,H,t,s){const v=val("v"),cs=110,f=1.6,y=H/2;if(s.t0==null||s.k!==s.kk){s.t0=t;s.w=[];s.kk=s.k;s.last=-1}
+ let el=t-s.t0,x=W*.12+v*cs*el;if(x>W*.88||el>12){s.t0=t;s.w=[];el=0;x=W*.12;s.last=-1}
+ const n=Math.floor(el*f);if(n>s.last){s.last=n;s.w.push([x,t])}
+ s.w=s.w.filter(([x0,t0])=>(t-t0)*cs<W*1.2);s.w.forEach(([x0,t0])=>{const r=(t-t0)*cs;c.strokeStyle=`rgba(244,63,94,${Math.max(.15,1-r/W)})`;c.lineWidth=2;c.beginPath();c.arc(x0,y,r,0,7);c.stroke()});
+ c.fillStyle="#fff";c.fillRect(x-24,y-12,48,24);c.fillStyle="#f43f5e";c.fillRect(x-4,y-10,8,20);c.fillRect(x-10,y-4,20,8);
+ txt(c,`devant : son × ${fmt(1/(1-v),2)} (plus aigu)`,W-20,24,{al:"right",b:1,col:"#ffc23a",size:W<520?12:15});txt(c,`derrière : son × ${fmt(1/(1+v),2)} (plus grave)`,20,H-20,{b:1,size:W<520?12:15})},
+init(s){s.k=0;$("#v").addEventListener("input",()=>s.k++)},
+q:[["Une source de fréquence f s'approche de toi à la vitesse v (c = vitesse du son). Quelle fréquence f' entends-tu ?",["f' = f × c / (c − v)","f' = f × (c − v) / c","f' = f + v","f' = f / v"],"Les ondes sont tassées devant la source : la fréquence perçue augmente.",1],
+["Quand l'ambulance s'approche, sa sirène paraît…",["plus aiguë","plus grave","identique"],"Les ondes arrivent plus serrées : la fréquence est plus haute."],
+["Quand elle s'éloigne, sa sirène paraît…",["plus grave","plus aiguë","identique"],"Derrière, les ondes sont étirées : la fréquence baisse."],
+["Devant une source qui avance, les ondes sont…",["plus serrées","plus espacées","identiques"],"La source rattrape un peu ses propres ondes."],
+["La lumière des galaxies lointaines est décalée vers le rouge. Cela veut dire qu'elles…",["s'éloignent de nous","s'approchent de nous","sont immobiles"],"Vers le rouge, c'est une fréquence plus basse : la source s'éloigne. C'est un indice de l'expansion de l'Univers."],
+["Les radars de vitesse sur la route utilisent…",["l'effet Doppler","la loi d'Ohm","la gravitation"],"Le radar mesure le décalage de fréquence de l'onde renvoyée par la voiture."]]},
+
+ohm:{n:"La loi d'Ohm",c:"#eab308",ref:"Feynman, vol. II (circuits électriques, chap. 22–23)",
+obs:"Une pile fait circuler le courant dans une lampe. Change la tension et la résistance : regarde la vitesse des électrons et l'éclat de la lampe.",
+ctrl:R_("U","Tension de la pile",1.5,12,1.5,6,"V")+O_("R","Résistance",[["2","2 Ω"],["4","4 Ω"],["8","8 Ω"]]),
+draw(c,W,H,t,s){const U=val("U"),R=val("R"),I=U/R,x1=60,y1=50,x2=W-60,y2=H-50,P=2*((x2-x1)+(y2-y1));s.o=((s.o||0)+(s.dt||0)*I*28)%P;
+ c.strokeStyle="#cfd3e0";c.lineWidth=3;c.strokeRect(x1,y1,x2-x1,y2-y1);
+ c.fillStyle="#0e1636";c.fillRect(x1-14,H/2-24,28,48);c.fillStyle="#e9edff";c.fillRect(x1-14,H/2-10,28,4);c.fillRect(x1-8,H/2+6,16,4);txt(c,U+" V",x1+18,H/2,{b:1,size:13});
+ const glow=Math.min(1,I/6);c.fillStyle=`rgba(255,220,80,${.15+.8*glow})`;c.beginPath();c.arc(x2,H/2,18+glow*14,0,7);c.fill();c.strokeStyle="#fff";c.beginPath();c.arc(x2,H/2,16,0,7);c.stroke();
+ const pt=d=>{d=(d+P)%P;const a=x2-x1,b=y2-y1;if(d<a)return[x1+d,y1];d-=a;if(d<b)return[x2,y1+d];d-=b;if(d<a)return[x2-d,y2];d-=a;return[x1,y2-d]};
+ for(let k=0;k<26;k++){const [x,y]=pt(s.o+k*P/26);ball(c,x,y,4,"#60a5fa")}
+ txt(c,`I = U / R = ${fmt(U)} / ${R} = ${fmt(I,2)} A`,W/2,24,{al:"center",b:1,col:"#ffc23a"})},
+q:[["Quelle formule relie la tension U, la résistance R et l'intensité du courant I ?",["U = R I","U = R / I","U = I / R","U = R + I"],"C'est la loi d'Ohm : U = R I.",1],
+["Si la tension double (même résistance), l'intensité…",["double","est divisée par 2","ne change pas"],"I = U / R : U double, I double."],
+["Avec une résistance plus grande, le courant…",["diminue","augmente","ne change pas"],"La résistance freine le passage des électrons."],
+["L'unité de la résistance est…",["l'ohm (Ω)","le volt (V)","l'ampère (A)"],"Elle porte le nom de Georg Ohm."],
+["L'unité de l'intensité du courant est…",["l'ampère (A)","le volt (V)","le watt (W)"],"Elle porte le nom d'André-Marie Ampère."],
+["Une pile de 9 V branchée sur une résistance de 3 Ω donne un courant de…",["3 A","27 A","12 A","0,33 A"],"I = 9 / 3 = 3 A."]]},
+
+lorentz:{n:"La force magnétique",c:"#22d3ee",ref:"Feynman, vol. II, chap. 1 et 13 (électromagnétisme, magnétostatique)",
+obs:"Une particule chargée entre dans un champ magnétique (les petits ronds). Change sa vitesse et sa charge : quelle trajectoire suit-elle ?",
+ctrl:R_("v","Vitesse",1,3,0.5,2,"")+O_("q","Charge",[["1","positive (+)"],["-1","négative (−)"]]),
+draw(c,W,H,t,s){const v=val("v"),q=val("q"),cx=W*.45,cy=H/2,R=v*Math.min(W,H)*.13;s.th=(s.th||0)+(s.dt||0)*1.3*q;
+ c.strokeStyle="#ffffff30";c.lineWidth=1;for(let x=20;x<W;x+=40)for(let y=20;y<H;y+=40){c.beginPath();c.arc(x,y,5,0,7);c.stroke();c.fillStyle="#ffffff40";c.fillRect(x-1,y-1,2,2)}
+ c.setLineDash([4,6]);c.strokeStyle="#ffffff50";c.beginPath();c.arc(cx,cy,R,0,7);c.stroke();c.setLineDash([]);
+ const x=cx+R*Math.cos(s.th),y=cy+R*Math.sin(s.th),ux=-Math.sin(s.th)*q,uy=Math.cos(s.th)*q;arrow(c,x,y,x+ux*16*v,y+uy*16*v,"#fff",3);arrow(c,x,y,x+(cx-x)/R*40,y+(cy-y)/R*40,"#ffc23a");
+ ball(c,x,y,10,q>0?"#ef4444":"#3b82f6");txt(c,q>0?"+":"−",x,y+1,{al:"center",b:1,col:"#fff"});
+ txt(c,"champ B (sort de l'écran)",20,H-18,{size:13,col:"#a8b3dc"});txt(c,"F = q v B (flèche jaune)",W-20,24,{al:"right",b:1,col:"#ffc23a"})},
+q:[["Quelle formule donne la force magnétique F sur une charge q qui va à la vitesse v perpendiculairement à un champ B ?",["F = q v B","F = q B / v","F = q + v + B","F = q v / B"],"C'est la force de Lorentz : F = q v B.",1],
+["Cette force est toujours…",["perpendiculaire à la vitesse","dans le sens de la vitesse","opposée à la vitesse"],"Elle courbe la trajectoire sans changer la vitesse."],
+["Dans un champ magnétique uniforme, une particule chargée décrit…",["un cercle","une ligne droite","un carré"],"La force toujours vers le centre fait tourner la particule en rond."],
+["Une charge immobile dans un champ magnétique…",["ne subit aucune force magnétique","est fortement attirée","explose"],"v = 0, donc F = q × 0 × B = 0."],
+["Changer le signe de la charge…",["la fait tourner dans l'autre sens","ne change rien","l'arrête"],"F change de sens quand q change de signe."],
+["Les aurores boréales sont dues à des particules venues du Soleil…",["guidées par le champ magnétique de la Terre","chauffées par la Lune","réfléchies par la glace"],"Le champ magnétique terrestre les dirige vers les pôles, où elles font briller l'air."]]},
+
+faraday:{n:"L'induction",c:"#a3e635",ref:"Feynman, vol. II, chap. 17 (les lois de l'induction)",
+obs:"Un aimant fait des allers-retours dans une bobine. Change sa vitesse : quand la lampe brille-t-elle ? Et quand l'aimant s'arrête ?",
+ctrl:R_("sp","Vitesse de l'aimant",0,3,0.5,1.5,""),
+draw(c,W,H,t,s){const sp=val("sp");s.ph=(s.ph||0)+(s.dt||0)*sp*1.6;const cy=H*.42,A=W*.12,mx=W*.3+A*Math.sin(s.ph),vx=Math.cos(s.ph)*sp,cx0=W*.52,cx1=W*.72;
+ c.fillStyle="#ef4444";c.fillRect(mx-70,cy-16,60,32);c.fillStyle="#3b82f6";c.fillRect(mx-10,cy-16,60,32);txt(c,"S",mx-40,cy,{al:"center",b:1});txt(c,"N",mx+20,cy,{al:"center",b:1});
+ c.strokeStyle="#f59e0b";c.lineWidth=3;for(let x=cx0;x<=cx1;x+=12){c.beginPath();c.ellipse(x,cy,6,34,0,0,7);c.stroke()}
+ c.strokeStyle="#cfd3e0";c.lineWidth=2;c.beginPath();c.moveTo(cx0,cy+34);c.lineTo(cx0,H-40);c.lineTo(cx1,H-40);c.lineTo(cx1,cy+34);c.stroke();
+ const e=Math.abs(vx)/3,bx=(cx0+cx1)/2,by=H-40;c.fillStyle=`rgba(255,220,80,${.1+.85*e})`;c.beginPath();c.arc(bx,by,12+e*14,0,7);c.fill();c.strokeStyle="#fff";c.beginPath();c.arc(bx,by,11,0,7);c.stroke();
+ const gx=W-70,gy=H*.45;c.strokeStyle="#cfd3e0";c.beginPath();c.arc(gx,gy,34,Math.PI,0);c.stroke();arrow(c,gx,gy,gx+30*Math.sin(clamp(vx/3,-1,1)*1.2),gy-30*Math.cos(clamp(vx/3,-1,1)*1.2),"#ffc23a",3);
+ txt(c,"tension induite",gx,gy+18,{al:"center",size:12});txt(c,sp?"La lampe brille quand l'aimant bouge vite":"Aimant immobile : rien ne se passe",20,24,{b:1,col:"#ffc23a"})},
+q:[["Selon la loi de Faraday, la tension induite e dans une bobine dépend de la variation du flux magnétique Φ :",["e = − dΦ / dt","e = Φ × t","e = Φ / t²","e = Φ"],"Ce qui compte, c'est la vitesse à laquelle le flux change : e = − dΦ / dt.",1],
+["Si l'aimant reste immobile dans la bobine, la lampe…",["reste éteinte","brille fort","clignote"],"Le flux ne change pas, donc pas de tension induite."],
+["Si on bouge l'aimant plus vite, la tension induite…",["augmente","diminue","ne change pas"],"Le flux change plus vite, la tension est plus grande."],
+["Quand on retire l'aimant au lieu de l'enfoncer, le courant…",["change de sens","s'arrête pour toujours","double"],"L'aiguille part de l'autre côté : c'est le signe moins de la formule."],
+["Quelle machine utilise ce principe ?",["la dynamo d'un vélo ou l'alternateur d'une centrale","un thermomètre","une loupe"],"Presque toute notre électricité est produite par induction."],
+["Qui a découvert l'induction en 1831 ?",["Michael Faraday","Isaac Newton","Blaise Pascal"],"Faraday était un expérimentateur de génie."]]},
+
+temps:{n:"Le temps qui ralentit",c:"#818cf8",ref:"Feynman, vol. I, chap. 15 (la théorie de la relativité restreinte)",
+obs:"Deux horloges à lumière : un éclair rebondit entre deux miroirs. Celle du bas file à grande vitesse : sa lumière fait un trajet en zigzag, plus long. Laquelle compte le plus de tics ?",
+ctrl:R_("v","Vitesse de l'horloge du bas",0,0.9,0.1,0.6,"× c"),
+draw(c,W,H,t,s){const v=val("v"),g=1/Math.sqrt(1-v*v),P=1.2,hh=H*.3;if(s.t0==null||s.k!==s.kk){s.t0=t;s.kk=s.k}const el=t-s.t0;
+ const tri=u=>{u=u%1;return u<.5?u*2:2-u*2};
+ const clock=(x,y,u)=>{c.fillStyle="#cbd5e1";c.fillRect(x-22,y,44,5);c.fillRect(x-22,y+hh,44,5);ball(c,x,y+5+(hh-5)*(1-tri(u)),6,"#fff6c8")};
+ clock(W*.15,16,el/P);const xb=W*.3+((el*v*150)%(W*.65));clock(xb,H/2+6,el/(P*g));
+ txt(c,`horloge immobile : ${Math.floor(el/P*2)} tics`,W-20,30,{al:"right",b:1});txt(c,`horloge rapide : ${Math.floor(el/(P*g)*2)} tics`,W-20,H/2+20,{al:"right",b:1,col:"#ffc23a"});txt(c,`le temps ralentit d'un facteur ${fmt(g,2)}`,W-20,H-16,{al:"right",b:1,col:"#ffc23a",size:W<520?12:15})},
+init(s){s.k=0;$("#v").addEventListener("input",()=>s.k++)},
+q:[["Pour une horloge qui file à la vitesse v, quelle durée t' mesure-t-on pour un tic qui dure t au repos ?",["t' = t / √(1 − v²/c²)","t' = t × √(1 − v²/c²)","t' = t + v","t' = t × c / v"],"C'est la dilatation du temps : t' = t / √(1 − v²/c²), plus long que t.",1],
+["Vue par quelqu'un qui la regarde passer, une horloge très rapide…",["retarde","avance","s'arrête"],"Ses tics sont plus espacés : son temps s'écoule plus lentement."],
+["Cet effet devient important quand la vitesse approche…",["celle de la lumière","celle du son","100 km/h"],"Pour nos vitesses de tous les jours, l'effet est minuscule."],
+["Des particules venues de l'espace (les muons) atteignent le sol alors qu'elles devraient disparaître bien avant. Pourquoi ?",["elles vont si vite que leur temps ralentit","elles sont très lourdes","le vent les pousse"],"Feynman prend cet exemple : vu du sol, leur horloge interne tourne au ralenti."],
+["Les satellites GPS doivent corriger leurs horloges à cause…",["de la relativité","de la pluie","des marées"],"Sans cette correction, le GPS se tromperait de plusieurs kilomètres par jour."],
+["À 87 % de la vitesse de la lumière, le temps ralentit d'un facteur…",["2","10","1,01"],"1 / √(1 − 0,87²) ≈ 2."]]},
+
+photon:{n:"Le photon",c:"#a855f7",ref:"Feynman, vol. III, chap. 1 et 2 (le comportement quantique)",
+obs:"Des grains de lumière (photons) frappent un métal. Change la couleur : avec quelle lumière le métal éjecte-t-il des électrons ?",
+ctrl:O_("f","Lumière",[["430","rouge"],["560","verte"],["650","bleue"],["900","ultraviolette"]]),
+draw(c,W,H,t,s){const f=val("f"),E=4.136e-3*f,col={430:"#ef4444",560:"#22c55e",650:"#3b82f6",900:"#c084fc"}[f],mx=W*.68,dt=s.dt||0;
+ if(!s.ph||s.k!==s.kk){s.ph=[];s.el=[];s.kk=s.k;s.nx=t}
+ if(t>=s.nx){s.ph.push({x:60,y:H*.3+Math.random()*H*.4});s.nx=t+.45}
+ s.ph.forEach(p=>p.x+=dt*220);s.ph=s.ph.filter(p=>{if(p.x>=mx){if(E>2.5)s.el.push({x:mx+6,y:p.y,vx:60+90*Math.sqrt(E-2.5),vy:-20-Math.random()*40});return false}return true});
+ s.el.forEach(e=>{e.x+=e.vx*dt;e.y+=e.vy*dt});s.el=s.el.filter(e=>e.x<W&&e.y>0);
+ c.fillStyle="#475569";c.fillRect(mx,30,18,H-60);c.fillStyle="#fde68a";c.beginPath();c.arc(36,H/2,22,0,7);c.fill();
+ s.ph.forEach(p=>{c.strokeStyle=col;c.lineWidth=3;c.beginPath();for(let k=0;k<=24;k++){const x=p.x-24+k,y=p.y+6*Math.sin(k*f/950);k?c.lineTo(x,y):c.moveTo(x,y)}c.stroke()});
+ s.el.forEach(e=>{ball(c,e.x,e.y,5,"#facc15");txt(c,"e⁻",e.x+8,e.y-8,{size:11})});
+ txt(c,`E = h f = ${fmt(E,2)} eV`,W-20,24,{al:"right",b:1,col:"#ffc23a"});txt(c,"seuil du métal : 2,5 eV",W-20,H-18,{al:"right",size:13});txt(c,E>2.5?"des électrons sont éjectés !":"pas assez d'énergie : rien ne sort",20,H-18,{b:1,size:W<520?12:15})},
+init(s){s.k=0;$("#f").addEventListener("change",()=>s.k++)},
+q:[["Quelle formule donne l'énergie E d'un photon de fréquence f (h = constante de Planck) ?",["E = h f","E = h / f","E = f / h","E = h f²"],"L'énergie d'un grain de lumière est proportionnelle à sa fréquence : E = h f.",1],
+["Quel photon transporte le plus d'énergie ?",["un photon bleu","un photon rouge","ils sont identiques"],"Le bleu a une fréquence plus grande que le rouge."],
+["Même avec une lumière rouge très intense, le métal n'éjecte aucun électron. Pourquoi ?",["chaque photon rouge n'a pas assez d'énergie","la lumière est trop faible","le métal est trop froid"],"Un électron est arraché par un seul photon : si ce photon est trop faible, plus de photons n'y change rien."],
+["Qui a expliqué cet effet photoélectrique grâce aux photons ?",["Albert Einstein","Michael Faraday","Johannes Kepler"],"C'est pour cela qu'Einstein a reçu le prix Nobel en 1921."],
+["Les ultraviolets donnent des coups de soleil parce que…",["leurs photons ont beaucoup d'énergie","ils sont très chauds","on les voit très bien"],"Chaque photon UV est assez énergique pour abîmer les cellules de la peau."],
+["La constante h s'appelle…",["la constante de Planck","la constante de Newton","la constante de Coulomb"],"Max Planck l'a introduite en 1900 : c'est le début de la physique quantique."]]},
+
+incertitude:{n:"Le principe d'incertitude",c:"#f472b6",ref:"Feynman, vol. I, chap. 38 et vol. III, chap. 2 (ondes et particules)",
+obs:"Des électrons passent par une fente et frappent un écran. Rends la fente plus étroite : les impacts se resserrent-ils ou s'étalent-ils ?",
+ctrl:R_("w","Largeur de la fente",0.2,1,0.2,0.6,""),
+draw(c,W,H,t,s){const w=val("w"),sx=W*.42,ex=W-50,cy=H/2,half=w*H*.18,dt=s.dt||0,sd=.09/w,NB=36;
+ if(!s.h||s.k!==s.kk){s.h=new Array(NB).fill(0);s.p=[];s.kk=s.k}
+ for(let k=0;k<3;k++)s.p.push({x:20,y:cy+(Math.random()-.5)*20,a:0,thr:false});
+ s.p.forEach(p=>{if(!p.thr&&p.x>=sx){p.thr=true;const g=(Math.random()+Math.random()+Math.random()-1.5)*2*sd;p.a=g;p.y=cy+(Math.random()-.5)*2*half}p.x+=dt*260;if(p.thr)p.y+=Math.tan(p.a)*dt*260});
+ s.p=s.p.filter(p=>{if(!p.thr&&p.x>=sx-1&&Math.abs(p.y-cy)>half)return false;if(p.x>=ex){const b=Math.floor((p.y/H)*NB);if(b>=0&&b<NB)s.h[b]++;return false}return true});
+ c.fillStyle="#64748b";c.fillRect(sx-4,0,8,cy-half);c.fillRect(sx-4,cy+half,8,H);c.fillStyle="#cbd5e1";c.fillRect(ex,0,6,H);
+ s.p.forEach(p=>{c.fillStyle="#f9a8d4";c.fillRect(p.x,p.y,3,3)});const mx=Math.max(...s.h,1);s.h.forEach((v,i)=>{c.fillStyle="#ffc23a";const L=40*v/mx;c.fillRect(ex-L,i*H/NB+1,L,H/NB-2)});
+ txt(c,`Δx (fente) : ${fmt(w)}`,20,24,{b:1});txt(c,"fente étroite → impacts très étalés",20,H-18,{b:1,col:"#ffc23a",size:W<520?12:15})},
+init(s){s.k=0;$("#w").addEventListener("input",()=>s.k++)},
+q:[["Le principe d'incertitude relie l'incertitude sur la position Δx et sur la quantité de mouvement Δp :",["Δx · Δp ≥ ħ / 2","Δx + Δp = 0","Δx = Δp","Δx · Δp = 0"],"On ne peut pas rendre les deux incertitudes petites en même temps.",1],
+["Si la fente est plus étroite (on connaît mieux la position), les électrons…",["s'étalent davantage sur l'écran","s'étalent moins","ne passent plus jamais"],"Δx diminue, donc Δp augmente : les directions deviennent plus incertaines."],
+["Selon ce principe, on ne peut pas connaître parfaitement à la fois…",["la position et la vitesse d'une particule","la masse et la couleur","l'heure et la date"],"Plus on précise l'une, plus l'autre devient floue."],
+["Qui a énoncé ce principe en 1927 ?",["Werner Heisenberg","Isaac Newton","Marie Curie"],"C'est le principe d'incertitude de Heisenberg."],
+["Cet effet est surtout visible pour…",["les toutes petites particules comme les électrons","les voitures","les planètes"],"ħ est minuscule : pour les gros objets, l'effet est invisible."],
+["ħ (« h barre ») est égal à…",["h / 2π","2π h","h²"],"C'est la constante de Planck divisée par 2π."]]}
+};
+
+const IDS=["chute","newton","gravitation","energie","ressort","refraction","ondes","coulomb","emc2"];
+OLD.forEach((l,i)=>{l.id=IDS[i]});Object.entries(NEW).forEach(([k,l])=>{l.id=k});
+const BY={};OLD.forEach(l=>{BY[l.id]=l});Object.assign(BY,NEW);
+const SECS=[["Le mouvement",["vitesse","chute","newton","poids","choc","frottement","travail","energie","levier","ressort","pendule","cercle","gravitation","kepler","patineuse"]],["Les fluides et la chaleur",["pression","archimede","gaz"]],["Les ondes et la lumière",["ondes","reflexion","refraction","lentille","doppler"]],["Électricité et magnétisme",["coulomb","ohm","lorentz","faraday"]],["La physique moderne",["emc2","temps","photon","incertitude"]]];
+const LV=[];SECS.forEach(([n,ids],si)=>ids.forEach((id,j)=>{const l=BY[id];l.sec=si;l.first=j===0;LV.push(l)}));
 const BRAVO=["Bravo !","Excellent !","Bien vu !","Parfait !","Quel physicien !"];
 const N=5;
-const KEY="feynman";
+const KEY="feynman2";
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let who="",S;
 function load(n){who=n;S=Object.assign({st:{},all:false,snd:true},LS.get(KEY+":"+n,{}))}
 const save=()=>{if(who)LS.set(KEY+":"+who,S)};
 load("");
-const isOpen=i=>i===0||S.all||(S.st[i-1]||0)>0;
+const isOpen=i=>S.all||LV[i].first||(S.st[LV[i-1].id]||0)>0;
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const star=on=>`<svg class="st ${on?"on":""}" viewBox="0 0 24 24" aria-hidden="true"><use href="#star"/></svg>`;
 let ac;
@@ -373,12 +744,14 @@ let mode="";
 function planet(l,i){return `<svg viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="g${i}" cx=".35" cy=".35" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset=".3" stop-color="${l.c}"/><stop offset="1" stop-color="#000" stop-opacity=".6"/></radialGradient></defs><circle cx="50" cy="50" r="34" fill="${l.c}"/><circle cx="50" cy="50" r="34" fill="url(#g${i})"/>${i%3===1?`<ellipse cx="50" cy="52" rx="48" ry="11" fill="none" stroke="#ffffffaa" stroke-width="4" transform="rotate(-18 50 52)"/>`:""}<circle cx="50" cy="50" r="13" fill="#fff"/><text x="50" y="56" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="18" fill="#141b3a">${i+1}</text></svg>`}
 function renderMap(){
  const m=$("#map"),mob=m.clientWidth<560;mode=mob?"m":"d";
- const W=mob?400:1000,H=mob?1020:600,P=mob?LV.map((_,i)=>[i%2?290:110,70+i*110]):D;
- m.style.aspectRatio=`${W}/${H}`;
- let d=`M${P[0][0]} ${P[0][1]}`;for(let i=1;i<P.length;i++){const [x0,y0]=P[i-1],[x1,y1]=P[i];d+=` Q${(x0+x1)/2} ${(y0+y1)/2-(mob||i===5?0:40)} ${x1} ${y1}`}
- const stars=Array.from({length:70},(_,k)=>`<circle cx="${(k*389)%W}" cy="${(k*241+17)%H}" r="${k%5?1.2:2.2}" fill="#fff" opacity="${.3+(k%4)*.15}"/>`).join("");
- m.innerHTML=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${stars}<path d="${d}" stroke="rgba(255,255,255,.6)" stroke-width="4" stroke-dasharray="3 12" stroke-linecap="round" fill="none"/></svg>`+
- LV.map((l,i)=>{const o=isOpen(i),s=S.st[i]||0;return `<button class="pl ${o?"":"locked"}" style="left:${P[i][0]/W*100}%;top:${P[i][1]/H*100}%;--d:${i}" data-i="${i}" aria-label="Planète ${i+1} : ${l.n}${o?", "+s+" étoile"+(s>1?"s":""):", fermée"}">${planet(l,i)}${o?"":`<svg class="lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2" fill="#141b3a"/><path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="#141b3a" stroke-width="2.5" fill="none"/></svg>`}<b>${l.n}</b><span class="stars">${[0,1,2].map(k=>star(k<s)).join("")}</span></button>`}).join("");
+ m.innerHTML=SECS.map(([name,ids],si)=>{
+  const idx=LV.map((_,i)=>i).filter(i=>LV[i].sec===si),n=idx.length,cols=Math.min(mob?2:5,n),rows=Math.ceil(n/cols),W=mob?400:1000,rh=mob?160:180,H=rows*rh;
+  const P=idx.map((_,j)=>{const r=Math.floor(j/cols),c0=j%cols,c=r%2?cols-1-c0:c0;return[(c+.5)*W/cols,(r+.5)*rh+(mob?0:(c%2?16:-16))]});
+  let d=`M${P[0][0]} ${P[0][1]}`;for(let j=1;j<n;j++){const [x0,y0]=P[j-1],[x1,y1]=P[j];d+=Math.abs(y0-y1)<40?` Q${(x0+x1)/2} ${Math.min(y0,y1)-34} ${x1} ${y1}`:` L${x1} ${y1}`}
+  const st=Array.from({length:6*rows+8},(_,k)=>`<circle cx="${(k*389+si*97)%W}" cy="${(k*241+17)%H}" r="${k%5?1.2:2.2}" fill="#fff" opacity="${.3+(k%4)*.15}"/>`).join("");
+  const done=idx.reduce((a,i)=>a+(S.st[LV[i].id]||0),0);
+  return `<div class="sys"><h3>${name} <small>${done} / ${n*3} étoiles</small></h3><div class="smap" style="aspect-ratio:${W}/${H}"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${st}${n>1?`<path d="${d}" stroke="rgba(255,255,255,.6)" stroke-width="4" stroke-dasharray="3 12" stroke-linecap="round" fill="none"/>`:""}</svg>`+
+  idx.map((i,j)=>{const l=LV[i],o=isOpen(i),s=S.st[l.id]||0;return `<button class="pl ${o?"":"locked"}" style="left:${P[j][0]/W*100}%;top:${P[j][1]/H*100}%;--d:${i}" data-i="${i}" aria-label="Planète ${i+1} : ${l.n}${o?", "+s+" étoile"+(s>1?"s":""):", fermée"}">${planet(l,i)}${o?"":`<svg class="lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2" fill="#141b3a"/><path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="#141b3a" stroke-width="2.5" fill="none"/></svg>`}<b>${l.n}</b><span class="stars">${[0,1,2].map(k=>star(k<s)).join("")}</span></button>`}).join("")+`</div></div>`}).join("");
  total();
 }
 $("#map").addEventListener("click",e=>{const b=e.target.closest(".pl");if(!b)return;const i=+b.dataset.i;
@@ -399,6 +772,7 @@ function showAnim(){
  const cv=$("#cv"),ctx=cv.getContext("2d");let last=null;
  const loop=ts=>{if(!cv.isConnected)return;const t=ts/1000;s.dt=last==null?0:Math.min(t-last,.05);last=t;s.now=t;
   const r=cv.getBoundingClientRect(),dpr=window.devicePixelRatio||1,W=r.width,H=r.height;
+  if(W<2||H<2){last=null;requestAnimationFrame(loop);return}
   if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
   try{l.draw(ctx,W,H,t,s)}catch(e){}
@@ -425,8 +799,8 @@ function answer(b){
  const n=$("#next");n.onclick=()=>{G.n++;G.n<N?ask():end()};n.focus();
 }
 function end(){
- const s=G.err===0?3:G.err===1?2:1,i=G.i,prev=S.st[i]||0;
- S.st[i]=Math.max(prev,s);save();total();prog();$("#pbar").style.width="100%";
+ const s=G.err===0?3:G.err===1?2:1,i=G.i,prev=S.st[G.l.id]||0;
+ S.st[G.l.id]=Math.max(prev,s);save();total();prog();$("#pbar").style.width="100%";
  const nxt=i+1<LV.length;
  $("#stage").innerHTML=`<div class="center"><span class="tag" style="background:${G.l.c};color:#141b3a">${G.l.n}</span><h2>${s===3?"Planète conquise !":s===2?"Très bien joué !":"Planète explorée !"}</h2><div class="formula">${G.l.q[0][1][0]}</div><div class="big">${[0,1,2].map(k=>star(k<s)).join("")}</div><p>${N-G.err} bonnes réponses sur ${N}.${s>prev&&prev>0?" Nouveau record !":""}</p><div class="row"><button class="btn soft" id="again" type="button">Rejouer</button><button class="btn soft" id="toMap" type="button">La carte</button>${nxt?`<button class="btn" id="nextPl" type="button">Planète suivante →</button>`:""}</div></div>`;
  bubble(s===3?"Sans faute ! Feynman serait fier de toi.":s===2?"Super ! Rejoue pour décrocher les 3 étoiles.":"Bien essayé ! Revois l'expérience et rejoue : tu vas y arriver.",s===3?"ok":"");
