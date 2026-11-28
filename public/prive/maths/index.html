@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L'Archipel des maths</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&family=STIX+Two+Text:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: joyeux et clair pour les petits, sérieux et net pour les grands ; toujours encourageant
+   IDEA: un océan d'archipels : une classe = un archipel de 20 îles, de CM2 à la prépa
+   PICTURE: la carte marine de l'archipel choisi, îles reliées par un chemin pointillé
+   COLOUR and TYPE: mer turquoise, sable, corail en accent ; Baloo 2 + Nunito, maths en STIX
+   LAYOUT: qui joue → quelle classe → carte → règle → 6 exercices tirés au hasard */
+:root{color-scheme:light dark;
+--bg:light-dark(#2cb5c9,#0b3a52);--sea2:light-dark(#1d95ab,#082c3f);--deep:light-dark(#0b5d75,#06212f);
+--ink:light-dark(#11303c,#e7f6fa);--card:light-dark(#ffffff,#113247);--line:light-dark(#d9eef2,#1f4a62);
+--coral:#ff6b4a;--gold:#ffc23a;--ok:#2f9e52;--ko:#e0483a;--muted:light-dark(#4d6b76,#9fc3cf)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+header{background:var(--deep);color:#fff;padding:18px max(4vw,16px);display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;justify-content:space-between}
+header h1{font-size:clamp(30px,5vw,48px);font-weight:800}
+header p{margin:2px 0 0;opacity:.85;font-size:16px}
+.hbtns{display:flex;flex-wrap:wrap;gap:10px}
+.chest{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.12);border-radius:16px;padding:8px 16px;font-weight:800;white-space:nowrap}
+.chest svg{width:26px;height:26px}
+.whochip{min-height:44px;border:0;border-radius:16px;padding:8px 16px;font-weight:800;background:rgba(255,255,255,.14);color:#fff}
+main{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,40px) max(3vw,12px) 40px}
+.hidden{display:none!important}
+.card{background:var(--card);color:var(--ink);border-radius:28px;padding:clamp(20px,4vw,44px);box-shadow:0 10px 0 var(--sea2);max-width:900px;margin:0 auto}
+.card h2{font-size:clamp(28px,4.5vw,42px);margin-bottom:12px}
+.who p,.years p{margin:0 0 18px;font-size:18px}
+.players{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:22px}
+.players:empty{display:none}
+.pbtn,.ybtn{min-height:64px;border:3px solid var(--line);background:none;border-radius:18px;padding:8px 12px;font-weight:800;font-size:20px;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.pbtn:hover,.ybtn:hover:not(:disabled){border-color:var(--coral)}
+.pbtn small,.ybtn small{font-size:14px;color:var(--muted);font-weight:700}
+.ybtn:disabled{opacity:.5;cursor:default}
+.ygroup{font-family:"Baloo 2",sans-serif;font-size:20px;margin:18px 0 8px}
+.ygrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+#whoF{display:flex;flex-wrap:wrap;gap:10px}
+#nm{flex:1 1 200px;min-height:52px;font:inherit;font-size:20px;padding:8px 14px;border-radius:14px;border:3px solid var(--line);background:transparent;color:var(--ink)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.maphead{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:baseline;justify-content:space-between;margin-bottom:14px;color:light-dark(#08303d,#e7f6fa)}
+.maphead h2{font-size:clamp(28px,4vw,40px)}
+#map{position:relative;width:100%;border-radius:28px;background:radial-gradient(120% 90% at 30% 20%,light-dark(#5fd0de,#11506b),transparent 60%),var(--bg);box-shadow:inset 0 0 0 3px rgba(255,255,255,.25)}
+#map>svg{position:absolute;inset:0;width:100%;height:100%}
+.isl{position:absolute;transform:translate(-50%,-50%);border:0;background:none;padding:0;width:clamp(84px,14%,128px);display:flex;flex-direction:column;align-items:center;text-align:center;border-radius:18px}
+.isl svg{width:84%;height:auto;animation:bob 4s ease-in-out infinite;animation-delay:calc(var(--d)*-0.5s)}
+.isl b{display:block;font-family:"Baloo 2",sans-serif;font-size:14px;line-height:1.1;background:var(--card);color:var(--ink);padding:4px 8px;border-radius:12px;margin-top:-4px;box-shadow:0 3px 0 rgba(0,0,0,.15)}
+.isl .stars{display:flex;gap:2px;margin-top:3px}
+.isl.locked svg{filter:grayscale(1) brightness(.85);opacity:.7}.isl.locked b{opacity:.75}
+.isl:not(.locked):hover svg{transform:scale(1.06)}
+@keyframes bob{50%{translate:0 -5px}}
+.st{width:18px;height:18px;fill:rgba(255,255,255,.35)}.st.on{fill:var(--gold)}
+.lock{position:absolute;top:18%;left:50%;transform:translateX(-50%);width:26px}
+.intro{display:flex;gap:16px;align-items:center;margin:20px 0 0;font-weight:700;font-size:18px;color:light-dark(#08303d,#e7f6fa)}
+.intro svg{width:70px;flex:none}
+details.parents{margin-top:24px;background:var(--card);border-radius:20px;padding:6px 20px}
+details.parents summary{font-family:"Baloo 2",sans-serif;font-size:20px;padding:10px 0;cursor:pointer}
+details.parents p{margin:6px 0 12px;max-width:70ch}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0 16px}
+label.chk{display:flex;gap:8px;align-items:center;min-height:44px}label.chk input{width:22px;height:22px}
+.btn{min-height:48px;border:0;border-radius:16px;padding:10px 20px;font-weight:800;background:var(--coral);color:#fff;box-shadow:0 4px 0 #c94a2e}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #c94a2e}
+.btn.soft{background:var(--line);color:var(--ink);box-shadow:0 4px 0 light-dark(#b6d6dd,#0a2433)}
+.btn.small{min-height:44px;padding:8px 14px;font-size:15px}
+.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.prog{flex:1 1 160px;height:16px;border-radius:99px;background:rgba(255,255,255,.35);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--gold);border-radius:99px;transition:width .4s}
+#count{font-weight:800;color:light-dark(#08303d,#fff);white-space:nowrap}
+.tag{display:inline-block;font-weight:800;font-size:14px;color:#fff;background:var(--coral);border-radius:99px;padding:3px 12px;margin-bottom:10px}
+.rule p{margin:0 0 12px;max-width:65ch;font-size:19px}
+.q{font-size:clamp(21px,3vw,28px);line-height:1.5;margin:0 0 22px;font-weight:700}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:20px}
+.opt{min-height:62px;border:3px solid var(--line);background:none;border-radius:18px;font-size:21px;font-weight:800;padding:8px 12px;color:var(--ink)}
+.opt:hover:not(:disabled){border-color:var(--coral)}
+.opt.good{background:var(--ok);border-color:var(--ok);color:#fff}.opt.bad{background:var(--ko);border-color:var(--ko);color:#fff}
+.opt:disabled{cursor:default}
+.q i,.opt i,.bubble i,.rule i i{font-family:"STIX Two Text",serif;font-style:italic;font-size:1.08em}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.82em;line-height:1.15;margin:0 .15em}
+.fr>span:first-child{border-bottom:2px solid currentColor;padding:0 .2em}
+.tools{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
+.owlrow{display:flex;align-items:flex-end;gap:14px;max-width:900px;margin:22px auto 0}
+.owlrow svg{width:90px;flex:none}
+.bubble{position:relative;background:var(--card);border-radius:20px;padding:14px 18px;font-weight:700;font-size:18px;flex:1;margin-bottom:20px}
+.bubble::before{content:"";position:absolute;left:-12px;bottom:18px;border:12px solid transparent;border-right-color:var(--card);border-left:0}
+.bubble.ok{box-shadow:inset 0 0 0 3px var(--ok)}.bubble.ko{box-shadow:inset 0 0 0 3px var(--ko)}
+.big{display:flex;gap:8px;justify-content:center;margin:20px 0}
+.big .st{width:72px;height:72px;fill:var(--line)}.big .st.on{fill:var(--gold)}
+.center{text-align:center}.center .row{justify-content:center}
+dialog{border:0;border-radius:24px;padding:28px;max-width:min(440px,92vw);background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.4)}
+dialog::backdrop{background:rgba(5,20,30,.6)}dialog h2{font-size:28px;margin-bottom:10px}dialog p{margin:0 0 22px;font-size:18px}dialog .row{justify-content:flex-end;margin:0}
+@media (max-width:600px){.owlrow svg{width:64px}.opt{font-size:19px}.isl b{font-size:12px;padding:3px 6px}.st{width:14px;height:14px}}
+@media (prefers-reduced-motion:reduce){.isl svg{animation:none}.prog i{transition:none}}
+.isl .lock{width:24px;top:20%;left:12%;transform:none;animation:none;filter:none;opacity:1}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="owl" viewBox="0 0 100 110">
+  <ellipse cx="50" cy="104" rx="30" ry="5" fill="rgba(0,0,0,.18)"/>
+  <path d="M22 30 L18 8 L36 20Z M78 30 L82 8 L64 20Z" fill="#6e4429"/>
+  <ellipse cx="50" cy="62" rx="34" ry="40" fill="#8a5a3b"/><ellipse cx="50" cy="72" rx="22" ry="27" fill="#f3d7a8"/>
+  <path d="M16 60 Q10 84 30 94 Q24 74 26 58Z M84 60 Q90 84 70 94 Q76 74 74 58Z" fill="#6e4429"/>
+  <circle cx="36" cy="44" r="14" fill="#fff"/><circle cx="64" cy="44" r="14" fill="#fff"/>
+  <circle cx="38" cy="46" r="7" fill="#1b1b1b"/><circle cx="62" cy="46" r="7" fill="#1b1b1b"/>
+  <circle cx="40" cy="43" r="2.4" fill="#fff"/><circle cx="64" cy="43" r="2.4" fill="#fff"/>
+  <path d="M45 56 L55 56 L50 66Z" fill="#ff9a2e"/>
+  <path d="M40 98 l-4 6 M44 98 l0 7 M56 98 l0 7 M60 98 l4 6" stroke="#ff9a2e" stroke-width="3" stroke-linecap="round"/>
+  <path d="M30 22 L70 22 L50 12Z" fill="#11303c"/><rect x="44" y="20" width="12" height="6" fill="#11303c"/>
+  <path d="M68 22 q4 6 2 12" stroke="#ffc23a" stroke-width="2.5" fill="none"/>
+ </symbol>
+ <symbol id="star" viewBox="0 0 24 24"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.7 7-6.3-3.9-6.3 3.9 1.7-7L2 9.2l7.1-.6z"/></symbol>
+</svg>
+
+<header>
+ <div><h1>L'Archipel des maths</h1><p>Du CM2 à la prépa : une classe, un archipel de 20 îles.</p></div>
+ <div class="hbtns">
+  <div class="chest" aria-live="polite"><svg viewBox="0 0 24 24"><use href="#star" fill="#ffc23a"/></svg><span id="total">0 étoile</span></div>
+  <button class="whochip hidden" id="whoBtn" type="button"></button>
+  <button class="whochip hidden" id="yearBtn" type="button"></button>
+  <button class="whochip hidden" id="zeroBtn" type="button">Remettre à zéro</button>
+ </div>
+</header>
+
+<main>
+ <section id="vWho">
+  <div class="card who">
+   <h2>Qui joue ?</h2>
+   <p id="whoTxt">Écris ton prénom : tes étoiles seront gardées rien que pour toi.</p>
+   <div class="players" id="players"></div>
+   <form id="whoF"><label for="nm" class="sr">Ton prénom</label><input id="nm" maxlength="20" placeholder="Ton prénom" autocomplete="off" autocapitalize="words" spellcheck="false"><button class="btn" type="submit">C'est moi !</button></form>
+  </div>
+ </section>
+
+ <section id="vYear" class="hidden">
+  <div class="card years">
+   <h2>Quelle classe ?</h2>
+   <p>Choisis ton archipel. Tu peux aussi réviser les classes d'avant !</p>
+   <div id="ylist"></div>
+  </div>
+ </section>
+
+ <section id="vMap" class="hidden">
+  <div class="maphead"><h2 id="mapTitle"></h2><span id="mapStars" style="font-weight:800"></span></div>
+  <div id="map" role="group" aria-label="Carte des îles"></div>
+  <div class="intro"><svg viewBox="0 0 100 110"><use href="#owl"/></svg><span id="introTxt">Choisis une île. Lis la règle, puis réponds aux 6 questions. Une étoile ouvre l'île suivante.</span></div>
+  <details class="parents">
+   <summary>Le coin des parents</summary>
+   <p>Un archipel par classe, de 20 îles chacun, qui suivent le programme de l'année. Les exercices sont générés au hasard : chaque partie propose des nombres et des questions différents. En cas d'erreur, la correction détaillée s'affiche.</p>
+   <p>Cette première version couvre du CM2 à la 3e ; le lycée et la prépa arrivent ensuite. La progression est gardée dans ce navigateur seulement, séparément pour chaque prénom.</p>
+   <div class="row">
+    <label class="chk"><input type="checkbox" id="all"> Ouvrir toutes les îles</label>
+    <label class="chk"><input type="checkbox" id="snd"> Petits sons</label>
+    <button class="btn soft small" id="reset">Remettre à zéro les scores</button>
+   </div>
+  </details>
+ </section>
+
+ <section id="vPlay" class="hidden">
+  <div class="bar">
+   <button class="btn soft small" id="back">← La carte</button>
+   <div class="prog" aria-hidden="true"><i id="pbar"></i></div>
+   <span id="count"></span>
+   <button class="btn soft small" id="ruleBtn">Revoir la règle</button>
+  </div>
+  <div class="card" id="stage" aria-live="polite"></div>
+  <div class="owlrow"><svg viewBox="0 0 100 110" aria-hidden="true"><use href="#owl"/></svg><div class="bubble" id="bubble"></div></div>
+ </section>
+</main>
+
+<dialog id="zeroDlg" aria-labelledby="zeroT">
+ <h2 id="zeroT">Remettre à zéro ?</h2>
+ <p id="zeroP">Es-tu sûr de vouloir remettre tous tes scores à 0 ?</p>
+ <div class="row"><button class="btn soft" id="zeroNo" type="button">Non, je garde</button><button class="btn" id="zeroYes" type="button">Oui, tout effacer</button></div>
+</dialog>
+
+<script>
+{
+/* ===== Outils de génération ===== */
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const P=a=>a[Math.floor(Math.random()*a.length)];
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};
+function nf(x,d){if(d!=null)x=+(+x).toFixed(d);x=Math.round(x*1e6)/1e6;if(Object.is(x,-0))x=0;const neg=x<0;let [i,f]=Math.abs(x).toString().split(".");i=i.replace(/\B(?=(\d{3})+(?!\d))/g," ");return (neg?"−":"")+i+(f?","+f:"")}
+const par=x=>x<0?`(${nf(x)})`:nf(x);
+const X=v=>v==="x²"?"<i>x</i>²":v==="x"?"<i>x</i>":v;
+function poly(terms){let o="",first=true;for(const [c,v] of terms){if(!c)continue;const a=Math.abs(c),co=v&&a===1?"":nf(a);o+=first?(c<0?"−":"")+co+X(v):(c<0?" − ":" + ")+co+X(v);first=false}return o||"0"}
+const fr=(a,b)=>{if(b<0){a=-a;b=-b}return `<span class="fr"><span>${nf(a)}</span><span>${nf(b)}</span></span>`};
+const frt=(a,b)=>`<span class="fr"><span>${a}</span><span>${b}</span></span>`;
+const frs=(a,b)=>{const g=gcd(a,b)||1;a/=g;b/=g;if(b<0){a=-a;b=-b}return b===1?nf(a):fr(a,b)};
+const pw=(b,n)=>`${b}<sup>${nf(n)}</sup>`;
+const sci=(a,n)=>`${nf(a)} × ${pw(10,n)}`;
+const r2=x=>Math.round(x*100)/100;
+const Q=(q,a,w,e)=>({q,a:String(a),w:w.map(String),e});
+const yn=(q,ok,e)=>Q(q,ok?"oui":"non",[ok?"non":"oui"],e);
+
+/* ===== CM2 ===== */
+const CM2=[
+["Les grands nombres","<p>On lit un grand nombre par <b>classes</b> de 3 chiffres : millions, mille, unités.</p><p><i>4 805 216 → 4 millions, 805 mille, 216.</i></p>",()=>{const n=R(1,9)*1e6+R(100,999)*1e3+R(100,999),names=["unités","dizaines","centaines","unités de mille","dizaines de mille","centaines de mille","millions"],k=R(1,6),dg=i=>Math.floor(n/10**i)%10;return Q(`Dans <b>${nf(n)}</b>, quel est le chiffre des <b>${names[k]}</b> ?`,dg(k),[0,1,2,3,4,5,6].filter(i=>i!==k).map(dg),`On compte les rangs depuis la droite : le chiffre des ${names[k]} est ${dg(k)}.`)}],
+["Comparer les décimaux","<p>On compare d'abord les <b>parties entières</b>, puis les dixièmes, puis les centièmes…</p><p><i>3,5 > 3,47 car 5 dixièmes > 4 dixièmes.</i></p>",()=>{const x=R(1,9),d=R(2,9),A=x+d/10;return Q("Quel est le <b>plus grand</b> nombre ?",nf(A),[nf(x+(d-1)/10+R(1,9)/100),nf(x+(d-1)/10+R(11,99)/1000),nf(x-1+R(50,99)/100)],`${nf(A)} a le plus de dixièmes (${d}) : c'est lui le plus grand, même s'il a moins de chiffres.`)}],
+["Additionner des décimaux","<p>On aligne les <b>virgules</b>, puis on additionne comme d'habitude.</p><p><i>12,7 + 3,45 = 16,15</i></p>",()=>{const a=R(11,99)+R(1,9)/10,b=R(1,30)+R(11,99)/100,s=r2(a+b);return Q(`Calcule : <b>${nf(a)} + ${nf(b)}</b>`,nf(s),[nf(r2(s+1)),nf(r2(s-.1)),nf(r2(a+b*10))],`On aligne les virgules : ${nf(a)} + ${nf(b)} = ${nf(s)}.`)}],
+["Soustraire des décimaux","<p>On aligne les virgules et on complète avec des zéros si besoin.</p><p><i>15,2 − 3,47 = 15,20 − 3,47 = 11,73</i></p>",()=>{const a=R(20,99)+R(1,9)/10,b=R(1,19)+R(11,99)/100,s=r2(a-b);return Q(`Calcule : <b>${nf(a)} − ${nf(b)}</b>`,nf(s),[nf(r2(s+1)),nf(r2(s+.1)),nf(r2(s-.1))],`On écrit ${nf(a)} = ${a.toFixed(2).replace(".",",")} : ${nf(a)} − ${nf(b)} = ${nf(s)}.`)}],
+["Multiplier des entiers","<p>On pose la multiplication et on <b>décale</b> d'un rang pour le chiffre des dizaines.</p><p><i>124 × 23 = 124 × 3 + 124 × 20 = 372 + 2 480 = 2 852</i></p>",()=>{const a=R(21,389),b=R(12,48),p=a*b;return Q(`Calcule : <b>${a} × ${b}</b>`,nf(p),[nf(p+a),nf(p-b),nf(a*(b%10)+a*Math.floor(b/10))],`${a} × ${b} = ${a} × ${b%10} + ${a} × ${b-b%10} = ${nf(a*(b%10))} + ${nf(a*(b-b%10))} = ${nf(p)}.`)}],
+["× 10, 100, 1 000","<p>Multiplier par 10, 100, 1 000, c'est décaler les chiffres de 1, 2, 3 rangs vers la <b>gauche</b>.</p><p><i>4,37 × 100 = 437</i></p>",()=>{const x=R(101,999)/100,k=P([10,100,1000]);return Q(`Calcule : <b>${nf(x)} × ${nf(k)}</b>`,nf(x*k),[nf(x*k/10),nf(x*k*10),nf(x)+"0"],`Chaque chiffre avance de ${String(k).length-1} rang(s) : ${nf(x)} × ${nf(k)} = ${nf(x*k)}.`)}],
+["÷ 10, 100, 1 000","<p>Diviser par 10, 100, 1 000, c'est décaler les chiffres de 1, 2, 3 rangs vers la <b>droite</b>.</p><p><i>532 ÷ 100 = 5,32</i></p>",()=>{const x=R(11,9999)/10,k=P([10,100,1000]);return Q(`Calcule : <b>${nf(x)} ÷ ${nf(k)}</b>`,nf(x/k),[nf(x/k*10),nf(x/k/10),nf(x*k)],`Chaque chiffre recule de ${String(k).length-1} rang(s) : ${nf(x)} ÷ ${nf(k)} = ${nf(x/k)}.`)}],
+["La division euclidienne","<p>a = b × q + r, avec un <b>reste</b> r plus petit que b.</p><p><i>47 = 5 × 9 + 2 : quotient 9, reste 2.</i></p>",()=>{const b=R(3,9),q=R(12,99),r=R(1,b-1),a=b*q+r;return Math.random()<.5?Q(`Dans la division de <b>${a}</b> par <b>${b}</b>, quel est le <b>quotient</b> ?`,q,[q+1,q-1,r],`${a} = ${b} × ${q} + ${r} : le quotient est ${q}.`):Q(`Dans la division de <b>${a}</b> par <b>${b}</b>, quel est le <b>reste</b> ?`,r,[(r+1)%b||b+1,q,b],`${a} = ${b} × ${q} + ${r} : le reste est ${r} (il est plus petit que ${b}).`)}],
+["Fraction d'une quantité","<p>Pour prendre ¾ de 20 : on divise par 4, puis on multiplie par 3.</p><p><i>20 ÷ 4 = 5, 5 × 3 = 15.</i></p>",()=>{const d=P([2,3,4,5,10]),n=R(1,d-1),b=d*R(2,12);return Q(`Combien font ${fr(n,d)} de <b>${b}</b> ?`,b/d*n,[b/d,b*n,b-n],`${b} ÷ ${d} = ${b/d}, puis ${b/d} × ${n} = ${b/d*n}.`)}],
+["Fractions décimales","<p>Une fraction de dénominateur 10, 100, 1 000 s'écrit avec une virgule.</p><p><i>37/100 = 0,37 (37 centièmes)</i></p>",()=>{const d=P([10,100,1000]),n=R(3,d*3-1);return Q(`Quel nombre est égal à ${fr(n,d)} ?`,nf(n/d),[nf(n/d*10),nf(n/d/10),`${n},${d}`],`${n} ${d===10?"dixièmes":d===100?"centièmes":"millièmes"} = ${nf(n/d)}.`)}],
+["Fraction et 1","<p>Si le numérateur est plus petit que le dénominateur, la fraction est <b>plus petite que 1</b>.</p><p><i>3/5 < 1, 5/5 = 1, 7/5 > 1</i></p>",()=>{const d=R(2,12),n=P([R(1,d-1),d,R(d+1,2*d+3)]),a=n<d?"plus petit que 1":n===d?"égal à 1":"plus grand que 1";return Q(`Le nombre ${fr(n,d)} est…`,a,["plus petit que 1","égal à 1","plus grand que 1"].filter(x=>x!==a),`On compare ${n} et ${d} : ${fr(n,d)} est ${a}.`)}],
+["La proportionnalité","<p>Si les quantités sont proportionnelles, on peut passer par <b>l'unité</b>.</p><p><i>3 cahiers → 6 € ; 1 cahier → 2 € ; 5 cahiers → 10 €.</i></p>",()=>{const n=R(2,6),u=R(2,9),p=n*u;let m=R(2,10);if(m===n)m++;return Q(`${n} cahiers coûtent ${p} €. Combien coûtent <b>${m} cahiers</b> ?`,`${m*u} €`,[`${p+(m-n)} €`,`${p*m} €`,`${(m+1)*u} €`],`1 cahier coûte ${p} ÷ ${n} = ${u} €, donc ${m} cahiers coûtent ${m} × ${u} = ${m*u} €.`)}],
+["Les pourcentages simples","<p>50 % = la moitié, 25 % = le quart, 10 % = le dixième.</p><p><i>10 % de 80 = 8 ; 25 % de 80 = 20.</i></p>",()=>{const p=P([10,20,25,50,75]),b=R(2,20)*20;return Q(`Combien font <b>${p} %</b> de <b>${b}</b> ?`,nf(b*p/100),[nf(b-p),nf(b*p/10),nf(b/p)],`${p} % de ${b} = ${b} × ${p} ÷ 100 = ${nf(b*p/100)}.`)}],
+["Les longueurs","<p>km → hm → dam → <b>m</b> → dm → cm → mm : on multiplie par 10 à chaque pas vers la droite.</p><p><i>3,5 m = 350 cm</i></p>",()=>{const u=["km","hm","dam","m","dm","cm","mm"];let i=R(0,5),j=R(i+1,Math.min(6,i+3));if(Math.random()<.5)[i,j]=[j,i];const v=R(2,95)/(Math.random()<.5?10:1),r=v*10**(j-i);return Q(`<b>${nf(v)} ${u[i]}</b> = … ${u[j]}`,nf(r),[nf(r*10),nf(r/10),nf(v*10**(i-j))],`De ${u[i]} à ${u[j]}, il y a ${Math.abs(j-i)} pas : ${nf(v)} ${u[i]} = ${nf(r)} ${u[j]}.`)}],
+["Les masses","<p>kg → hg → dag → <b>g</b> → dg → cg → mg : × 10 à chaque pas vers la droite.</p><p><i>2,5 kg = 2 500 g</i></p>",()=>{const u=["kg","hg","dag","g","dg","cg","mg"];let i=R(0,5),j=R(i+1,Math.min(6,i+3));if(Math.random()<.5)[i,j]=[j,i];const v=R(2,95)/(Math.random()<.5?10:1),r=v*10**(j-i);return Q(`<b>${nf(v)} ${u[i]}</b> = … ${u[j]}`,nf(r),[nf(r*10),nf(r/10),nf(v*10**(i-j))],`De ${u[i]} à ${u[j]}, il y a ${Math.abs(j-i)} pas : ${nf(v)} ${u[i]} = ${nf(r)} ${u[j]}.`)}],
+["Les durées","<p>1 h = <b>60 min</b> (et pas 100 !).</p><p><i>150 min = 2 h 30 min</i></p>",()=>{const m=R(65,299),h=Math.floor(m/60),mm=m%60;return Q(`<b>${m} minutes</b>, c'est…`,`${h} h ${mm} min`,[`${Math.floor(m/100)} h ${m%100} min`,`${h+1} h ${mm} min`,`${h} h ${(mm+20)%60} min`],`${m} = ${h} × 60 + ${mm}, donc ${h} h ${mm} min.`)}],
+["Le périmètre","<p>Le périmètre, c'est la longueur du <b>tour</b>. Rectangle : 2 × (L + l).</p><p><i>L = 7 cm, l = 3 cm → P = 20 cm</i></p>",()=>{const L=R(5,20),l=R(2,L-1);return Q(`Périmètre d'un rectangle de <b>${L} cm</b> sur <b>${l} cm</b> ?`,`${2*(L+l)} cm`,[`${L*l} cm`,`${L+l} cm`,`${2*L+l} cm`],`P = 2 × (${L} + ${l}) = ${2*(L+l)} cm.`)}],
+["L'aire du rectangle","<p>L'aire, c'est la <b>surface</b>. Rectangle : L × l, en cm².</p><p><i>7 cm × 3 cm = 21 cm²</i></p>",()=>{const L=R(4,15),l=R(2,L-1);return Q(`Aire d'un rectangle de <b>${L} cm</b> sur <b>${l} cm</b> ?`,`${L*l} cm²`,[`${2*(L+l)} cm²`,`${L+l} cm²`,`${2*L*l} cm²`],`A = ${L} × ${l} = ${L*l} cm².`)}],
+["Les angles","<p>Aigu : moins de 90°. Droit : 90°. Obtus : entre 90° et 180°. Plat : 180°.</p>",()=>{const a=P([R(10,85),90,R(95,175),180]),t=a<90?"aigu":a===90?"droit":a<180?"obtus":"plat";return Q(`Un angle de <b>${a}°</b> est…`,t,["aigu","droit","obtus","plat"].filter(x=>x!==t),`${a}° : c'est un angle ${t}.`)}],
+["Divisibilité","<p>Par 2 : chiffre des unités pair. Par 5 : se termine par 0 ou 5. Par 3 (ou 9) : la somme des chiffres est divisible par 3 (ou 9).</p>",()=>{const k=P([2,3,5,9,10]),n=Math.random()<.5?k*R(12,110):R(100,999),s=String(n).split("").reduce((a,b)=>a+ +b,0),ok=n%k===0,why=k===3||k===9?`la somme des chiffres vaut ${s}, ${s%k?"pas ":""}divisible par ${k}`:k===2?`le chiffre des unités est ${n%10}`:`le nombre se termine par ${n%10}`;return yn(`<b>${n}</b> est-il divisible par <b>${k}</b> ?`,ok,`${ok?"Oui":"Non"} : ${why}.`)}]
+];
+
+/* ===== 6e ===== */
+const SIX=[
+["Les chiffres d'un décimal","<p>Après la virgule : <b>dixièmes</b>, <b>centièmes</b>, <b>millièmes</b>.</p><p><i>12,345 : 3 dixièmes, 4 centièmes, 5 millièmes.</i></p>",()=>{const N=R(10000,99999),x=N/1000,ranks=["millièmes","centièmes","dixièmes","unités","dizaines"],k=R(0,4),dg=i=>Math.floor(N/10**i)%10;return Q(`Dans <b>${nf(x)}</b>, quel est le chiffre des <b>${ranks[k]}</b> ?`,dg(k),[0,1,2,3,4].filter(i=>i!==k).map(dg),`Dans ${nf(x)}, le chiffre des ${ranks[k]} est ${dg(k)}.`)}],
+["Arrondir","<p>On regarde le chiffre <b>juste après</b> : 5 ou plus → on arrondit au-dessus.</p><p><i>3,47 arrondi au dixième → 3,5</i></p>",()=>{const x=R(1001,99999)/1000,k=P([0,1,2]),nm=["à l'unité","au dixième","au centième"][k],r=Math.round(x*10**k)/10**k,tr=Math.floor(x*10**k)/10**k;return Q(`Arrondis <b>${nf(x)}</b> ${nm}.`,nf(r),[nf(r===tr?r+1/10**k:tr),nf(r+2/10**k),nf(Math.round(x*10**(k+1))/10**(k+1))],`On regarde le chiffre suivant : ${nf(x)} ≈ ${nf(r)}.`)}],
+["Fraction et quotient","<p>a/b, c'est le nombre qui multiplié par b donne a : <b>a ÷ b</b>.</p><p><i>7/4 = 7 ÷ 4 = 1,75</i></p>",()=>{const d=P([2,4,5,8,10,20,25]);let n=R(d+1,9*d);if(n%d===0)n++;return Q(`Quelle est l'écriture décimale de ${fr(n,d)} ?`,nf(n/d),[nf(n/d+1),nf(+(d/n).toFixed(3)),`${n},${d}`],`${fr(n,d)} = ${n} ÷ ${d} = ${nf(n/d)}.`)}],
+["Simplifier une fraction","<p>On <b>divise</b> le numérateur et le dénominateur par un même nombre.</p><p><i>12/18 = 2/3 (on divise par 6)</i></p>",()=>{let a=R(1,8),b=R(a+1,12);while(gcd(a,b)>1)b++;const k=R(2,9);return Q(`Simplifie au maximum ${fr(a*k,b*k)}.`,fr(a,b),[fr(b,a),fr(a*k-1,b*k-1),fr(a,b*k)],`On divise en haut et en bas par ${k} : ${fr(a*k,b*k)} = ${fr(a,b)}.`)}],
+["Encadrer une fraction","<p>Pour situer 17/5 : 17 = 5 × 3 + 2, donc 3 < 17/5 < 4.</p>",()=>{const d=R(2,9);let n=R(d+1,10*d);if(n%d===0)n++;const e=Math.floor(n/d);return Q(`Entre quels entiers consécutifs se trouve ${fr(n,d)} ?`,`${e} et ${e+1}`,[`${e+1} et ${e+2}`,`${e-1} et ${e}`,`${n} et ${d}`],`${n} = ${d} × ${e} + ${n%d}, donc ${e} < ${fr(n,d)} < ${e+1}.`)}],
+["Multiplier des décimaux","<p>On multiplie sans virgule, puis on place autant de chiffres après la virgule qu'au total dans les deux facteurs.</p><p><i>2,3 × 0,4 = 0,92</i></p>",()=>{const a=R(11,99)/10,b=R(2,9)/10,p=a*b;return Q(`Calcule : <b>${nf(a)} × ${nf(b)}</b>`,nf(p),[nf(p*10),nf(p/10),nf(a+b)],`${Math.round(a*10)} × ${Math.round(b*10)} = ${Math.round(a*b*100)}, et 2 chiffres après la virgule : ${nf(p)}.`)}],
+["Diviser un décimal","<p>On divise comme pour un entier et on place la virgule du quotient en même temps que celle du dividende.</p><p><i>12,6 ÷ 3 = 4,2</i></p>",()=>{const b=R(2,9),q=R(11,999)/10,a=r2(b*q);return Q(`Calcule : <b>${nf(a)} ÷ ${b}</b>`,nf(q),[nf(q*10),nf(q/10),nf(r2(q+1))],`${b} × ${nf(q)} = ${nf(a)}, donc ${nf(a)} ÷ ${b} = ${nf(q)}.`)}],
+["Les priorités (1)","<p>On fait <b>× et ÷ avant + et −</b>.</p><p><i>5 + 3 × 4 = 5 + 12 = 17</i></p>",()=>{const a=R(2,20),b=R(2,9),c=R(2,9);return Math.random()<.5?Q(`Calcule : <b>${a} + ${b} × ${c}</b>`,a+b*c,[(a+b)*c,a+b+c,a*b+c],`D'abord ${b} × ${c} = ${b*c}, puis ${a} + ${b*c} = ${a+b*c}.`):Q(`Calcule : <b>${a+b*c} − ${b} × ${c}</b>`,a,[(a+b*c-b)*c,a+b*c-b-c,b*c],`D'abord ${b} × ${c} = ${b*c}, puis ${a+b*c} − ${b*c} = ${a}.`)}],
+["Les priorités (2)","<p>On calcule d'abord <b>entre parenthèses</b>.</p><p><i>(5 + 3) × 4 = 8 × 4 = 32</i></p>",()=>{const a=R(2,15),b=R(2,9),c=R(2,9);return Q(`Calcule : <b>(${a} + ${b}) × ${c}</b>`,(a+b)*c,[a+b*c,a*c+b,a+b+c],`D'abord ${a} + ${b} = ${a+b}, puis ${a+b} × ${c} = ${(a+b)*c}.`)}],
+["Appliquer un pourcentage","<p>p % de N = N × p ÷ 100.</p><p><i>15 % de 60 = 60 × 15 ÷ 100 = 9</i></p>",()=>{const p=R(1,19)*5,b=R(2,30)*20;return Q(`Combien font <b>${p} %</b> de <b>${b}</b> ?`,nf(b*p/100),[nf(b*p/10),nf(b-p),nf(b*p/1000)],`${b} × ${p} ÷ 100 = ${nf(b*p/100)}.`)}],
+["Quatrième proportionnelle","<p>Dans un tableau de proportionnalité, on multiplie toujours par le <b>même nombre</b>.</p><p><i>4 → 12 (× 3), donc 7 → 21.</i></p>",()=>{const a=R(2,9),k=R(2,9);let c=R(2,12);if(c===a)c++;return Q(`Tableau de proportionnalité : <b>${a} → ${a*k}</b>. Que correspond-il à <b>${c}</b> ?`,c*k,[c+a*k-a,c*k+k,a*k*c],`On multiplie par ${k} : ${c} × ${k} = ${c*k}.`)}],
+["Le périmètre du cercle","<p>Périmètre d'un cercle de rayon r : <b>2 × π × r</b> (π ≈ 3,14).</p>",()=>{const r=R(2,15);return Q(`Périmètre d'un cercle de rayon <b>${r} cm</b>, arrondi au dixième ?`,`${nf(2*Math.PI*r,1)} cm`,[`${nf(Math.PI*r*r,1)} cm`,`${nf(Math.PI*r,1)} cm`,`${nf(2*r+Math.PI,1)} cm`],`2 × π × ${r} ≈ ${nf(2*Math.PI*r,1)} cm.`)}],
+["L'aire du triangle","<p>Aire d'un triangle : <b>base × hauteur ÷ 2</b>.</p><p><i>b = 6, h = 4 → 12</i></p>",()=>{const b=R(2,12)*2,h=R(2,15);return Q(`Aire d'un triangle de base <b>${b} cm</b> et de hauteur <b>${h} cm</b> ?`,`${b*h/2} cm²`,[`${b*h} cm²`,`${b+h} cm²`,`${b*h/2+b} cm²`],`${b} × ${h} ÷ 2 = ${b*h/2} cm².`)}],
+["L'aire du disque","<p>Aire d'un disque de rayon r : <b>π × r × r</b>.</p>",()=>{const r=R(2,12);return Q(`Aire d'un disque de rayon <b>${r} cm</b>, arrondie au dixième ?`,`${nf(Math.PI*r*r,1)} cm²`,[`${nf(2*Math.PI*r,1)} cm²`,`${nf(Math.PI*4*r*r,1)} cm²`,`${r*r} cm²`],`π × ${r} × ${r} ≈ ${nf(Math.PI*r*r,1)} cm².`)}],
+["Le volume du pavé","<p>Volume d'un pavé : <b>L × l × h</b>, en cm³.</p>",()=>{const L=R(3,12),l=R(2,8),h=R(2,10);return Q(`Volume d'un pavé de <b>${L} × ${l} × ${h}</b> cm ?`,`${L*l*h} cm³`,[`${L+l+h} cm³`,`${L*l} cm³`,`${2*(L*l+l*h+L*h)} cm³`],`${L} × ${l} × ${h} = ${L*l*h} cm³.`)}],
+["Les axes de symétrie","<p>Un axe de symétrie partage la figure en deux moitiés qui se superposent par pliage.</p><p><i>Le carré en a 4, le rectangle 2.</i></p>",()=>{const F=[["un carré","4"],["un rectangle (non carré)","2"],["un losange (non carré)","2"],["un triangle équilatéral","3"],["un triangle isocèle (non équilatéral)","1"],["un cercle","une infinité"],["un hexagone régulier","6"],["un parallélogramme quelconque","0"]],[f,a]=P(F);return Q(`Combien d'axes de symétrie a <b>${f}</b> ?`,a,["0","1","2","3","4","6","une infinité"].filter(x=>x!==a).sort(()=>Math.random()-.5),`${f.charAt(0).toUpperCase()+f.slice(1)} a ${a} axe(s) de symétrie.`)}],
+["Les aires : conversions","<p>Pour les aires, on multiplie par <b>100</b> à chaque pas : m² → dm² → cm².</p><p><i>1 m² = 100 dm² = 10 000 cm²</i></p>",()=>{const u=["km²","hm²","dam²","m²","dm²","cm²","mm²"];let i=R(0,5),j=R(i+1,Math.min(6,i+2));if(Math.random()<.5)[i,j]=[j,i];const v=R(2,95)/(Math.random()<.5?10:1),r=v*100**(j-i);return Q(`<b>${nf(v)} ${u[i]}</b> = … ${u[j]}`,nf(r),[nf(v*10**(j-i)),nf(r*10),nf(r/100)],`Pour les aires, ×100 à chaque pas : ${nf(v)} ${u[i]} = ${nf(r)} ${u[j]}.`)}],
+["Calculer une durée","<p>On ajoute les minutes, et si on dépasse 60, on fait <b>une heure de plus</b>.</p><p><i>14 h 35 + 1 h 50 = 15 h 85 = 16 h 25</i></p>",()=>{const h=R(8,18),m=R(10,55),dh=R(0,3),dm=R(15,55),t=(h+dh)*60+m+dm,eh=Math.floor(t/60),em=t%60,f=(a,b)=>`${a} h ${String(b).padStart(2,"0")}`;return Q(`Un film commence à <b>${f(h,m)}</b> et dure <b>${dh} h ${dm} min</b>. À quelle heure finit-il ?`,f(eh,em),[f(h+dh,m+dm),f(eh+1,em),f(eh,(em+40)%60)].filter(x=>!x.includes(" 6")||true),`${f(h,m)} + ${dh} h ${dm} min = ${h+dh} h ${m+dm} min = ${f(eh,em)}.`)}],
+["Les diviseurs","<p>Un diviseur de n divise n sans reste. On les cherche par paires : 12 = 1 × 12 = 2 × 6 = 3 × 4.</p>",()=>{const n=P([12,18,20,24,28,30,36,40,42,45,48,60]),d=[];for(let i=1;i<=n;i++)if(n%i===0)d.push(i);return Q(`Combien <b>${n}</b> a-t-il de diviseurs ?`,d.length,[d.length-1,d.length+1,d.length-2],`Les diviseurs de ${n} : ${d.join(", ")}. Il y en a ${d.length}.`)}],
+["Les échelles","<p>À l'échelle 1/50 000, 1 cm sur la carte = 50 000 cm en vrai = 500 m.</p>",()=>{const k=P([1000,10000,25000,50000,100000]),d=R(2,12),m=d*k/100;return Q(`Sur une carte à l'échelle <b>1/${nf(k)}</b>, deux villes sont à <b>${d} cm</b>. Quelle est la vraie distance ?`,`${nf(m)} m`,[`${nf(m*10)} m`,`${nf(m/10)} m`,`${nf(d*k)} m`],`${d} × ${nf(k)} = ${nf(d*k)} cm = ${nf(m)} m.`)}]
+];
+
+/* ===== 5e ===== */
+const CINQ=[
+["Comparer les relatifs","<p>Sur la droite graduée, le plus petit est le plus à <b>gauche</b>. −8 < −3 < 2.</p>",()=>{const s=new Set();while(s.size<4)s.add(P([-1,1])*R(1,20));const a=[...s],m=Math.min(...a);return Q("Quel est le <b>plus petit</b> nombre ?",nf(m),a.filter(x=>x!==m).map(nf),`${nf(m)} est le plus à gauche sur la droite graduée.`)}],
+["Additionner des relatifs","<p>Même signe : on ajoute les distances à zéro. Signes contraires : on soustrait et on garde le signe du plus « loin » de zéro.</p><p><i>(−7) + 3 = −4</i></p>",()=>{let a=P([-1,1])*R(1,20),b=P([-1,1])*R(1,20);if(a+b===0)b++;return Q(`Calcule : <b>${par(a)} + ${par(b)}</b>`,nf(a+b),[nf(-(a+b)),nf(a-b),nf(Math.abs(a)+Math.abs(b))],`${par(a)} + ${par(b)} = ${nf(a+b)}.`)}],
+["Soustraire des relatifs","<p>Soustraire un nombre, c'est <b>ajouter son opposé</b>.</p><p><i>3 − (−5) = 3 + 5 = 8</i></p>",()=>{let a=P([-1,1])*R(1,15),b=P([-1,1])*R(1,15);if(a===b)b++;return Q(`Calcule : <b>${par(a)} − ${par(b)}</b>`,nf(a-b),[nf(a+b),nf(b-a),nf(-a-b)],`${par(a)} − ${par(b)} = ${par(a)} + ${par(-b)} = ${nf(a-b)}.`)}],
+["Additionner des fractions","<p>On met au <b>même dénominateur</b>, puis on additionne les numérateurs.</p><p><i>1/4 + 3/8 = 2/8 + 3/8 = 5/8</i></p>",()=>{const d=R(2,7),k=R(2,4),a=R(1,d-1),b=R(1,d*k-1);return Q(`Calcule : ${fr(a,d)} + ${fr(b,d*k)}`,frs(a*k+b,d*k),[fr(a+b,d+d*k),fr(a+b,d*k),frs(a*k+b+1,d*k)],`${fr(a,d)} = ${fr(a*k,d*k)}, donc la somme vaut ${fr(a*k+b,d*k)}${gcd(a*k+b,d*k)>1?" = "+frs(a*k+b,d*k):""}.`)}],
+["Comparer des fractions","<p>Avec le même dénominateur, la plus grande a le plus grand numérateur. Sinon, on se ramène au même dénominateur.</p>",()=>{const d=R(2,6),k=R(2,3);let a=R(1,2*d),b=R(1,2*d*k);if(a*k===b)b++;const A=fr(a,d),B=fr(b,d*k),big=a*k>b?A:B;return Q("Quelle fraction est la plus grande ?",big,[big===A?B:A,"elles sont égales"],`${A} = ${fr(a*k,d*k)} et on compare avec ${B}.`)}],
+["Remplacer une lettre","<p>On remplace la lettre par sa valeur. Attention : 3<i>x</i> veut dire 3 × <i>x</i>.</p><p><i>Si x = 4 : 3x + 5 = 3 × 4 + 5 = 17</i></p>",()=>{const a=R(2,9),b=R(1,12),v=R(2,9);return Q(`Calcule ${poly([[a,"x"],[b,""]])} pour <i>x</i> = ${v}.`,a*v+b,[Number(`${a}${v}`)+b,a+v+b,a*(v+b)],`${a} × ${v} + ${b} = ${a*v+b}.`)}],
+["Réduire une expression","<p>On regroupe les termes de même nature : 3<i>x</i> + 5<i>x</i> = 8<i>x</i>.</p>",()=>{const a=R(2,9),b=R(1,12),c=R(2,9);return Q(`Réduis : ${poly([[a,"x"],[b,""]])} + ${poly([[c,"x"]])}`,poly([[a+c,"x"],[b,""]]),[poly([[a+b+c,"x"]]),poly([[a*c,"x"],[b,""]]),poly([[a+c,"x²"],[b,""]])],`On ajoute les <i>x</i> : ${a} + ${c} = ${a+c}.`)}],
+["La distributivité","<p>k × (a + b) = k × a + k × b.</p><p><i>3(2x + 5) = 6x + 15</i></p>",()=>{const k=R(2,9),a=R(2,9),b=R(1,9);return Q(`Développe : ${k}(${poly([[a,"x"],[b,""]])})`,poly([[k*a,"x"],[k*b,""]]),[poly([[k*a,"x"],[b,""]]),poly([[k+a,"x"],[k+b,""]]),poly([[k*a*b,"x"]])],`On multiplie chaque terme par ${k} : ${poly([[k*a,"x"],[k*b,""]])}.`)}],
+["Tester une égalité","<p>On remplace <i>x</i> par la valeur dans les <b>deux membres</b> et on compare.</p>",()=>{const a=R(2,6),b=R(1,9),c=R(1,a-1),v=R(1,6),ok=Math.random()<.5,d=a*v+b-c*v+(ok?0:R(1,3));return yn(`<i>x</i> = ${v} est-il solution de ${poly([[a,"x"],[b,""]])} = ${poly([[c,"x"],[d,""]])} ?`,ok,`À gauche : ${a} × ${v} + ${b} = ${a*v+b}. À droite : ${c} × ${v} + ${d} = ${c*v+d}. ${ok?"Égal":"Différent"}.`)}],
+["Coefficient de proportionnalité","<p>C'est le nombre par lequel on multiplie la première ligne pour obtenir la seconde.</p>",()=>{const k=R(2,9),a=R(2,9);let b=R(2,12);if(b===a)b++;return Q(`Tableau : <b>${a} → ${a*k}</b> et <b>${b} → ${b*k}</b>. Quel est le coefficient ?`,k,[a*k-a,k+1,b*k-a*k],`${a*k} ÷ ${a} = ${k}.`)}],
+["Les ratios","<p>Partager 30 dans le ratio 2 : 3, c'est faire 5 parts de 6 : l'un a 12, l'autre 18.</p>",()=>{const p=R(1,5),q=R(1,5)+(p===1?1:0),u=R(2,12),t=(p+q)*u;return Q(`On partage <b>${t} bonbons</b> dans le ratio <b>${p} : ${q}</b>. Combien a le premier ?`,p*u,[q*u,nf(t/2),Math.round(p*t/q)],`${p} + ${q} = ${p+q} parts de ${t} ÷ ${p+q} = ${u}. Le premier a ${p} × ${u} = ${p*u}.`)}],
+["La moyenne","<p>Moyenne = <b>somme des valeurs ÷ nombre de valeurs</b>.</p>",()=>{const n=P([4,5]),v=Array.from({length:n},()=>R(6,19)),s=v.reduce((a,b)=>a+b,0);while(s%n){v[0]++;return CINQ[11][2]()}return Q(`Notes : <b>${v.join(" ; ")}</b>. Quelle est la moyenne ?`,nf(s/n),[nf(s),nf(s/n+1),nf((Math.max(...v)+Math.min(...v))/2)===nf(s/n)?nf(s/n-1):nf((Math.max(...v)+Math.min(...v))/2)],`(${v.join(" + ")}) ÷ ${n} = ${s} ÷ ${n} = ${nf(s/n)}.`)}],
+["Les fréquences","<p>Fréquence = effectif ÷ effectif total. En % : × 100.</p><p><i>5 sur 20 → 0,25 → 25 %</i></p>",()=>{const N=P([20,25,50]),n=R(1,N-1);return Q(`Sur ${N} élèves, <b>${n}</b> font du foot. Quelle est la fréquence ?`,`${nf(n/N*100)} %`,[`${n} %`,`${nf(n/N*10)} %`,`${nf(100-n/N*100)} %`],`${n} ÷ ${N} = ${nf(n/N)} = ${nf(n/N*100)} %.`)}],
+["Les probabilités","<p>Si tout est également probable : P = nombre de cas favorables ÷ nombre de cas possibles.</p>",()=>{const r=R(1,6),b=R(1,6),v=R(1,5),t=r+b+v;return Q(`Une urne contient <b>${r} rouges</b>, ${b} bleues et ${v} vertes. Probabilité de tirer une rouge ?`,frs(r,t),[frs(r,b+v),frs(1,3),frs(r,t+1)===frs(r,t)?frs(r+1,t):frs(r,t+1)],`${r} boules rouges sur ${t} boules : ${frs(r,t)}.`)}],
+["Les angles du triangle","<p>La somme des angles d'un triangle vaut toujours <b>180°</b>.</p>",()=>{const a=R(20,90),b=R(20,160-a);return Q(`Un triangle a deux angles de <b>${a}°</b> et <b>${b}°</b>. Combien mesure le troisième ?`,`${180-a-b}°`,[`${360-a-b}°`,`${a+b}°`,`${Math.abs(90-a-b)||5}°`],`180 − ${a} − ${b} = ${180-a-b}°.`)}],
+["L'inégalité triangulaire","<p>Un triangle existe si le plus grand côté est <b>plus petit que la somme</b> des deux autres. Égal : triangle aplati.</p>",()=>{const a=R(2,9),b=R(2,9),k=P([-2,0,3]),c=a+b+k,t=k<0?"oui":k===0?"oui, mais il est aplati":"non";return Q(`Peut-on construire un triangle de côtés <b>${a}</b>, <b>${b}</b> et <b>${c}</b> cm ?`,t,["oui","non","oui, mais il est aplati"].filter(x=>x!==t),`${a} + ${b} = ${a+b}, à comparer avec ${c}.`)}],
+["Le parallélogramme","<p>Angles opposés égaux ; deux angles consécutifs font <b>180°</b> ensemble.</p>",()=>{const a=R(35,145);if(a===90)return CINQ[16][2]();return Math.random()<.5?Q(`Un parallélogramme a un angle de <b>${a}°</b>. Combien mesure un angle <b>consécutif</b> (voisin) ?`,`${180-a}°`,[`${a}°`,`${360-a}°`,`${90}°`],`Deux angles consécutifs font 180° : 180 − ${a} = ${180-a}°.`):Q(`Un parallélogramme a un angle de <b>${a}°</b>. Combien mesure l'angle <b>opposé</b> ?`,`${a}°`,[`${180-a}°`,`${360-a}°`,`${90}°`],`Les angles opposés d'un parallélogramme sont égaux.`)}],
+["Aire du parallélogramme","<p>Aire = <b>base × hauteur</b> (la hauteur, pas le côté penché !).</p>",()=>{const b=R(3,15),h=R(2,12);return Q(`Aire d'un parallélogramme de base <b>${b} cm</b> et de hauteur <b>${h} cm</b> ?`,`${b*h} cm²`,[`${nf(b*h/2)} cm²`,`${2*(b+h)} cm²`,`${b+h} cm²`],`${b} × ${h} = ${b*h} cm².`)}],
+["Volume du cylindre","<p>Volume = <b>aire de la base × hauteur</b> = π × r² × h.</p>",()=>{const r=R(1,6),h=R(2,12);return Q(`Volume d'un cylindre de rayon <b>${r} cm</b> et hauteur <b>${h} cm</b>, au dixième ?`,`${nf(Math.PI*r*r*h,1)} cm³`,[`${nf(2*Math.PI*r*h,1)} cm³`,`${nf(Math.PI*r*h,1)} cm³`,`${nf(Math.PI*r*r,1)} cm³`],`π × ${r}² × ${h} ≈ ${nf(Math.PI*r*r*h,1)} cm³.`)}],
+["Les nombres premiers","<p>Un nombre premier a exactement <b>deux diviseurs</b> : 1 et lui-même. 2, 3, 5, 7, 11, 13…</p>",()=>{const pr=[11,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97],co=[21,27,33,39,49,51,57,63,69,77,81,87,91,93],ok=Math.random()<.5,n=ok?P(pr):P(co);let d=0;for(let i=2;i<n;i++)if(n%i===0){d=i;break}return yn(`<b>${n}</b> est-il un nombre premier ?`,ok,ok?`${n} n'a que deux diviseurs : 1 et ${n}.`:`Non : ${n} = ${d} × ${n/d}.`)}]
+];
+
+/* ===== 4e ===== */
+const QUAT=[
+["Multiplier des relatifs","<p>Le produit est <b>positif</b> s'il y a un nombre pair de facteurs négatifs, <b>négatif</b> sinon.</p>",()=>{const a=P([-1,1])*R(2,6),b=P([-1,1])*R(2,6),c=P([-1,1])*R(2,5),p=a*b*c;return Q(`Calcule : <b>${par(a)} × ${par(b)} × ${par(c)}</b>`,nf(p),[nf(-p),nf(a+b+c),nf(Math.abs(a*b)+c)],`${[a,b,c].filter(x=>x<0).length} facteur(s) négatif(s) : le résultat est ${p<0?"négatif":"positif"}, ${nf(p)}.`)}],
+["Diviser des relatifs","<p>Même règle des signes que pour la multiplication.</p><p><i>(−24) ÷ 6 = −4 ; (−24) ÷ (−6) = 4</i></p>",()=>{const b=P([-1,1])*R(2,9),q=P([-1,1])*R(2,9),a=b*q;return Q(`Calcule : <b>${par(a)} ÷ ${par(b)}</b>`,nf(q),[nf(-q),nf(a-b),nf(b)],`${par(a)} ÷ ${par(b)} = ${nf(q)}.`)}],
+["Multiplier des fractions","<p>On multiplie les numérateurs entre eux et les dénominateurs entre eux.</p><p><i>2/3 × 5/7 = 10/21</i></p>",()=>{const a=R(1,7),b=R(2,9),c=R(1,7),d=R(2,9);return Q(`Calcule : ${fr(a,b)} × ${fr(c,d)}`,frs(a*c,b*d),[frs(a+c,b+d),frs(a*d,b*c)===frs(a*c,b*d)?frs(a*c+1,b*d):frs(a*d,b*c),frs(a*c,b+d)],`${fr(a*c,b*d)}${gcd(a*c,b*d)>1?" = "+frs(a*c,b*d):""}.`)}],
+["Diviser des fractions","<p>Diviser par une fraction, c'est <b>multiplier par son inverse</b>.</p><p><i>2/3 ÷ 5/7 = 2/3 × 7/5 = 14/15</i></p>",()=>{const a=R(1,7),b=R(2,9),c=R(1,7),d=R(2,9);if(a*d===b*c)return QUAT[3][2]();return Q(`Calcule : ${fr(a,b)} ÷ ${fr(c,d)}`,frs(a*d,b*c),[frs(a*c,b*d),frs(b*c,a*d),frs(a+d,b+c)],`${fr(a,b)} × ${fr(d,c)} = ${frs(a*d,b*c)}.`)}],
+["Les puissances de 10","<p>10<sup>a</sup> × 10<sup>b</sup> = 10<sup>a+b</sup> ; 10<sup>a</sup> ÷ 10<sup>b</sup> = 10<sup>a−b</sup>.</p>",()=>{const a=R(-4,8),b=R(-4,8);return Math.random()<.5?Q(`Calcule : ${pw(10,a)} × ${pw(10,b)}`,pw(10,a+b),[pw(10,a*b),pw(100,a+b),pw(10,a-b)===pw(10,a+b)?pw(10,a+b+1):pw(10,a-b)],`On ajoute les exposants : ${nf(a)} + ${par(b)} = ${nf(a+b)}.`):Q(`Calcule : ${pw(10,a)} ÷ ${pw(10,b)}`,pw(10,a-b),[pw(10,a+b)===pw(10,a-b)?pw(10,a-b+1):pw(10,a+b),pw(10,b-a)===pw(10,a-b)?pw(10,a-b-1):pw(10,b-a),pw(10,(a-b)*10)],`On soustrait les exposants : ${nf(a)} − ${par(b)} = ${nf(a-b)}.`)}],
+["Les puissances","<p>a<sup>n</sup> = a × a × … × a (n fois). Et a<sup>0</sup> = 1.</p><p><i>2<sup>5</sup> = 32 ; (−2)<sup>3</sup> = −8</i></p>",()=>{const [a,n]=P([[2,R(3,6)],[3,R(2,4)],[5,R(2,3)],[-2,R(2,5)],[-3,R(2,3)],[R(2,9),0],[10,R(2,5)]]),v=a**n;return Q(`Calcule : ${pw(par(a),n)}`,nf(v),[nf(a*n),nf(-v),nf(a**(n+1))],n===0?"Tout nombre (non nul) à la puissance 0 vaut 1.":`${Array(n).fill(par(a)).join(" × ")} = ${nf(v)}.`)}],
+["L'écriture scientifique","<p>a × 10<sup>n</sup> avec <b>1 ≤ a < 10</b>.</p><p><i>345 000 = 3,45 × 10<sup>5</sup> ; 0,0042 = 4,2 × 10<sup>−3</sup></i></p>",()=>{const m=R(11,99)/10,n=P([R(3,7),-R(2,5)]),x=m*10**n;return Q(`Écriture scientifique de <b>${nf(x)}</b> ?`,sci(m,n),[sci(m,n+1),sci(m,n-1),sci(m*10,n-1)],`On place la virgule après le premier chiffre non nul : ${sci(m,n)}.`)}],
+["La double distributivité","<p>(a + b)(c + d) = ac + ad + bc + bd.</p><p><i>(x + 2)(x + 3) = x² + 5x + 6</i></p>",()=>{const a=P([-1,1])*R(1,7),b=P([-1,1])*R(1,7);return Q(`Développe : (${poly([[1,"x"],[a,""]])})(${poly([[1,"x"],[b,""]])})`,poly([[1,"x²"],[a+b,"x"],[a*b,""]]),[poly([[1,"x²"],[a*b,""]]),poly([[1,"x²"],[a*b,"x"],[a+b,""]]),poly([[2,"x"],[a+b,""]])],`<i>x</i>² + ${par(b)}<i>x</i> + ${par(a)}<i>x</i> + ${par(a)} × ${par(b)} = ${poly([[1,"x²"],[a+b,"x"],[a*b,""]])}.`)}],
+["Factoriser","<p>On repère le <b>facteur commun</b> : ka + kb = k(a + b).</p><p><i>6x + 15 = 3(2x + 5)</i></p>",()=>{const k=R(2,9);let a=R(1,9),b=R(1,9);while(gcd(a,b)>1)b++;return Q(`Factorise : ${poly([[k*a,"x"],[k*b,""]])}`,`${k}(${poly([[a,"x"],[b,""]])})`,[`${k}(${poly([[a,"x"],[k*b,""]])})`,`${k*a}(${poly([[1,"x"],[k*b,""]])})`,`${k}(${poly([[a+b,"x"]])})`],`${k*a} = ${k} × ${a} et ${k*b} = ${k} × ${b} : on met ${k} en facteur.`)}],
+["Équations (1)","<p>On isole <i>x</i> : on fait la même opération des deux côtés.</p><p><i>3x + 4 = 19 → 3x = 15 → x = 5</i></p>",()=>{const a=R(2,9),x=P([-1,1])*R(1,9),b=R(-12,12)||3,c=a*x+b;return Q(`Résous : ${poly([[a,"x"],[b,""]])} = ${nf(c)}`,`<i>x</i> = ${nf(x)}`,[`<i>x</i> = ${nf((c+b)/a)}`.replace(/,\d{3,}/,""),`<i>x</i> = ${nf(c-b-a)}`,`<i>x</i> = ${nf(-x)}`],`${poly([[a,"x"]])} = ${nf(c)} − ${par(b)} = ${nf(c-b)}, donc <i>x</i> = ${nf(c-b)} ÷ ${a} = ${nf(x)}.`)}],
+["Équations (2)","<p>On regroupe les <i>x</i> d'un côté et les nombres de l'autre.</p><p><i>5x + 2 = 2x + 11 → 3x = 9 → x = 3</i></p>",()=>{const c=R(1,6),a=c+R(1,5),x=P([-1,1])*R(1,8),b=R(-10,10),d=(a-c)*x+b;return Q(`Résous : ${poly([[a,"x"],[b,""]])} = ${poly([[c,"x"],[d,""]])}`,`<i>x</i> = ${nf(x)}`,[`<i>x</i> = ${nf(-x)}`,`<i>x</i> = ${nf(d-b)}`,`<i>x</i> = ${nf(x+1)}`],`${a-c}<i>x</i> = ${nf(d)} − ${par(b)} = ${nf(d-b)}, donc <i>x</i> = ${nf(x)}.`)}],
+["Le théorème de Pythagore","<p>Dans un triangle rectangle : <b>hypoténuse² = a² + b²</b>.</p><p><i>3² + 4² = 25 = 5²</i></p>",()=>{const [a,b,c]=P([[3,4,5],[6,8,10],[5,12,13],[8,15,17],[9,12,15],[7,24,25],[12,16,20]]);return Q(`Triangle rectangle de côtés de l'angle droit <b>${a}</b> et <b>${b}</b> cm. Longueur de l'hypoténuse ?`,`${c} cm`,[`${a+b} cm`,`${a*a+b*b} cm`,`${c+1} cm`],`${a}² + ${b}² = ${a*a} + ${b*b} = ${c*c} = ${c}², donc ${c} cm.`)}],
+["La réciproque de Pythagore","<p>Si le carré du plus grand côté égale la somme des carrés des deux autres, le triangle est <b>rectangle</b>.</p>",()=>{let [a,b,c]=P([[3,4,5],[6,8,10],[5,12,13],[8,15,17],[9,12,15],[20,21,29]]);const ok=Math.random()<.5;if(!ok)c+=P([-1,1]);return yn(`Un triangle de côtés <b>${a}</b>, <b>${b}</b> et <b>${c}</b> cm est-il rectangle ?`,ok,`${a}² + ${b}² = ${a*a+b*b} et ${c}² = ${c*c} : ${ok?"égaux, il est rectangle":"différents, il n'est pas rectangle"}.`)}],
+["Le théorème de Thalès","<p>Si (MN) // (BC), alors <b>AM/AB = AN/AC = MN/BC</b>.</p>",()=>{const am=R(2,6),k=R(2,4),ab=am*k,mn=R(2,8),bc=mn*k;return Q(`(MN) // (BC), AM = ${am}, AB = ${ab}, BC = ${bc}. Combien vaut MN ?`,nf(mn),[nf(bc-ab+am),nf(bc*k),nf(mn+1)],`AM/AB = MN/BC, donc MN = ${bc} × ${am} ÷ ${ab} = ${nf(mn)}.`)}],
+["La vitesse moyenne","<p>v = d ÷ t. Attention aux unités : 30 min = 0,5 h.</p>",()=>{const v=R(4,24)*5,tm=P([30,45,90,120,150]),d=v*tm/60;return Q(`On parcourt <b>${nf(d)} km</b> en <b>${tm} min</b>. Vitesse moyenne ?`,`${v} km/h`,[`${nf(d/tm*100)} km/h`.replace(/,(\d)\d+/,",$1"),`${nf(d*60)} km/h`,`${nf(d/tm,2)} km/h`],`${tm} min = ${nf(tm/60)} h, donc v = ${nf(d)} ÷ ${nf(tm/60)} = ${v} km/h.`)}],
+["Augmenter, diminuer de p %","<p>Augmenter de p % : × (1 + p/100). Diminuer de p % : × (1 − p/100).</p><p><i>+20 % → × 1,2 ; −20 % → × 0,8</i></p>",()=>{const p=R(1,9)*5,b=R(2,20)*20,up=Math.random()<.5,r=up?b*(1+p/100):b*(1-p/100);return Q(`Un prix de <b>${b} €</b> ${up?"augmente":"baisse"} de <b>${p} %</b>. Nouveau prix ?`,`${nf(r)} €`,[`${nf(up?b+p:b-p)} €`,`${nf(up?b*(1-p/100):b*(1+p/100))} €`,`${nf(b*p/100)} €`],`${b} × ${nf(up?1+p/100:1-p/100)} = ${nf(r)} €.`)}],
+["La médiane","<p>On <b>range</b> les valeurs ; la médiane est au milieu (autant de valeurs en dessous qu'au-dessus).</p>",()=>{const v=Array.from({length:7},()=>R(1,30)),s=[...v].sort((a,b)=>a-b),m=s[3],mean=v.reduce((a,b)=>a+b,0)/7;return Q(`Série : <b>${v.join(" ; ")}</b>. Quelle est la médiane ?`,m,[v[3]===m?s[2]===m?m+1:s[2]:v[3],nf(mean,1)===nf(m)?m+2:nf(mean,1),s[4]===m?m-1:s[4]],`Rangée : ${s.join(" ; ")}. La 4e valeur est ${m}.`)}],
+["L'événement contraire","<p>P(non A) = <b>1 − P(A)</b>.</p>",()=>{const b=R(3,12),a=R(1,b-1);return Q(`P(A) = ${fr(a,b)}. Que vaut la probabilité de « non A » ?`,frs(b-a,b),[frs(a,b)===frs(b-a,b)?frs(1,b):frs(a,b),fr(b,a),frs(1,b-a)===frs(b-a,b)?frs(b-a,b+1):frs(1,b-a)],`1 − ${fr(a,b)} = ${fr(b-a,b)}${gcd(b-a,b)>1?" = "+frs(b-a,b):""}.`)}],
+["Pyramide et cône","<p>Volume = <b>aire de la base × hauteur ÷ 3</b>.</p>",()=>{const c=R(2,9),h=R(1,8)*3;return Q(`Pyramide à base carrée de côté <b>${c} cm</b> et de hauteur <b>${h} cm</b>. Volume ?`,`${c*c*h/3} cm³`,[`${c*c*h} cm³`,`${nf(c*c*h/2)} cm³`,`${c*h/3} cm³`],`${c} × ${c} × ${h} ÷ 3 = ${c*c*h/3} cm³.`)}],
+["Agrandir, réduire","<p>Si les longueurs sont multipliées par k : aires × <b>k²</b>, volumes × <b>k³</b>.</p>",()=>{const k=R(2,5),vol=Math.random()<.5;return Q(`On multiplie toutes les longueurs par <b>${k}</b>. ${vol?"Le volume":"L'aire"} est multiplié(e) par…`,vol?k**3:k*k,vol?[k,k*k,3*k]:[k,2*k,k**3],vol?`Volume × ${k}³ = ${k**3}.`:`Aire × ${k}² = ${k*k}.`)}]
+];
+
+/* ===== 3e ===== */
+const TROIS=[
+["Le PGCD","<p>Le plus grand diviseur commun. Algorithme d'Euclide : PGCD(a, b) = PGCD(b, reste de a ÷ b).</p>",()=>{const g=R(2,15);let m=R(2,9),n=R(2,9);while(gcd(m,n)>1||m===n)n++;const a=g*m,b=g*n;return Q(`PGCD de <b>${a}</b> et <b>${b}</b> ?`,g,[g*2,1,Math.abs(a-b)===g?g+1:Math.abs(a-b)],`${a} = ${g} × ${m} et ${b} = ${g} × ${n}, avec ${m} et ${n} premiers entre eux : PGCD = ${g}.`)}],
+["Fraction irréductible","<p>On divise numérateur et dénominateur par leur <b>PGCD</b>.</p>",()=>{const g=R(2,12);let m=R(1,9),n=R(2,15);while(gcd(m,n)>1||m===n)n++;return Q(`Rends irréductible ${fr(g*m,g*n)}.`,fr(m,n),[fr(n,m),fr(g*m/ (g%2?1:2),g*n/(g%2?1:2))===fr(m,n)?fr(m+1,n):fr(g*m/(g%2?1:2),g*n/(g%2?1:2)),fr(m,g*n)],`PGCD(${g*m}, ${g*n}) = ${g} : ${fr(m,n)}.`)}],
+["Les racines carrées","<p>√a est le nombre positif dont le carré vaut a. Attention : √(a + b) ≠ √a + √b.</p>",()=>{if(Math.random()<.5){const n=R(2,15);return Q(`Calcule : √${n*n}`,n,[nf(n*n/2),n+1,2*n],`${n}² = ${n*n}, donc √${n*n} = ${n}.`)}const [a,b,c]=P([[9,16,5],[36,64,10],[25,144,13],[64,225,17]]);return Q(`Calcule : √(${a} + ${b})`,c,[Math.sqrt(a)+Math.sqrt(b),a+b,c+1],`√(${a} + ${b}) = √${a+b} = ${c}, et non √${a} + √${b} = ${Math.sqrt(a)+Math.sqrt(b)}.`)}],
+["Identités remarquables","<p>(a + b)² = a² + 2ab + b² ; (a − b)² = a² − 2ab + b².</p>",()=>{const a=P([-1,1])*R(1,9);return Q(`Développe : (${poly([[1,"x"],[a,""]])})²`,poly([[1,"x²"],[2*a,"x"],[a*a,""]]),[poly([[1,"x²"],[a*a,""]]),poly([[1,"x²"],[a,"x"],[a*a,""]]),poly([[1,"x²"],[2*a,"x"],[-a*a,""]])],`On n'oublie pas le double produit : 2 × <i>x</i> × ${par(a)} = ${poly([[2*a,"x"]])}.`)}],
+["Factoriser a² − b²","<p>a² − b² = <b>(a − b)(a + b)</b>.</p><p><i>4x² − 9 = (2x − 3)(2x + 3)</i></p>",()=>{const k=R(1,4),a=R(1,9);return Q(`Factorise : ${poly([[k*k,"x²"],[-a*a,""]])}`,`(${poly([[k,"x"],[-a,""]])})(${poly([[k,"x"],[a,""]])})`,[`(${poly([[k,"x"],[-a,""]])})²`,`(${poly([[k*k,"x"],[-a,""]])})(${poly([[k*k,"x"],[a,""]])})`,`(${poly([[k,"x"],[-a*a,""]])})(${poly([[k,"x"],[a*a,""]])})`],`${poly([[k*k,"x²"]])} = (${poly([[k,"x"]])})² et ${a*a} = ${a}².`)}],
+["Équation produit nul","<p>Un produit est nul si et seulement si <b>l'un des facteurs est nul</b>.</p>",()=>{const a=P([-1,1])*R(1,9);let b=P([-1,1])*R(1,9);if(a===-b)b++;return Q(`Solutions de (${poly([[1,"x"],[-a,""]])})(${poly([[1,"x"],[b,""]])}) = 0 ?`,`${nf(a)} et ${nf(-b)}`,[`${nf(-a)} et ${nf(b)}`,`${nf(a)} et ${nf(b)}`,`${nf(-a)} et ${nf(-b)}`],`<i>x</i> − ${par(a)} = 0 donne ${nf(a)} ; <i>x</i> + ${par(b)} = 0 donne ${nf(-b)}.`)}],
+["Les inéquations","<p>Comme une équation, mais si on <b>divise par un négatif</b>, on change le sens de l'inégalité.</p>",()=>{const a=P([-1,1])*R(2,6),x=R(-6,6),b=R(-9,9),c=a*x+b;return Q(`Résous : ${poly([[a,"x"],[b,""]])} &lt; ${nf(c)}`,a>0?`<i>x</i> &lt; ${nf(x)}`:`<i>x</i> &gt; ${nf(x)}`,[a>0?`<i>x</i> &gt; ${nf(x)}`:`<i>x</i> &lt; ${nf(x)}`,`<i>x</i> &lt; ${nf(-x)}`===(`<i>x</i> &lt; ${nf(x)}`)?`<i>x</i> &lt; ${nf(x+1)}`:`<i>x</i> &lt; ${nf(-x)}`,`<i>x</i> &gt; ${nf(-x)}`===(`<i>x</i> &gt; ${nf(x)}`)?`<i>x</i> &gt; ${nf(x+1)}`:`<i>x</i> &gt; ${nf(-x)}`],`${poly([[a,"x"]])} &lt; ${nf(c-b)} ; on divise par ${nf(a)}${a<0?", négatif : le sens change":""}.`)}],
+["Image par une fonction","<p>Pour calculer f(a), on remplace <i>x</i> par a dans la formule.</p>",()=>{const a=R(1,5),b=R(-6,6),c=R(-9,9),v=P([-1,1])*R(1,4),f=a*v*v+b*v+c;return Q(`f(<i>x</i>) = ${poly([[a,"x²"],[b,"x"],[c,""]])}. Calcule f(${nf(v)}).`,nf(f),[nf(-a*v*v+b*v+c),nf(a*2*v+b*v+c),nf(f+1)],`${a} × ${par(v)}² + ${par(b)} × ${par(v)} + ${par(c)} = ${nf(f)}.`)}],
+["Le coefficient directeur","<p>Pour f(<i>x</i>) = a<i>x</i> + b passant par deux points : <b>a = (y₂ − y₁) ÷ (x₂ − x₁)</b>.</p>",()=>{const a=P([-1,1])*R(1,5),b=R(-5,5),x1=R(-3,2),x2=x1+R(1,4),y1=a*x1+b,y2=a*x2+b;return Q(`La droite passe par (${nf(x1)} ; ${nf(y1)}) et (${nf(x2)} ; ${nf(y2)}). Coefficient directeur ?`,nf(a),[nf(-a),frs(x2-x1,y2-y1)===nf(a)?nf(a+1):frs(x2-x1,y2-y1),nf(y2-y1)===nf(a)?nf(a*2):nf(y2-y1)],`(${nf(y2)} − ${par(y1)}) ÷ (${nf(x2)} − ${par(x1)}) = ${nf(y2-y1)} ÷ ${x2-x1} = ${nf(a)}.`)}],
+["Pourcentages et fonctions","<p>Augmenter de p % = fonction linéaire de coefficient <b>1 + p/100</b>.</p>",()=>{const p=R(1,19)*5,up=Math.random()<.5;return Q(`${up?"Augmenter":"Diminuer"} de <b>${p} %</b> revient à multiplier par…`,nf(up?1+p/100:1-p/100),[nf(p/100),nf(up?1-p/100:1+p/100),nf(up?1+p:p)],`${up?"1 + ":"1 − "}${p}/100 = ${nf(up?1+p/100:1-p/100)}.`)}],
+["Antécédent","<p>Chercher l'antécédent de y par f, c'est résoudre <b>f(<i>x</i>) = y</b>.</p>",()=>{const a=P([-1,1])*R(2,6),b=R(-9,9),x=R(-6,6),y=a*x+b;return Q(`f(<i>x</i>) = ${poly([[a,"x"],[b,""]])}. Antécédent de ${nf(y)} ?`,nf(x),[nf(a*y+b),nf(-x)===nf(x)?"1":nf(-x),nf(x+1)],`${poly([[a,"x"],[b,""]])} = ${nf(y)} donne <i>x</i> = (${nf(y)} − ${par(b)}) ÷ ${par(a)} = ${nf(x)}.`)}],
+["Réciproque de Thalès","<p>Si AM/AB = AN/AC (points dans le même ordre), alors (MN) // (BC).</p>",()=>{const am=R(2,6),k=R(2,4),ab=am*k,an=R(2,6),ok=Math.random()<.5,ac=ok?an*k:an*k+P([-1,1]);return yn(`AM = ${am}, AB = ${ab}, AN = ${an}, AC = ${ac}. Les droites (MN) et (BC) sont-elles parallèles ?`,ok,`AM/AB = ${frs(am,ab)} et AN/AC = ${frs(an,ac)} : ${ok?"égaux, donc parallèles":"différents, donc pas parallèles"}.`)}],
+["Trigonométrie : formules","<p>Triangle rectangle : <b>cos = adjacent/hypoténuse, sin = opposé/hypoténuse, tan = opposé/adjacent</b>.</p>",()=>{const f=P(["cos","sin","tan"]),a={cos:frt("AB","BC"),sin:frt("AC","BC"),tan:frt("AC","AB")};return Q(`ABC est rectangle en A. Que vaut <b>${f}</b> de l'angle B ?`,a[f],[frt("AB","BC"),frt("AC","BC"),frt("AC","AB"),frt("AB","AC")].filter(x=>x!==a[f]),`Pour l'angle B : AB est le côté adjacent, AC l'opposé, BC l'hypoténuse.`)}],
+["Trigonométrie : calcul","<p>cos 60° = sin 30° = 0,5. Donc le côté adjacent à 60° vaut la moitié de l'hypoténuse.</p>",()=>{const h=R(2,12)*2,s=Math.random()<.5;return Q(s?`Triangle rectangle d'hypoténuse <b>${h}</b>. Côté <b>opposé</b> à l'angle de 30° ?`:`Triangle rectangle d'hypoténuse <b>${h}</b>. Côté <b>adjacent</b> à l'angle de 60° ?`,nf(h/2),[nf(h),nf(h*2),nf(h*.87,1)],s?`sin 30° = 0,5 : ${h} × 0,5 = ${h/2}.`:`cos 60° = 0,5 : ${h} × 0,5 = ${h/2}.`)}],
+["Volumes et agrandissement","<p>Longueurs × k → volume × <b>k³</b>.</p>",()=>{const V=R(2,20),k=R(2,4);return Q(`Un solide a un volume de <b>${V} cm³</b>. On l'agrandit à l'échelle <b>${k}</b>. Nouveau volume ?`,`${V*k**3} cm³`,[`${V*k} cm³`,`${V*k*k} cm³`,`${V*3*k} cm³`],`${V} × ${k}³ = ${V} × ${k**3} = ${V*k**3} cm³.`)}],
+["Volume de la boule","<p>Volume d'une boule de rayon r : <b>4/3 × π × r³</b>.</p>",()=>{const r=R(1,9);return Q(`Volume d'une boule de rayon <b>${r} cm</b>, à l'unité ?`,`${nf(4/3*Math.PI*r**3,0)} cm³`,[`${nf(4*Math.PI*r*r,0)} cm³`,`${nf(4/3*Math.PI*r*r,0)} cm³`,`${nf(Math.PI*r**3,0)} cm³`],`4/3 × π × ${r}³ ≈ ${nf(4/3*Math.PI*r**3,0)} cm³.`)}],
+["Deux épreuves","<p>Pour deux épreuves indépendantes, on <b>multiplie</b> les probabilités le long des branches.</p>",()=>{const c=P([["deux fois PILE en lançant deux pièces",1,4,"½ × ½"],["un 6 puis PILE (dé, puis pièce)",1,12,"1/6 × ½"],["deux fois 6 en lançant deux dés",1,36,"1/6 × 1/6"],["deux fois une boule rouge (urne avec 1 rouge sur 3, avec remise)",1,9,"1/3 × 1/3"]]);return Q(`Probabilité d'obtenir ${c[0]} ?`,fr(c[1],c[2]),[fr(2,c[2]),fr(1,c[2]/2),fr(c[1],c[2]+1)],`${c[3]} = ${fr(c[1],c[2])}.`)}],
+["L'étendue","<p>Étendue = <b>plus grande valeur − plus petite valeur</b>.</p>",()=>{const v=Array.from({length:6},()=>R(2,40)),mx=Math.max(...v),mn=Math.min(...v);if(mx===mn)return TROIS[17][2]();return Q(`Série : <b>${v.join(" ; ")}</b>. Quelle est l'étendue ?`,mx-mn,[mx,mx+mn,v[v.length-1]-v[0]===mx-mn?mx-mn+1:Math.abs(v[v.length-1]-v[0])],`${mx} − ${mn} = ${mx-mn}.`)}],
+["Calculer en écriture scientifique","<p>(a × 10<sup>m</sup>) × (b × 10<sup>n</sup>) = (a × b) × 10<sup>m+n</sup>.</p>",()=>{const a=R(1,3),b=R(1,3),m=R(-4,6),n=R(-4,6);return Q(`Calcule : (${sci(a,m)}) × (${sci(b,n)})`,sci(a*b,m+n),[sci(a*b,m*n)===sci(a*b,m+n)?sci(a*b,m+n+1):sci(a*b,m*n),sci(a+b,m+n),sci(a*b,m+n-1)],`${a} × ${b} = ${a*b} et ${nf(m)} + ${par(n)} = ${nf(m+n)}.`)}],
+["Puissances négatives","<p>10<sup>−n</sup> = 1 ÷ 10<sup>n</sup> : 10<sup>−3</sup> = 0,001.</p>",()=>{const n=R(1,5),a=R(2,9);return Q(`Que vaut ${nf(a)} × ${pw(10,-n)} ?`,nf(a/10**n),[nf(-a*10**n),nf(a/10**(n+1)),nf(a/10**(n-1))],`On décale la virgule de ${n} rang(s) vers la gauche : ${nf(a/10**n)}.`)}]
+];
+
+const YEARS=[
+{id:"cm2",n:"CM2",isl:CM2},{id:"6e",n:"6e",isl:SIX},{id:"5e",n:"5e",isl:CINQ},{id:"4e",n:"4e",isl:QUAT},{id:"3e",n:"3e",isl:TROIS},
+{id:"2nde",n:"2de",isl:[]},{id:"1re",n:"1re",isl:[]},{id:"tle",n:"Terminale",isl:[]},{id:"sup",n:"Sup",isl:[]},{id:"spe",n:"Spé",isl:[]}
+];
+
+const $=s=>document.querySelector(s);
+const N=6,KEY="maths",BRAVO=["Bravo !","Super !","Excellent !","Bien joué !","Parfait !","Tu assures !"];
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let who="",S,Y=null,G=null;
+function load(n){who=n;S=Object.assign({st:{},all:false,snd:true,year:null},LS.get(KEY+":"+n,{}))}
+const save=()=>{if(who)LS.set(KEY+":"+who,S)};
+load("");
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const star=on=>`<svg class="st ${on?"on":""}" viewBox="0 0 24 24" aria-hidden="true"><use href="#star"/></svg>`;
+const sk=(y,i)=>y.id+"-"+i;
+const isOpen=i=>S.all||i===0||(S.st[sk(Y,i-1)]||0)>0;
+const yStars=y=>y.isl.reduce((a,_,i)=>a+(S.st[sk(y,i)]||0),0);
+let ac;
+function tone(ok){if(!S.snd)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime;(ok?[660,880,1100]:[320,240]).forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.type="triangle";o.frequency.value=f;g.gain.setValueAtTime(.0001,t+i*.11);g.gain.exponentialRampToValueAtTime(.18,t+i*.11+.02);g.gain.exponentialRampToValueAtTime(.0001,t+i*.11+.25);o.connect(g).connect(ac.destination);o.start(t+i*.11);o.stop(t+i*.11+.3)})}catch(e){}}
+function total(){const t=Object.values(S.st).reduce((a,b)=>a+b,0);$("#total").textContent=`${t} étoile${t>1?"s":""}`}
+function show(v){["Who","Year","Map","Play"].forEach(k=>$("#v"+k).classList.toggle("hidden",k!==v));window.scrollTo(0,0)}
+function bubble(h,cls=""){const b=$("#bubble");b.innerHTML=h;b.className="bubble "+cls}
+
+/* génération d'une question propre */
+function gen(f){for(let t=0;t<30;t++){let o;try{o=f()}catch(e){continue}if(!o)continue;const seen=new Set([o.a]),w=[];for(const x of o.w){if(x&&!seen.has(x)&&!/NaN|Infinity|undefined/.test(x)){seen.add(x);w.push(x)}}
+ if(w.length<3&&/^[−\d ]+(,\d+)?$/.test(o.a)){const n=parseFloat(o.a.replace(/ /g,"").replace("−","-").replace(",","."));for(const c of [n+1,n-1,n*10,n+2,n/10,n-2]){const s=nf(c);if(!seen.has(s)){seen.add(s);w.push(s)}if(w.length>=3)break}}
+ if(w.length>=1&&!/NaN|Infinity|undefined/.test(o.a))return{q:o.q,a:o.a,w:w.slice(0,3),e:o.e}}return null}
+
+/* ---- classes ---- */
+function renderYears(){
+ const grp=[["École et collège",YEARS.slice(0,5)],["Lycée",YEARS.slice(5,8)],["Prépa scientifique",YEARS.slice(8)]];
+ $("#ylist").innerHTML=grp.map(([g,ys])=>`<div class="ygroup">${g}</div><div class="ygrid">${ys.map(y=>`<button class="ybtn" type="button" data-y="${y.id}" ${y.isl.length?"":"disabled"}>${y.n}<small>${y.isl.length?yStars(y)+" / "+y.isl.length*3+" étoiles":"bientôt"}</small></button>`).join("")}</div>`).join("");
+ $("#ylist").querySelectorAll(".ybtn").forEach(b=>b.onclick=()=>pickYear(b.dataset.y));
+}
+function pickYear(id){Y=YEARS.find(y=>y.id===id);S.year=id;save();$("#yearBtn").textContent=Y.n+" · changer";$("#yearBtn").classList.remove("hidden");show("Map");renderMap()}
+
+/* ---- carte ---- */
+let mode="";
+function islandSVG(i){const cs=["#ff6b4a","#8a5cf6","#e94f8a","#2f9e52","#f59e0b","#0ea5e9","#14b8a6","#6366f1","#ef4444"];return `<svg viewBox="0 0 100 74" aria-hidden="true"><ellipse cx="50" cy="58" rx="47" ry="13" fill="var(--sea2)"/><ellipse cx="50" cy="52" rx="43" ry="15" fill="#e9bd62"/><ellipse cx="50" cy="48" rx="40" ry="12" fill="#f7d58b"/><path d="M22 48 Q48 6 78 48Z" fill="#2f8f4a"/><path d="M30 47 Q47 16 64 47Z" fill="#4cb866"/><line x1="70" y1="44" x2="70" y2="10" stroke="#5b3a22" stroke-width="3"/><path d="M70 10 L92 17 L70 24Z" fill="${cs[i%cs.length]}"/><circle cx="46" cy="36" r="11" fill="#fff"/><text x="46" y="41" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="14" fill="#11303c">${i+1}</text></svg>`}
+function renderMap(){
+ if(!Y)return;const m=$("#map"),mob=m.clientWidth<560;mode=mob?"m":"d";
+ const n=Y.isl.length,cols=mob?2:5,rows=Math.ceil(n/cols),W=mob?400:1000,rh=mob?150:165,H=rows*rh;
+ const P=Y.isl.map((_,j)=>{const r=Math.floor(j/cols),c0=j%cols,c=r%2?cols-1-c0:c0;return[(c+.5)*W/cols,(r+.5)*rh+(mob?0:(c%2?14:-14))]});
+ m.style.aspectRatio=`${W}/${H}`;
+ let d=`M${P[0][0]} ${P[0][1]}`;for(let j=1;j<n;j++){const [x0,y0]=P[j-1],[x1,y1]=P[j];d+=Math.abs(y0-y1)<40?` Q${(x0+x1)/2} ${Math.min(y0,y1)-30} ${x1} ${y1}`:` L${x1} ${y1}`}
+ const waves=Array.from({length:rows*3},(_,k)=>`<path d="M${(k*197)%W} ${(k*131+60)%H} q10 -8 20 0 t20 0" stroke="rgba(255,255,255,.45)" stroke-width="3" fill="none" stroke-linecap="round"/>`).join("");
+ m.innerHTML=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${waves}<path d="${d}" stroke="rgba(255,255,255,.85)" stroke-width="5" stroke-dasharray="4 14" stroke-linecap="round" fill="none"/></svg>`+
+ Y.isl.map((l,i)=>{const o=isOpen(i),s=S.st[sk(Y,i)]||0;return `<button class="isl ${o?"":"locked"}" style="left:${P[i][0]/W*100}%;top:${P[i][1]/H*100}%;--d:${i}" data-i="${i}" aria-label="Île ${i+1} : ${l[0]}${o?", "+s+" étoile"+(s>1?"s":""):", fermée"}">${islandSVG(i)}${o?"":`<svg class="lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2" fill="#11303c"/><path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="#11303c" stroke-width="2.5" fill="none"/></svg>`}<b>${l[0]}</b><span class="stars">${[0,1,2].map(k=>star(k<s)).join("")}</span></button>`}).join("");
+ $("#mapTitle").textContent="Archipel "+Y.n;$("#mapStars").textContent=`${yStars(Y)} / ${n*3} étoiles`;total();
+}
+$("#map").addEventListener("click",e=>{const b=e.target.closest(".isl");if(!b)return;const i=+b.dataset.i;if(!isOpen(i)){$("#introTxt").textContent="Cette île est encore fermée ! Gagne au moins une étoile sur l'île d'avant.";return}start(i)});
+const ro=new ResizeObserver(()=>{if(Y&&($("#map").clientWidth<560?"m":"d")!==mode)renderMap()});ro.observe($("#map"));
+
+/* ---- jeu ---- */
+function start(i){const l=Y.isl[i];const qs=[];for(let k=0;k<N;k++){const q=gen(l[2]);if(q)qs.push(q)}G={i,l,qs,n:0,err:0};showRule(true)}
+function prog(){$("#pbar").style.width=(G.n/G.qs.length*100)+"%";$("#count").textContent=G.n<G.qs.length?`Question ${G.n+1} / ${G.qs.length}`:"Terminé !"}
+function showRule(first){show("Play");
+ $("#stage").innerHTML=`<span class="tag">${Y.n} · île ${G.i+1}</span><h2>${G.l[0]}</h2><div class="rule">${G.l[1]}</div><div class="tools"><span></span><button class="btn" id="go" type="button">${first?"C'est parti !":"Je reprends"}</button></div>`;
+ $("#go").onclick=ask;bubble(first?"Lis bien la règle, puis lance-toi !":"Voici la règle. Reprends quand tu veux.");prog()}
+function ask(){const q=G.qs[G.n];prog();
+ const list=shuffle([{t:q.a,ok:1},...q.w.map(t=>({t,ok:0}))]);
+ $("#stage").innerHTML=`<span class="tag">${G.l[0]}</span><p class="q">${q.q}</p><div class="opts">${list.map(o=>`<button class="opt" data-a="${o.ok}" type="button">${o.t}</button>`).join("")}</div><div class="tools"><span></span><span id="nx"></span></div>`;
+ $("#stage").querySelectorAll(".opt").forEach(b=>b.onclick=()=>answer(b));bubble(G.n===0?"C'est parti ! Prends ton temps.":"À toi !")}
+function answer(b){const q=G.qs[G.n],ok=b.dataset.a==="1";
+ $("#stage").querySelectorAll(".opt").forEach(x=>{x.disabled=true;if(x.dataset.a==="1")x.classList.add("good")});if(!ok){b.classList.add("bad");G.err++}
+ bubble((ok?BRAVO[Math.random()*BRAVO.length|0]+" ":"Pas tout à fait. ")+q.e,ok?"ok":"ko");tone(ok);
+ $("#nx").innerHTML=`<button class="btn" id="next" type="button">${G.n+1<G.qs.length?"Question suivante →":"Voir mon résultat"}</button>`;const n=$("#next");n.onclick=()=>{G.n++;G.n<G.qs.length?ask():end()};n.focus()}
+function end(){const s=G.err===0?3:G.err===1?2:1,i=G.i,k=sk(Y,i),prev=S.st[k]||0;S.st[k]=Math.max(prev,s);save();total();prog();$("#pbar").style.width="100%";
+ const nxt=i+1<Y.isl.length;
+ $("#stage").innerHTML=`<div class="center"><span class="tag">${G.l[0]}</span><h2>${s===3?"Île conquise !":s===2?"Très bien joué !":"Île explorée !"}</h2><div class="big">${[0,1,2].map(j=>star(j<s)).join("")}</div><p>${G.qs.length-G.err} bonnes réponses sur ${G.qs.length}.${s>prev&&prev>0?" Nouveau record !":""}</p><div class="row"><button class="btn soft" id="again" type="button">Rejouer (nouvelles questions)</button><button class="btn soft" id="toMap" type="button">La carte</button>${nxt?`<button class="btn" id="nextIsl" type="button">Île suivante →</button>`:""}</div></div>`;
+ bubble(s===3?"Sans faute, bravo ! 3 étoiles.":s===2?"Super ! Rejoue pour décrocher les 3 étoiles.":"Bien essayé ! Relis la règle et rejoue : les questions changent à chaque fois.",s===3?"ok":"");tone(true);
+ $("#again").onclick=()=>start(i);$("#toMap").onclick=()=>{show("Map");renderMap()};if(nxt)$("#nextIsl").onclick=()=>start(i+1)}
+$("#back").onclick=()=>{show("Map");renderMap()};
+$("#ruleBtn").onclick=()=>{if(G&&G.n<G.qs.length)showRule(false)};
+
+/* ---- joueurs ---- */
+const starsOf=n=>Object.values(LS.get(KEY+":"+n,{}).st||{}).reduce((a,b)=>a+b,0);
+function renderWho(){const box=$("#players");box.textContent="";
+ LS.get("sg-joueurs",[]).forEach(n=>{const b=document.createElement("button");b.type="button";b.className="pbtn";const t=document.createElement("span");t.textContent=n;const s=document.createElement("small");const k=starsOf(n);s.textContent=k+" étoile"+(k>1?"s":"");b.append(t,s);b.onclick=()=>pick(n);box.append(b)});
+ $("#whoTxt").textContent=box.children.length?"Clique sur ton prénom, ou écris-le si c'est ta première fois.":"Écris ton prénom : tes étoiles seront gardées rien que pour toi.";$("#nm").value=""}
+function pick(n){load(n);try{localStorage.setItem("sg-joueur",n)}catch(e){}
+ $("#whoBtn").textContent=n+" · changer";["#whoBtn","#zeroBtn"].forEach(s=>$(s).classList.remove("hidden"));$("#all").checked=S.all;$("#snd").checked=S.snd;total();
+ renderYears();Y=null;$("#yearBtn").classList.add("hidden");show("Year")}
+$("#whoF").onsubmit=e=>{e.preventDefault();let n=$("#nm").value.trim().replace(/\s+/g," ").slice(0,20);if(!n){$("#nm").focus();return}
+ n=n.charAt(0).toUpperCase()+n.slice(1);const list=LS.get("sg-joueurs",[]),f=list.find(x=>x.toLowerCase()===n.toLowerCase());if(f)n=f;else{list.push(n);list.sort((a,b)=>a.localeCompare(b,"fr"));LS.set("sg-joueurs",list)}pick(n)};
+$("#whoBtn").onclick=()=>{G=null;renderWho();show("Who")};
+$("#yearBtn").onclick=()=>{G=null;renderYears();show("Year")};
+
+/* ---- parents et remise à zéro ---- */
+$("#all").onchange=e=>{S.all=e.target.checked;save();renderMap()};
+$("#snd").onchange=e=>{S.snd=e.target.checked;save()};
+const dlg=$("#zeroDlg");
+function askZero(){$("#zeroP").textContent=(who?who+", es-tu":"Es-tu")+" sûr de vouloir remettre tous tes scores à 0 ?";try{dlg.showModal()}catch(e){dlg.setAttribute("open","")}$("#zeroNo").focus()}
+const closeDlg=()=>{try{dlg.close()}catch(e){dlg.removeAttribute("open")}};
+$("#zeroNo").onclick=closeDlg;
+$("#zeroYes").onclick=()=>{S.st={};save();closeDlg();G=null;total();if(Y){show("Map");renderMap()}else{renderYears()}};
+$("#reset").onclick=askZero;$("#zeroBtn").onclick=askZero;
+
+renderWho();show("Who");
+}
+</script>
+</body>
+</html>
