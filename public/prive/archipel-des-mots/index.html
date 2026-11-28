@@ -107,6 +107,10 @@ label.chk input{width:22px;height:22px}
 #nm{flex:1 1 200px;min-height:52px;font:inherit;font-size:20px;padding:8px 14px;border-radius:14px;border:3px solid var(--line);background:transparent;color:var(--ink)}
 #nm:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+dialog{border:0;border-radius:24px;padding:28px;max-width:min(440px,92vw);background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.4)}
+dialog::backdrop{background:rgba(5,10,30,.6)}
+dialog h2{font-size:28px;margin-bottom:10px}dialog p{margin:0 0 22px;font-size:18px}
+dialog .row{justify-content:flex-end;margin:0}
 </style>
 </head>
 <body>
@@ -133,6 +137,7 @@ label.chk input{width:22px;height:22px}
  <div><h1>L'Archipel des mots</h1><p>Visite les îles et deviens un champion de la grammaire !</p></div>
  <div class="chest" aria-live="polite"><svg viewBox="0 0 24 24"><use href="#star" fill="#ffc23a"/></svg><span id="total">0 / 27 étoiles</span></div>
  <button class="whochip hidden" id="whoBtn" type="button"></button>
+ <button class="whochip hidden" id="zeroBtn" type="button">Remettre à zéro</button>
 </header>
 
 <main>
@@ -154,7 +159,7 @@ label.chk input{width:22px;height:22px}
    <div class="row">
     <label class="chk"><input type="checkbox" id="all"> Ouvrir toutes les îles</label>
     <label class="chk"><input type="checkbox" id="snd"> Petits sons</label>
-    <button class="btn soft small" id="reset">Effacer la progression</button>
+    <button class="btn soft small" id="reset">Remettre à zéro les scores</button>
    </div>
   </details>
  </section>
@@ -170,6 +175,11 @@ label.chk input{width:22px;height:22px}
   <div class="owlrow"><svg viewBox="0 0 100 110" aria-hidden="true"><use href="#owl"/></svg><div class="bubble" id="bubble"></div></div>
  </section>
 </main>
+<dialog id="zeroDlg" aria-labelledby="zeroT">
+ <h2 id="zeroT">Remettre à zéro ?</h2>
+ <p id="zeroP">Es-tu sûr de vouloir remettre tous tes scores à 0 ?</p>
+ <div class="row"><button class="btn soft" id="zeroNo" type="button">Non, je garde</button><button class="btn" id="zeroYes" type="button">Oui, tout effacer</button></div>
+</dialog>
 
 <script>
 {
@@ -345,9 +355,13 @@ $("#ruleBtn").onclick=()=>{if(G&&G.n<N)showRule(false)};
 $("#all").checked=S.all;$("#snd").checked=S.snd;
 $("#all").onchange=e=>{S.all=e.target.checked;save();renderMap()};
 $("#snd").onchange=e=>{S.snd=e.target.checked;save()};
-let armed=false;
-$("#reset").onclick=e=>{if(!armed){armed=true;e.target.textContent="Clique encore pour confirmer";setTimeout(()=>{armed=false;e.target.textContent="Effacer la progression"},4000);return}
- S.st={};save();armed=false;e.target.textContent="Progression effacée";renderMap()};
+const dlg=$("#zeroDlg");
+function askZero(){$("#zeroP").textContent=(who?who+", es-tu":"Es-tu")+" sûr de vouloir remettre tous tes scores à 0 ?";
+ try{dlg.showModal()}catch(e){dlg.setAttribute("open","")}$("#zeroNo").focus()}
+const closeDlg=()=>{try{dlg.close()}catch(e){dlg.removeAttribute("open")}};
+$("#zeroNo").onclick=closeDlg;
+$("#zeroYes").onclick=()=>{S.st={};save();closeDlg();G=null;show("map");renderMap()};
+$("#reset").onclick=askZero;$("#zeroBtn").onclick=askZero;
 
 /* ---- joueurs ---- */
 const starsOf=n=>Object.values(LS.get(KEY+":"+n,{}).st||{}).reduce((a,b)=>a+b,0);
@@ -361,7 +375,7 @@ function renderWho(){
 }
 function pick(n){
  load(n);try{localStorage.setItem("sg-joueur",n)}catch(e){}
- $("#whoBtn").textContent=n+" · changer";$("#whoBtn").classList.remove("hidden");
+ $("#whoBtn").textContent=n+" · changer";$("#whoBtn").classList.remove("hidden");$("#zeroBtn").classList.remove("hidden");
  $("#all").checked=S.all;$("#snd").checked=S.snd;
  show("map");renderMap();
 }
