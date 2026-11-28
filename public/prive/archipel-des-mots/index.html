@@ -97,6 +97,16 @@ label.chk input{width:22px;height:22px}
 .center .row{justify-content:center}
 @media (max-width:600px){.owlrow svg{width:64px}.opt{font-size:19px}.isl b{font-size:14px;padding:3px 7px}.st{width:16px;height:16px}}
 @media (prefers-reduced-motion:reduce){.isl svg{animation:none}.prog i{transition:none}}
+.whochip{min-height:44px;border:0;border-radius:16px;padding:8px 16px;font-weight:800;background:rgba(255,255,255,.14);color:#fff}
+.who{max-width:640px}.who p{margin:0 0 18px;font-size:18px}
+.players{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:22px}
+.players:empty{display:none}
+.pbtn{min-height:64px;border:3px solid var(--line);background:none;border-radius:18px;padding:8px 12px;font-weight:800;font-size:20px;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:2px}
+.pbtn:hover{border-color:var(--coral)}.pbtn small{font-size:14px;color:var(--muted);font-weight:700}
+#whoF{display:flex;flex-wrap:wrap;gap:10px}
+#nm{flex:1 1 200px;min-height:52px;font:inherit;font-size:20px;padding:8px 14px;border-radius:14px;border:3px solid var(--line);background:transparent;color:var(--ink)}
+#nm:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 </style>
 </head>
 <body>
@@ -122,10 +132,19 @@ label.chk input{width:22px;height:22px}
 <header>
  <div><h1>L'Archipel des mots</h1><p>Visite les îles et deviens un champion de la grammaire !</p></div>
  <div class="chest" aria-live="polite"><svg viewBox="0 0 24 24"><use href="#star" fill="#ffc23a"/></svg><span id="total">0 / 27 étoiles</span></div>
+ <button class="whochip hidden" id="whoBtn" type="button"></button>
 </header>
 
 <main>
- <section id="vMap">
+ <section id="vWho">
+  <div class="card who">
+   <h2>Qui joue ?</h2>
+   <p id="whoTxt">Écris ton prénom : tes étoiles seront gardées rien que pour toi.</p>
+   <div class="players" id="players"></div>
+   <form id="whoF"><label for="nm" class="sr">Ton prénom</label><input id="nm" maxlength="20" placeholder="Ton prénom" autocomplete="off" autocapitalize="words" spellcheck="false"><button class="btn" type="submit">C'est moi !</button></form>
+  </div>
+ </section>
+ <section id="vMap" class="hidden">
   <div id="map" role="group" aria-label="Carte des îles"></div>
   <div class="intro"><svg viewBox="0 0 100 110"><use href="#owl"/></svg><span>Bonjour, je suis Plume ! Choisis une île pour commencer. Gagne au moins une étoile pour ouvrir l'île suivante.</span></div>
   <details class="parents">
@@ -228,9 +247,12 @@ q:[["Comment t'appelles-tu ___",1],["Quelle belle surprise ___",2],["Le train pa
 const D=[[100,170],[300,140],[500,175],[700,135],[900,180],[810,440],[600,470],[400,430],[190,465]];
 const BRAVO=["Bravo !","Super !","Excellent !","Bien joué !","Parfait !","Tu es un champion !"];
 const N=8,$=s=>document.querySelector(s);
-let S={st:{},all:false,snd:true};
-try{S=Object.assign(S,JSON.parse(localStorage.getItem("archipel")||"{}"))}catch(e){}
-const save=()=>{try{localStorage.setItem("archipel",JSON.stringify(S))}catch(e){}};
+const KEY="archipel";
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let who="",S;
+function load(n){who=n;S=Object.assign({st:{},all:false,snd:true},LS.get(KEY+":"+n,{}))}
+const save=()=>{if(who)LS.set(KEY+":"+who,S)};
+load("");
 const isOpen=i=>i===0||S.all||(S.st[i-1]||0)>0;
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const star=(on,cls="st")=>`<svg class="${cls} ${on?"on":""}" viewBox="0 0 24 24" aria-hidden="true"><use href="#star"/></svg>`;
@@ -262,7 +284,7 @@ const ro=new ResizeObserver(()=>{const mob=$("#map").clientWidth<560;if((mob?"m"
 
 /* ---- jeu ---- */
 let G=null;
-function show(v){$("#vMap").classList.toggle("hidden",v!=="map");$("#vPlay").classList.toggle("hidden",v!=="play");window.scrollTo(0,0)}
+function show(v){$("#vWho").classList.toggle("hidden",v!=="who");$("#vMap").classList.toggle("hidden",v!=="map");$("#vPlay").classList.toggle("hidden",v!=="play");window.scrollTo(0,0)}
 function bubble(txt,cls=""){const b=$("#bubble");b.textContent=txt;b.className="bubble "+cls}
 function start(i){G={i,l:LV[i],qs:shuffle(LV[i].q).slice(0,N),n:0,err:0};show("play");showRule(true)}
 function showRule(first){
@@ -327,7 +349,27 @@ let armed=false;
 $("#reset").onclick=e=>{if(!armed){armed=true;e.target.textContent="Clique encore pour confirmer";setTimeout(()=>{armed=false;e.target.textContent="Effacer la progression"},4000);return}
  S.st={};save();armed=false;e.target.textContent="Progression effacée";renderMap()};
 
-renderMap();
+/* ---- joueurs ---- */
+const starsOf=n=>Object.values(LS.get(KEY+":"+n,{}).st||{}).reduce((a,b)=>a+b,0);
+function renderWho(){
+ const box=$("#players");box.textContent="";
+ LS.get("sg-joueurs",[]).forEach(n=>{const b=document.createElement("button");b.type="button";b.className="pbtn";
+  const t=document.createElement("span");t.textContent=n;const s=document.createElement("small");const k=starsOf(n);s.textContent=k+" étoile"+(k>1?"s":"");
+  b.append(t,s);b.onclick=()=>pick(n);box.append(b)});
+ $("#whoTxt").textContent=box.children.length?"Clique sur ton prénom, ou écris-le si c'est ta première fois.":"Écris ton prénom : tes étoiles seront gardées rien que pour toi.";
+ $("#nm").value="";
+}
+function pick(n){
+ load(n);try{localStorage.setItem("sg-joueur",n)}catch(e){}
+ $("#whoBtn").textContent=n+" · changer";$("#whoBtn").classList.remove("hidden");
+ $("#all").checked=S.all;$("#snd").checked=S.snd;
+ show("map");renderMap();
+}
+$("#whoF").onsubmit=e=>{e.preventDefault();let n=$("#nm").value.trim().replace(/\s+/g," ").slice(0,20);if(!n){$("#nm").focus();return}
+ n=n.charAt(0).toUpperCase()+n.slice(1);const list=LS.get("sg-joueurs",[]),f=list.find(x=>x.toLowerCase()===n.toLowerCase());
+ if(f)n=f;else{list.push(n);list.sort((a,b)=>a.localeCompare(b,"fr"));LS.set("sg-joueurs",list)}pick(n)};
+$("#whoBtn").onclick=()=>{G=null;renderWho();show("who")};
+renderWho();show("who");
 }
 </script>
 </body>
