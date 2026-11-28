@@ -62,11 +62,8 @@ Dans **Settings → Pages**, la source doit être **GitHub Actions**. Le workflo
 
 L'ancien site Jekyll reste consultable dans l'historique git.
 
-## Espace privé (`/prive/`)
+## Serious games (`/prive/`)
 
-Rubrique non reliée au menu, non indexée, protégée par identifiant + mot de passe. Le site étant public, le contenu est **chiffré** (AES‑256‑GCM, clé dérivée de l'identifiant et du mot de passe par PBKDF2) : seul `public/prive/coffre.json` est publié, les fichiers en clair restent dans `prive-source/` (exclu de Git).
+Rubrique non reliée au menu et non indexée (balise `noindex`), **sans mot de passe** : toute personne qui a le lien peut y accéder. Chaque jeu est une page autonome dans `public/prive/<nom-du-jeu>/index.html`, listée dans `public/prive/index.html`.
 
-Ajouter un contenu ou changer le mot de passe :
-1. déposer le `.html` dans `prive-source/` et le déclarer dans `prive-source/contenu.json` ;
-2. `node outils/chiffrer-prive.mjs "identifiant" "mot de passe"` ;
-3. committer `public/prive/coffre.json`.
+Pour remettre un accès par identifiant et mot de passe plus tard : `outils/chiffrer-prive.mjs` chiffre les jeux placés dans `prive-source/` (voir l'en-tête du script ; la page de connexion se retrouve dans l'historique Git, PR #6).

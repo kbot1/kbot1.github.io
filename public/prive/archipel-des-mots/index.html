@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L'Archipel des mots</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: joyeux, encourageant, clair pour un enfant de 8 ans
+   IDEA: une carte au trésor d'un archipel : chaque île est une règle de grammaire
+   PICTURE: la mer avec ses îles reliées par un chemin pointillé ; Plume la chouette guide
+   COLOUR and TYPE: mer turquoise dominante, sable en soutien, corail en accent ; Baloo 2 + Nunito
+   LAYOUT: carte en premier écran, puis une carte de jeu sur la mer ; zigzag vertical sur téléphone */
+:root{color-scheme:light dark;
+--bg:light-dark(#2cb5c9,#0b3a52);--sea2:light-dark(#1d95ab,#082c3f);--deep:light-dark(#0b5d75,#06212f);
+--ink:light-dark(#11303c,#e7f6fa);--card:light-dark(#ffffff,#113247);--line:light-dark(#d9eef2,#1f4a62);
+--sand:#f7d58b;--coral:#ff6b4a;--gold:#ffc23a;--ok:#2f9e52;--ko:#e0483a;--muted:light-dark(#4d6b76,#9fc3cf)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+header{background:var(--deep);color:#fff;padding:18px max(4vw,16px);display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
+header h1{font-size:clamp(30px,5vw,48px);font-weight:800}
+header p{margin:2px 0 0;opacity:.85;font-size:16px}
+.chest{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.12);border-radius:16px;padding:8px 16px;font-weight:800;white-space:nowrap}
+.chest svg{width:30px;height:30px}
+main{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,40px) max(3vw,12px) 40px}
+.hidden{display:none!important}
+/* carte */
+#map{position:relative;width:100%;border-radius:28px;background:radial-gradient(120% 90% at 30% 20%,light-dark(#5fd0de,#11506b),transparent 60%),var(--bg);box-shadow:inset 0 0 0 3px rgba(255,255,255,.25)}
+#map>svg{position:absolute;inset:0;width:100%;height:100%}
+.isl{position:absolute;transform:translate(-50%,-50%);border:0;background:none;padding:0;width:clamp(86px,13%,124px);display:flex;flex-direction:column;align-items:center;text-align:center;border-radius:18px}
+.isl svg{width:100%;height:auto;animation:bob 4s ease-in-out infinite;animation-delay:calc(var(--d)*-0.5s)}
+.isl b{display:block;font-family:"Baloo 2",sans-serif;font-size:16px;line-height:1.1;background:var(--card);color:var(--ink);padding:4px 10px;border-radius:12px;margin-top:-4px;box-shadow:0 3px 0 rgba(0,0,0,.15)}
+.isl .stars{display:flex;gap:2px;margin-top:4px}
+.isl.locked svg{filter:grayscale(1) brightness(.85);opacity:.7}
+.isl.locked b{opacity:.75}
+.isl:not(.locked):hover svg{transform:scale(1.06)}
+@keyframes bob{50%{translate:0 -5px}}
+.st{width:20px;height:20px;fill:rgba(255,255,255,.35)}.st.on{fill:var(--gold);filter:drop-shadow(0 1px 0 #b97a00)}
+.lock{position:absolute;top:22%;left:50%;transform:translateX(-50%);width:30px}
+.intro{display:flex;gap:16px;align-items:center;margin:20px 0 0;color:#fff;font-weight:700;font-size:18px}
+.intro svg{width:70px;flex:none}
+:root .intro{color:light-dark(#08303d,#e7f6fa)}
+details.parents{margin-top:24px;background:var(--card);border-radius:20px;padding:6px 20px}
+details.parents summary{font-family:"Baloo 2",sans-serif;font-size:20px;padding:10px 0;cursor:pointer}
+details.parents p{margin:6px 0 12px;max-width:70ch}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0 16px}
+label.chk{display:flex;gap:8px;align-items:center;min-height:44px}
+label.chk input{width:22px;height:22px}
+/* boutons */
+.btn{min-height:48px;border:0;border-radius:16px;padding:10px 20px;font-weight:800;background:var(--coral);color:#fff;box-shadow:0 4px 0 #c94a2e;transition:transform .1s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #c94a2e}
+.btn.soft{background:var(--line);color:var(--ink);box-shadow:0 4px 0 light-dark(#b6d6dd,#0a2433)}
+.btn.small{min-height:44px;padding:8px 14px;font-size:15px}
+/* jeu */
+.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.prog{flex:1 1 160px;height:16px;border-radius:99px;background:rgba(255,255,255,.35);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--gold);border-radius:99px;transition:width .4s}
+#count{font-weight:800;color:light-dark(#08303d,#fff);white-space:nowrap}
+.card{background:var(--card);border-radius:28px;padding:clamp(20px,4vw,44px);box-shadow:0 10px 0 var(--sea2);max-width:900px;margin:0 auto}
+.card h2{font-size:clamp(30px,4.5vw,44px);margin-bottom:12px}
+.tag{display:inline-block;font-weight:800;font-size:14px;color:#fff;border-radius:99px;padding:3px 12px;margin-bottom:10px}
+.ins{font-weight:800;font-size:19px;margin:0 0 14px}
+.sent{font-size:clamp(23px,3.6vw,32px);line-height:1.5;margin:0 0 24px;font-weight:700}
+.sent mark{background:var(--gold);color:#3a2600;border-radius:8px;padding:0 6px}
+.blank{display:inline-block;min-width:3.2em;border-bottom:4px dashed var(--coral);text-align:center;color:var(--coral)}
+.blank.done{border-color:var(--ok);color:var(--ok)}
+.w{border:2px solid var(--line);background:none;border-radius:12px;padding:2px 8px;margin:4px 2px;min-height:48px;font-weight:700;font-size:inherit}
+.w:hover:not(:disabled){border-color:var(--coral);background:light-dark(#fff1ec,#2a3a44)}
+.w.good,.opt.good{background:var(--ok);border-color:var(--ok);color:#fff}
+.w.bad,.opt.bad{background:var(--ko);border-color:var(--ko);color:#fff}
+.w:disabled,.opt:disabled{cursor:default}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:20px}
+.opt{min-height:60px;border:3px solid var(--line);background:none;border-radius:18px;font-size:22px;font-weight:800;padding:8px}
+.opt:hover:not(:disabled){border-color:var(--coral)}
+.tools{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
+.say{display:inline-flex;gap:8px;align-items:center}
+.say svg{width:22px;height:22px}
+.owlrow{display:flex;align-items:flex-end;gap:14px;max-width:900px;margin:22px auto 0}
+.owlrow svg{width:90px;flex:none}
+.bubble{position:relative;background:var(--card);border-radius:20px;padding:14px 18px;font-weight:700;font-size:18px;flex:1;margin-bottom:20px}
+.bubble::before{content:"";position:absolute;left:-12px;bottom:18px;border:12px solid transparent;border-right-color:var(--card);border-left:0}
+.bubble.ok{box-shadow:inset 0 0 0 3px var(--ok)}.bubble.ko{box-shadow:inset 0 0 0 3px var(--ko)}
+.rule p{margin:0 0 12px;max-width:65ch;font-size:19px}
+.rule .tip{background:light-dark(#fff4d6,#2b3b2a);border-radius:14px;padding:12px 16px}
+.rule table{border-collapse:collapse;margin:6px 0 14px;font-size:17px}
+.rule td{border-bottom:1px solid var(--line);padding:6px 14px 6px 0;vertical-align:top}
+.big{display:flex;gap:8px;justify-content:center;margin:20px 0}
+.big .st{width:72px;height:72px;fill:var(--line)}.big .st.on{fill:var(--gold)}
+.center{text-align:center}
+.center .row{justify-content:center}
+@media (max-width:600px){.owlrow svg{width:64px}.opt{font-size:19px}.isl b{font-size:14px;padding:3px 7px}.st{width:16px;height:16px}}
+@media (prefers-reduced-motion:reduce){.isl svg{animation:none}.prog i{transition:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="owl" viewBox="0 0 100 110">
+  <ellipse cx="50" cy="104" rx="30" ry="5" fill="rgba(0,0,0,.18)"/>
+  <path d="M22 30 L18 8 L36 20Z M78 30 L82 8 L64 20Z" fill="#6e4429"/>
+  <ellipse cx="50" cy="62" rx="34" ry="40" fill="#8a5a3b"/>
+  <ellipse cx="50" cy="72" rx="22" ry="27" fill="#f3d7a8"/>
+  <path d="M16 60 Q10 84 30 94 Q24 74 26 58Z M84 60 Q90 84 70 94 Q76 74 74 58Z" fill="#6e4429"/>
+  <circle cx="36" cy="44" r="14" fill="#fff"/><circle cx="64" cy="44" r="14" fill="#fff"/>
+  <circle cx="38" cy="46" r="7" fill="#1b1b1b"/><circle cx="62" cy="46" r="7" fill="#1b1b1b"/>
+  <circle cx="40" cy="43" r="2.4" fill="#fff"/><circle cx="64" cy="43" r="2.4" fill="#fff"/>
+  <path d="M45 56 L55 56 L50 66Z" fill="#ff9a2e"/>
+  <path d="M40 98 l-4 6 M44 98 l0 7 M56 98 l0 7 M60 98 l4 6" stroke="#ff9a2e" stroke-width="3" stroke-linecap="round"/>
+  <path d="M30 22 L70 22 L50 12Z" fill="#11303c"/><rect x="44" y="20" width="12" height="6" fill="#11303c"/>
+  <path d="M68 22 q4 6 2 12" stroke="#ffc23a" stroke-width="2.5" fill="none"/>
+ </symbol>
+ <symbol id="star" viewBox="0 0 24 24"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.7 7-6.3-3.9-6.3 3.9 1.7-7L2 9.2l7.1-.6z"/></symbol>
+ <symbol id="spk" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></symbol>
+</svg>
+
+<header>
+ <div><h1>L'Archipel des mots</h1><p>Visite les îles et deviens un champion de la grammaire !</p></div>
+ <div class="chest" aria-live="polite"><svg viewBox="0 0 24 24"><use href="#star" fill="#ffc23a"/></svg><span id="total">0 / 27 étoiles</span></div>
+</header>
+
+<main>
+ <section id="vMap">
+  <div id="map" role="group" aria-label="Carte des îles"></div>
+  <div class="intro"><svg viewBox="0 0 100 110"><use href="#owl"/></svg><span>Bonjour, je suis Plume ! Choisis une île pour commencer. Gagne au moins une étoile pour ouvrir l'île suivante.</span></div>
+  <details class="parents">
+   <summary>Le coin des parents</summary>
+   <p>Neuf îles reprennent les notions de grammaire du CE2 : le verbe, le sujet, la nature des mots, le pluriel des noms, l'accord de l'adjectif, l'accord sujet‑verbe, les homophones (a/à, et/est, son/sont, on/ont), passé‑présent‑futur et les types de phrases. Chaque partie tire 8 questions au hasard parmi 10 ou 11 ; une erreur affiche la règle et la bonne réponse. Le bouton « Écouter » lit la phrase à voix haute, si l'appareil le permet.</p>
+   <p>La progression est gardée dans ce navigateur seulement.</p>
+   <div class="row">
+    <label class="chk"><input type="checkbox" id="all"> Ouvrir toutes les îles</label>
+    <label class="chk"><input type="checkbox" id="snd"> Petits sons</label>
+    <button class="btn soft small" id="reset">Effacer la progression</button>
+   </div>
+  </details>
+ </section>
+
+ <section id="vPlay" class="hidden">
+  <div class="bar">
+   <button class="btn soft small" id="back">← La carte</button>
+   <div class="prog" aria-hidden="true"><i id="pbar"></i></div>
+   <span id="count"></span>
+   <button class="btn soft small" id="ruleBtn">Revoir la règle</button>
+  </div>
+  <div class="card" id="stage" aria-live="polite"></div>
+  <div class="owlrow"><svg viewBox="0 0 100 110" aria-hidden="true"><use href="#owl"/></svg><div class="bubble" id="bubble"></div></div>
+ </section>
+</main>
+
+<script>
+{
+const LV=[
+{n:"Le verbe",c:"#ff6b4a",k:"clic",i:"Clique sur le verbe conjugué.",
+r:"<p>Le <b>verbe</b> dit ce que l'on fait ou ce qui se passe.</p><p>Il change quand on change de moment :<br><i>Aujourd'hui je <b>chante</b>, hier je <b>chantais</b>, demain je <b>chanterai</b>.</i></p><p class='tip'>Astuce : on peut l'entourer avec « ne… pas » → il <u>ne</u> dort <u>pas</u>.</p>",
+h:"Le verbe, c'est le mot qu'on peut entourer avec « ne… pas ».",
+q:["Le chat ^dort sur le canapé.","Ma sœur ^mange une pomme rouge.","Les oiseaux ^chantent dans le jardin.","Demain, nous ^irons à la piscine.","Paul ^lance le ballon à Léa.","Hier, il ^pleuvait très fort.","Les enfants ^jouent dans la cour.","Tu ^regardes un dessin animé.","Le boulanger ^prépare du pain chaud.","Mon petit chien ^aboie très fort."]},
+{n:"Le sujet",c:"#8a5cf6",k:"clic",i:"Clique sur le sujet du verbe.",
+r:"<p>Le <b>sujet</b>, c'est <b>qui</b> fait l'action du verbe.</p><p>Pour le trouver, pose la question <b>« Qui est-ce qui… ? »</b> devant le verbe :<br><i>Le chat boit du lait. → Qui est-ce qui boit ? <b>Le chat</b>.</i></p><p class='tip'>Astuce : encadre-le avec « C'est… qui » → <u>C'est</u> le chat <u>qui</u> boit.</p>",
+h:"Pose la question « Qui est-ce qui… ? » devant le verbe.",
+q:["^Le_petit_chat boit du lait.","^Mes_parents regardent la télévision.","Dans la forêt, ^le_loup hurle.","^Nous préparons un gâteau.","^La_maîtresse écrit au tableau.","^Tom_et_Lina construisent une cabane.","Chaque matin, ^le_coq chante.","^Elle range sa chambre.","Sur la branche chante ^un_oiseau.","^Les_élèves_de_CE2 visitent le musée."]},
+{n:"Nature des mots",c:"#e94f8a",k:"fixe",i:"Quelle est la nature du mot surligné ?",o:["nom","verbe","adjectif","déterminant"],
+ex:["C'est un nom : on peut mettre « un » ou « une » devant.","C'est un verbe : il dit l'action, on peut l'entourer avec « ne… pas ».","C'est un adjectif : il dit comment est le nom.","C'est un déterminant : le petit mot juste devant le nom."],
+r:"<table><tr><td><b>Nom</b></td><td>une personne, un animal, une chose : <i>Léa, un chien, une maison</i></td></tr><tr><td><b>Déterminant</b></td><td>le petit mot devant le nom : <i>le, la, les, un, une, des, mon, ces…</i></td></tr><tr><td><b>Adjectif</b></td><td>dit comment est le nom : <i>grand, rouge, petite</i></td></tr><tr><td><b>Verbe</b></td><td>dit l'action : <i>courir, il mange</i></td></tr></table><p class='tip'>Astuce : si tu peux mettre « un » ou « une » devant, c'est un nom.</p>",
+q:[["Le *chien* court vite.",0],["J'habite une *grande* maison.",2],["Les enfants *chantent* fort.",1],["*Mon* vélo est rouge.",3],["Il porte un pull *bleu*.",2],["Le *soleil* brille.",0],["*Ces* fleurs sentent bon.",3],["Papa *répare* la voiture.",1],["La souris est *petite*.",2],["Léa lit un *livre*.",0]]},
+{n:"Le pluriel",c:"#2f9e52",k:"choix",i:"Choisis la bonne orthographe.",
+r:"<p>Au <b>pluriel</b> (plusieurs), on ajoute en général un <b>-s</b> : <i>un crayon → des crayons</i>.</p><p>Les noms en <b>-eau</b> prennent un <b>-x</b> : <i>un oiseau → des oiseaux</i>.<br>Les noms en <b>-al</b> font souvent <b>-aux</b> : <i>un cheval → des chevaux</i>.<br>Un nom qui finit déjà par <b>-s</b> ne change pas : <i>une souris → des souris</i>.</p><p class='tip'>Les 7 noms en -ou qui prennent un -x : bijou, caillou, chou, genou, hibou, joujou, pou.</p>",
+q:[["Des ___ galopent dans le pré.",["chevaux","chevals"],"Les noms en -al font souvent -aux : un cheval, des chevaux."],
+["J'ai deux ___ dans ma trousse.",["crayons","crayon"],"Deux, c'est plusieurs : on ajoute un -s."],
+["Les ___ volent au-dessus du lac.",["oiseaux","oiseaus"],"Les noms en -eau prennent un -x : des oiseaux."],
+["Mamie a fait des ___.",["gâteaux","gâteaus"],"Les noms en -eau prennent un -x : des gâteaux."],
+["Il y a trois ___ sur la table.",["souris","sourises"],"Souris finit déjà par -s : il ne change pas."],
+["J'ai mal aux deux ___.",["genoux","genous"],"Genou fait partie des 7 noms en -ou qui prennent un -x."],
+["Le facteur apporte les ___.",["journaux","journals"],"Un journal, des journaux : -al devient -aux."],
+["Les ___ jouent au parc.",["enfants","enfant"],"Les, c'est plusieurs : on ajoute un -s."],
+["Il y a des ___ dans la rivière.",["cailloux","caillous"],"Caillou fait partie des 7 noms en -ou qui prennent un -x."],
+["Mamie me fait de gros ___.",["bisous","bisoux"],"Bisou n'est pas dans la liste des 7 : il prend un -s."],
+["Les ___ de la ferme dorment.",["animaux","animals"],"Un animal, des animaux : -al devient -aux."]]},
+{n:"L'adjectif",c:"#f59e0b",k:"choix",i:"Choisis l'adjectif bien accordé.",
+r:"<p>L'<b>adjectif</b> s'accorde avec le nom qu'il accompagne.</p><table><tr><td>Féminin</td><td>on ajoute <b>-e</b></td><td><i>un pull vert → une robe vert<b>e</b></i></td></tr><tr><td>Pluriel</td><td>on ajoute <b>-s</b></td><td><i>des chats noir<b>s</b></i></td></tr><tr><td>Féminin pluriel</td><td>on ajoute <b>-es</b></td><td><i>des robes vert<b>es</b></i></td></tr></table><p class='tip'>Attention : gentil → gentille, heureux → heureuse, beau → belle.</p>",
+q:[["Une robe ___.",["verte","vert"],"Robe est féminin : on ajoute un -e."],
+["Un ___ garçon.",["petit","petite"],"Garçon est masculin singulier : pas de -e, pas de -s."],
+["Des chaussures ___.",["noires","noirs","noire"],"Chaussures est féminin pluriel : on ajoute -es."],
+["Ma chatte est très ___.",["gentille","gentil"],"Au féminin, gentil devient gentille."],
+["Une ___ histoire.",["belle","beau"],"Au féminin, beau devient belle."],
+["Les chiens sont ___.",["contents","contentes"],"Chiens est masculin pluriel : on ajoute -s."],
+["Une boisson ___.",["chaude","chaud"],"Boisson est féminin : on ajoute un -e."],
+["Les fleurs sont ___.",["jolies","jolis"],"Fleurs est féminin pluriel : on ajoute -es."],
+["Une ___ voiture.",["grande","grand"],"Voiture est féminin : on ajoute un -e."],
+["Mes cousines sont ___.",["heureuses","heureux","heureuse"],"Cousines est féminin pluriel : heureux devient heureuses."]]},
+{n:"Sujet et verbe",c:"#0ea5e9",k:"choix",i:"Choisis la bonne forme du verbe.",
+r:"<p>Le verbe s'accorde avec son <b>sujet</b>.</p><table><tr><td>je</td><td>je chant<b>e</b> / je fini<b>s</b></td></tr><tr><td>tu</td><td>tu chante<b>s</b></td></tr><tr><td>il, elle, on</td><td>il chant<b>e</b></td></tr><tr><td>nous</td><td>nous chant<b>ons</b></td></tr><tr><td>vous</td><td>vous chant<b>ez</b></td></tr><tr><td>ils, elles</td><td>ils chant<b>ent</b></td></tr></table><p class='tip'>Le -ent de « ils chantent » ne s'entend pas, mais il s'écrit !</p>",
+q:[["Les enfants ___ au ballon.",["jouent","joue"],"Les enfants = ils : le verbe finit par -ent."],
+["Le chien ___ son os.",["ronge","rongent"],"Le chien = il : le verbe finit par -e."],
+["Nous ___ une chanson.",["chantons","chantez","chantent"],"Avec nous, le verbe finit par -ons."],
+["Tu ___ ton goûter.",["manges","mange"],"Avec tu, le verbe finit par -s."],
+["Vous ___ très vite.",["courez","courons"],"Avec vous, le verbe finit par -ez."],
+["Mes amis ___ en vacances.",["partent","part"],"Mes amis = ils : le verbe finit par -ent."],
+["Je ___ mon livre.",["finis","finit"],"Avec je, on écrit je finis, avec un -s."],
+["Elle ___ à l'école.",["va","vont","vas"],"Aller : elle va."],
+["Ils ___ faim.",["ont","a","sont"],"Avoir : ils ont."],
+["Léa et Tom ___ contents.",["sont","est"],"Léa et Tom = ils : être → ils sont."]]},
+{n:"Les homophones",c:"#14b8a6",k:"choix",i:"Choisis le bon mot.",
+r:"<p>Ces mots se prononcent pareil mais ne s'écrivent pas pareil. Fais le test !</p><table><tr><td><b>a</b> / à</td><td>si tu peux dire « avait » → <b>a</b></td></tr><tr><td><b>est</b> / et</td><td>si tu peux dire « était » → <b>est</b></td></tr><tr><td><b>sont</b> / son</td><td>si tu peux dire « étaient » → <b>sont</b> ; si tu peux dire « mon » → <b>son</b></td></tr><tr><td><b>ont</b> / on</td><td>si tu peux dire « avaient » → <b>ont</b> ; si tu peux dire « il » → <b>on</b></td></tr></table>",
+q:[["Léo ___ un vélo neuf.",["a","à"],"On peut dire « Léo avait un vélo » : on écrit a."],
+["Je vais ___ la plage.",["à","a"],"On ne peut pas dire « je vais avait la plage » : on écrit à."],
+["Le ciel ___ bleu.",["est","et"],"On peut dire « le ciel était bleu » : on écrit est."],
+["J'aime les pommes ___ les poires.",["et","est"],"On peut dire « et puis » : on écrit et."],
+["Mes cousins ___ arrivés.",["sont","son"],"On peut dire « étaient arrivés » : on écrit sont."],
+["Paul cherche ___ cartable.",["son","sont"],"On peut dire « mon cartable » : on écrit son."],
+["Les élèves ___ fini leur travail.",["ont","on"],"On peut dire « avaient fini » : on écrit ont."],
+["___ va au cinéma ce soir.",["On","Ont"],"On peut dire « Il va au cinéma » : on écrit On."],
+["Elle habite ___ Paris.",["à","a"],"On ne peut pas dire « avait Paris » : on écrit à."],
+["Mon frère ___ ma sœur sont grands.",["et","est"],"On peut dire « et puis » : on écrit et."]]},
+{n:"Passé, présent, futur",c:"#6366f1",k:"fixe",i:"Quand se passe l'action ?",o:["Passé","Présent","Futur"],
+ex:["L'action est déjà finie : c'est le passé.","L'action se passe maintenant : c'est le présent.","L'action n'est pas encore arrivée : c'est le futur."],
+r:"<table><tr><td><b>Passé</b></td><td>avant, c'est fini</td><td><i>hier, autrefois, l'an dernier</i></td></tr><tr><td><b>Présent</b></td><td>maintenant</td><td><i>aujourd'hui, en ce moment</i></td></tr><tr><td><b>Futur</b></td><td>plus tard</td><td><i>demain, ce soir, bientôt</i></td></tr></table><p class='tip'>Astuce : cherche le petit mot qui donne le moment, puis regarde la fin du verbe.</p>",
+q:[["Hier, nous avons joué au foot.",0,"« Hier » est un mot du passé."],["Demain, je partirai en vacances.",2,"« Demain » est un mot du futur."],["En ce moment, il pleut.",1,"« En ce moment » veut dire maintenant."],["Autrefois, les gens s'éclairaient à la bougie.",0,"« Autrefois » veut dire il y a longtemps."],["Ce soir, tu regarderas un film.",2,"Tu regarderas : la terminaison -ras annonce le futur."],["Maintenant, la maîtresse lit une histoire.",1,"« Maintenant » est un mot du présent."],["L'an dernier, Lucie habitait à Lyon.",0,"« L'an dernier » est un mot du passé."],["Plus tard, je serai pompier.",2,"« Plus tard » est un mot du futur."],["Aujourd'hui, nous mangeons des crêpes.",1,"« Aujourd'hui » est un mot du présent."],["La semaine prochaine, ils visiteront un château.",2,"« La semaine prochaine » est dans le futur."]]},
+{n:"Les phrases",c:"#ef4444",k:"fixe",i:"Quel signe faut-il à la fin ?",o:[". point","? point d'interrogation","! point d'exclamation"],
+ex:["La phrase raconte quelque chose : elle finit par un point.","La phrase pose une question : point d'interrogation.","La phrase montre une émotion (joie, surprise, douleur) : point d'exclamation."],
+r:"<p>Une phrase commence par une <b>majuscule</b> et finit par un signe de ponctuation.</p><table><tr><td><b>.</b></td><td>phrase qui raconte</td><td><i>Le chat dort.</i></td></tr><tr><td><b>?</b></td><td>phrase qui pose une question</td><td><i>Où est le chat ?</i></td></tr><tr><td><b>!</b></td><td>phrase qui montre une émotion</td><td><i>Quel beau chat !</i></td></tr></table>",
+q:[["Comment t'appelles-tu ___",1],["Quelle belle surprise ___",2],["Le train part à huit heures ___",0],["Est-ce que tu viens jouer ___",1],["Aïe, je me suis fait mal ___",2],["Ma grand-mère habite à la campagne ___",0],["Où as-tu caché le trésor ___",1],["Que ce gâteau est délicieux ___",2],["Les chats aiment dormir au soleil ___",0],["Pourquoi le ciel est-il bleu ___",1]]}
+];
+const D=[[100,170],[300,140],[500,175],[700,135],[900,180],[810,440],[600,470],[400,430],[190,465]];
+const BRAVO=["Bravo !","Super !","Excellent !","Bien joué !","Parfait !","Tu es un champion !"];
+const N=8,$=s=>document.querySelector(s);
+let S={st:{},all:false,snd:true};
+try{S=Object.assign(S,JSON.parse(localStorage.getItem("archipel")||"{}"))}catch(e){}
+const save=()=>{try{localStorage.setItem("archipel",JSON.stringify(S))}catch(e){}};
+const isOpen=i=>i===0||S.all||(S.st[i-1]||0)>0;
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const star=(on,cls="st")=>`<svg class="${cls} ${on?"on":""}" viewBox="0 0 24 24" aria-hidden="true"><use href="#star"/></svg>`;
+const clean=s=>s.replace(/\^/g,"").replace(/_/g," ").replace(/\*/g,"").replace(/___/g,"…");
+let ac;
+function tone(ok){if(!S.snd)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime;(ok?[660,880,1100]:[320,240]).forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.type="triangle";o.frequency.value=f;g.gain.setValueAtTime(.0001,t+i*.11);g.gain.exponentialRampToValueAtTime(.18,t+i*.11+.02);g.gain.exponentialRampToValueAtTime(.0001,t+i*.11+.25);o.connect(g).connect(ac.destination);o.start(t+i*.11);o.stop(t+i*.11+.3)})}catch(e){}}
+function say(txt){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);u.lang="fr-FR";u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
+function total(){const t=Object.values(S.st).reduce((a,b)=>a+b,0);$("#total").textContent=`${t} / ${LV.length*3} étoiles`}
+
+/* ---- carte ---- */
+let mode="";
+function islandSVG(l,i){return `<svg viewBox="0 0 100 74" aria-hidden="true"><ellipse cx="50" cy="58" rx="47" ry="13" fill="var(--sea2)"/><ellipse cx="50" cy="52" rx="43" ry="15" fill="#e9bd62"/><ellipse cx="50" cy="48" rx="40" ry="12" fill="#f7d58b"/><path d="M22 48 Q48 6 78 48Z" fill="#2f8f4a"/><path d="M30 47 Q47 16 64 47Z" fill="#4cb866"/><line x1="70" y1="44" x2="70" y2="10" stroke="#5b3a22" stroke-width="3"/><path d="M70 10 L92 17 L70 24Z" fill="${l.c}"/><circle cx="46" cy="36" r="10" fill="#fff"/><text x="46" y="41" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="15" fill="#11303c">${i+1}</text></svg>`}
+function renderMap(){
+ const m=$("#map"),mob=m.clientWidth<560;mode=mob?"m":"d";
+ const W=mob?400:1000,H=mob?1020:600;
+ const P=mob?LV.map((_,i)=>[i%2?290:110,70+i*110]):D;
+ m.style.aspectRatio=`${W}/${H}`;
+ let d=`M${P[0][0]} ${P[0][1]}`;
+ for(let i=1;i<P.length;i++){const [x0,y0]=P[i-1],[x1,y1]=P[i];d+=` Q${(x0+x1)/2+(mob?0:0)} ${mob?(y0+y1)/2:(y0+y1)/2-(i===5?0:40)} ${x1} ${y1}`}
+ const waves=Array.from({length:mob?12:16},(_,k)=>{const x=(k*197)%W,y=(k*131+60)%H;return `<path d="M${x} ${y} q10 -8 20 0 t20 0" stroke="rgba(255,255,255,.45)" stroke-width="3" fill="none" stroke-linecap="round"/>`}).join("");
+ m.innerHTML=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${waves}<path d="${d}" stroke="rgba(255,255,255,.85)" stroke-width="5" stroke-dasharray="4 14" stroke-linecap="round" fill="none"/></svg>`+
+ LV.map((l,i)=>{const o=isOpen(i),s=S.st[i]||0;return `<button class="isl ${o?"":"locked"}" style="left:${P[i][0]/W*100}%;top:${P[i][1]/H*100}%;--d:${i}" data-i="${i}" aria-label="Île ${i+1} : ${l.n}${o?", "+s+" étoile"+(s>1?"s":""):", fermée"}">${islandSVG(l,i)}${o?"":`<svg class="lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2" fill="#11303c"/><path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="#11303c" stroke-width="2.5" fill="none"/></svg>`}<b>${l.n}</b><span class="stars">${[0,1,2].map(k=>star(k<s)).join("")}</span></button>`}).join("");
+ total();
+}
+$("#map").addEventListener("click",e=>{const b=e.target.closest(".isl");if(!b)return;const i=+b.dataset.i;
+ if(!isOpen(i)){bubbleMap();return}start(i)});
+function bubbleMap(){const s=document.querySelector(".intro span");s.textContent="Cette île est encore fermée ! Gagne au moins une étoile sur l'île d'avant pour l'ouvrir.";}
+const ro=new ResizeObserver(()=>{const mob=$("#map").clientWidth<560;if((mob?"m":"d")!==mode)renderMap()});ro.observe($("#map"));
+
+/* ---- jeu ---- */
+let G=null;
+function show(v){$("#vMap").classList.toggle("hidden",v!=="map");$("#vPlay").classList.toggle("hidden",v!=="play");window.scrollTo(0,0)}
+function bubble(txt,cls=""){const b=$("#bubble");b.textContent=txt;b.className="bubble "+cls}
+function start(i){G={i,l:LV[i],qs:shuffle(LV[i].q).slice(0,N),n:0,err:0};show("play");showRule(true)}
+function showRule(first){
+ const l=G.l;
+ $("#stage").innerHTML=`<span class="tag" style="background:${l.c}">Île ${G.i+1}</span><h2>${l.n}</h2><div class="rule">${l.r}</div><div class="tools"><button class="btn soft small say" id="sayR"><svg><use href="#spk"/></svg>Écouter la règle</button><button class="btn" id="go">${first?"Je suis prêt !":"Je reprends"}</button></div>`;
+ $("#sayR").onclick=()=>say($("#stage .rule").textContent);
+ $("#go").onclick=()=>first?ask():ask(true);
+ bubble(first?"Lis bien la règle, puis clique sur « Je suis prêt ! »":"Voici la règle. Reprends quand tu veux.");
+ prog();
+}
+function prog(){$("#pbar").style.width=(G.n/N*100)+"%";$("#count").textContent=`Question ${Math.min(G.n+1,N)} / ${N}`}
+function ask(resume){
+ const l=G.l,q=G.qs[G.n];prog();
+ let sent,opts="";
+ if(l.k==="clic"){
+  sent=q.split(" ").map(t=>`<button class="w" data-a="${t.startsWith("^")?1:0}">${t.replace("^","").replace(/_/g," ")}</button>`).join(" ");
+ }else{
+  const s=l.k==="fixe"?q[0]:q[0];
+  sent=s.replace(/\*(.+?)\*/,"<mark>$1</mark>").replace("___",`<span class="blank" id="blank">?</span>`);
+  const list=l.k==="fixe"?l.o.map((t,k)=>({t,ok:k===q[1]})):shuffle(q[1].map((t,k)=>({t,ok:k===0})));
+  opts=`<div class="opts">${list.map(o=>`<button class="opt" data-a="${o.ok?1:0}">${o.t}</button>`).join("")}</div>`;
+ }
+ $("#stage").innerHTML=`<span class="tag" style="background:${l.c}">${l.n}</span><p class="ins">${l.i}</p><p class="sent">${sent}</p>${opts}<div class="tools"><button class="btn soft small say" id="sayQ"><svg><use href="#spk"/></svg>Écouter la phrase</button><span id="nx"></span></div>`;
+ $("#sayQ").onclick=()=>say(clean(l.k==="clic"?q:q[0]));
+ $("#stage").querySelectorAll(".w,.opt").forEach(b=>b.onclick=()=>answer(b));
+ if(!resume)bubble(G.n===0?"C'est parti ! Prends ton temps.":"À toi de jouer !");
+ else bubble("On continue !");
+}
+function answer(b){
+ const l=G.l,q=G.qs[G.n],ok=b.dataset.a==="1";
+ const all=$("#stage").querySelectorAll(".w,.opt");
+ all.forEach(x=>{x.disabled=true;if(x.dataset.a==="1")x.classList.add("good")});
+ if(!ok){b.classList.add("bad");G.err++}
+ const bl=$("#blank");
+ if(bl){const good=[...all].find(x=>x.dataset.a==="1").textContent;bl.textContent=l.k==="fixe"&&l.o[0].startsWith(".")?good[0]:(l.k==="fixe"?bl.textContent:good);bl.classList.add("done")}
+ let ex=l.k==="clic"?l.h:l.k==="fixe"?((q[2]?q[2]+" ":"")+l.ex[q[1]]):q[2];
+ bubble(ok?BRAVO[Math.random()*BRAVO.length|0]+(l.k==="clic"?"":" "+ex):"Presque ! "+ex,ok?"ok":"ko");
+ tone(ok);
+ $("#nx").innerHTML=`<button class="btn" id="next">${G.n+1<N?"Question suivante →":"Voir mon résultat"}</button>`;
+ const n=$("#next");n.onclick=()=>{G.n++;G.n<N?ask():end()};n.focus();
+}
+function end(){
+ const s=G.err===0?3:G.err<=2?2:1,i=G.i,prev=S.st[i]||0;
+ S.st[i]=Math.max(prev,s);save();total();
+ $("#pbar").style.width="100%";$("#count").textContent="Terminé !";
+ const nxt=i+1<LV.length;
+ $("#stage").innerHTML=`<div class="center"><span class="tag" style="background:${G.l.c}">${G.l.n}</span><h2>${s===3?"Île conquise !":s===2?"Très bien joué !":"Île explorée !"}</h2><div class="big">${[0,1,2].map(k=>star(k<s)).join("")}</div><p>${N-G.err} bonnes réponses sur ${N}.${s>prev&&prev>0?" Nouveau record !":""}</p><div class="row"><button class="btn soft" id="again">Rejouer</button><button class="btn soft" id="toMap">La carte</button>${nxt?`<button class="btn" id="nextIsl">Île suivante →</button>`:""}</div></div>`;
+ bubble(s===3?"Zéro faute, bravo ! Tu as gagné 3 étoiles.":s===2?"Super ! Rejoue pour essayer d'avoir 3 étoiles.":"Bien essayé ! Relis la règle et rejoue : tu vas progresser.",s===3?"ok":"");
+ tone(true);
+ $("#again").onclick=()=>start(i);
+ $("#toMap").onclick=()=>{renderMap();show("map")};
+ if(nxt)$("#nextIsl").onclick=()=>start(i+1);
+}
+$("#back").onclick=()=>{try{speechSynthesis.cancel()}catch(e){}renderMap();show("map")};
+$("#ruleBtn").onclick=()=>{if(G&&G.n<N)showRule(false)};
+
+/* ---- parents ---- */
+$("#all").checked=S.all;$("#snd").checked=S.snd;
+$("#all").onchange=e=>{S.all=e.target.checked;save();renderMap()};
+$("#snd").onchange=e=>{S.snd=e.target.checked;save()};
+let armed=false;
+$("#reset").onclick=e=>{if(!armed){armed=true;e.target.textContent="Clique encore pour confirmer";setTimeout(()=>{armed=false;e.target.textContent="Effacer la progression"},4000);return}
+ S.st={};save();armed=false;e.target.textContent="Progression effacée";renderMap()};
+
+renderMap();
+}
+</script>
+</body>
+</html>

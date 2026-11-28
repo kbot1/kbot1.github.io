@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les Formules de Feynman</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&family=STIX+Two+Text:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: curieux, émerveillé, encourageant ; on observe d'abord, on devine ensuite
+   IDEA: un voyage dans le cosmos : chaque planète est un phénomène du cours de Feynman
+   PICTURE: ciel étoilé et planètes reliées ; chaque niveau ouvre sur une animation vivante
+   COLOUR and TYPE: nuit bleu profond partout, jaune soleil en accent, couleurs de planètes ; Baloo 2 + Nunito, formules en STIX
+   LAYOUT: carte en premier écran ; puis animation large, réglages dessous, questions ensuite */
+:root{color-scheme:light dark;
+--bg:#0b1230;--sky2:#131d4a;--deep:#070c22;--ink:light-dark(#141b3a,#e9edff);--card:light-dark(#ffffff,#141d45);--line:light-dark(#dde3f5,#2a3870);
+--sun:#ffc23a;--coral:#ff6b4a;--ok:#2f9e52;--ko:#e0483a;--muted:light-dark(#55607f,#a8b3dc)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:#e9edff;font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+button,select{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+header{background:var(--deep);padding:18px max(4vw,16px);display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
+header h1{font-size:clamp(30px,5vw,48px);font-weight:800}
+header p{margin:2px 0 0;opacity:.85;font-size:16px}
+.chest{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.1);border-radius:16px;padding:8px 16px;font-weight:800;white-space:nowrap}
+.chest svg{width:30px;height:30px}
+main{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,40px) max(3vw,12px) 40px}
+.hidden{display:none!important}
+#map{position:relative;width:100%;border-radius:28px;background:radial-gradient(80% 70% at 75% 25%,#2a2f78,transparent 60%),radial-gradient(60% 60% at 15% 85%,#3a1d5c,transparent 60%),var(--sky2);box-shadow:inset 0 0 0 2px rgba(255,255,255,.12)}
+#map>svg{position:absolute;inset:0;width:100%;height:100%}
+.pl{position:absolute;transform:translate(-50%,-50%);border:0;background:none;padding:0;width:clamp(86px,13%,124px);display:flex;flex-direction:column;align-items:center;text-align:center;border-radius:18px}
+.pl svg{width:78%;height:auto;animation:spin 6s ease-in-out infinite;animation-delay:calc(var(--d)*-0.7s)}
+.pl b{display:block;font-family:"Baloo 2",sans-serif;font-size:15px;line-height:1.1;background:var(--card);color:var(--ink);padding:4px 9px;border-radius:12px;margin-top:2px}
+.pl .stars{display:flex;gap:2px;margin-top:4px}
+.pl.locked svg{filter:grayscale(1) brightness(.7)}
+.pl.locked b{opacity:.7}
+.pl:not(.locked):hover svg{transform:scale(1.08)}
+@keyframes spin{50%{translate:0 -6px}}
+.st{width:20px;height:20px;fill:rgba(255,255,255,.25)}.st.on{fill:var(--sun)}
+.lock{position:absolute;top:24%;left:50%;transform:translateX(-50%);width:28px}
+.intro{display:flex;gap:16px;align-items:center;margin:20px 0 0;font-weight:700;font-size:18px}
+.intro svg{width:70px;flex:none}
+details.parents{margin-top:24px;background:var(--card);color:var(--ink);border-radius:20px;padding:6px 20px}
+details.parents summary{font-family:"Baloo 2",sans-serif;font-size:20px;padding:10px 0;cursor:pointer}
+details.parents p{margin:6px 0 12px;max-width:70ch}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0 16px}
+label.chk{display:flex;gap:8px;align-items:center;min-height:44px}
+label.chk input{width:22px;height:22px}
+.btn{min-height:48px;border:0;border-radius:16px;padding:10px 20px;font-weight:800;background:var(--coral);color:#fff;box-shadow:0 4px 0 #c94a2e}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #c94a2e}
+.btn.soft{background:var(--line);color:var(--ink);box-shadow:0 4px 0 light-dark(#b9c3e2,#0c1233)}
+.btn.small{min-height:44px;padding:8px 14px;font-size:15px}
+.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.prog{flex:1 1 160px;height:16px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--sun);border-radius:99px;transition:width .4s}
+#count{font-weight:800;white-space:nowrap}
+.card{background:var(--card);color:var(--ink);border-radius:28px;padding:clamp(18px,3.5vw,40px);box-shadow:0 10px 0 var(--deep);max-width:960px;margin:0 auto}
+.card h2{font-size:clamp(28px,4.5vw,42px);margin-bottom:10px}
+.tag{display:inline-block;font-weight:800;font-size:14px;color:#fff;border-radius:99px;padding:3px 12px;margin-bottom:10px}
+.obs{margin:0 0 14px;font-size:18px;max-width:70ch}
+.fig{position:relative;height:340px;border-radius:20px;overflow:hidden;background:#0e1636}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.ctrls{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;margin:14px 0}
+.ctrls label{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-weight:700}
+.ctrls input[type=range]{width:180px;accent-color:var(--coral);height:32px}
+.ctrls select{min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--card);padding:4px 10px;font-size:16px}
+output{font-weight:800;color:var(--coral);min-width:2.5em;display:inline-block}
+.ref{font-size:14px;color:var(--muted);margin:0 0 16px}
+.ins{font-weight:800;font-size:clamp(19px,2.6vw,24px);margin:0 0 18px;line-height:1.35}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-bottom:20px}
+.opt{min-height:64px;border:3px solid var(--line);background:none;border-radius:18px;font-size:19px;font-weight:800;padding:8px 12px;color:var(--ink)}
+.opt.f{font-family:"STIX Two Text","Cambria Math",serif;font-size:25px;font-weight:500}
+.opt:hover:not(:disabled){border-color:var(--coral)}
+.opt.good{background:var(--ok);border-color:var(--ok);color:#fff}.opt.bad{background:var(--ko);border-color:var(--ko);color:#fff}
+.opt:disabled{cursor:default}
+.tools{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
+.owlrow{display:flex;align-items:flex-end;gap:14px;max-width:960px;margin:22px auto 0}
+.owlrow svg{width:90px;flex:none}
+.bubble{position:relative;background:var(--card);color:var(--ink);border-radius:20px;padding:14px 18px;font-weight:700;font-size:18px;flex:1;margin-bottom:20px}
+.bubble::before{content:"";position:absolute;left:-12px;bottom:18px;border:12px solid transparent;border-right-color:var(--card);border-left:0}
+.bubble.ok{box-shadow:inset 0 0 0 3px var(--ok)}.bubble.ko{box-shadow:inset 0 0 0 3px var(--ko)}
+.bubble .f{font-family:"STIX Two Text",serif;font-size:21px;white-space:nowrap}
+.big{display:flex;gap:8px;justify-content:center;margin:20px 0}
+.big .st{width:72px;height:72px;fill:var(--line)}.big .st.on{fill:var(--sun)}
+.center{text-align:center}.center .row{justify-content:center}
+.formula{font-family:"STIX Two Text",serif;font-size:clamp(30px,5vw,44px);text-align:center;margin:8px 0 4px}
+@media (max-width:600px){.fig{height:260px}.owlrow svg{width:64px}.opt.f{font-size:22px}.pl b{font-size:13px;padding:3px 6px}.st{width:16px;height:16px}.ctrls input[type=range]{width:150px}}
+@media (prefers-reduced-motion:reduce){.pl svg{animation:none}.prog i{transition:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="owl" viewBox="0 0 100 110">
+  <ellipse cx="50" cy="104" rx="30" ry="5" fill="rgba(0,0,0,.25)"/>
+  <path d="M22 30 L18 8 L36 20Z M78 30 L82 8 L64 20Z" fill="#6e4429"/>
+  <ellipse cx="50" cy="62" rx="34" ry="40" fill="#8a5a3b"/>
+  <ellipse cx="50" cy="72" rx="22" ry="27" fill="#f3d7a8"/>
+  <path d="M16 60 Q10 84 30 94 Q24 74 26 58Z M84 60 Q90 84 70 94 Q76 74 74 58Z" fill="#6e4429"/>
+  <circle cx="36" cy="44" r="14" fill="#fff"/><circle cx="64" cy="44" r="14" fill="#fff"/>
+  <circle cx="36" cy="44" r="15" fill="none" stroke="#ffc23a" stroke-width="3"/><circle cx="64" cy="44" r="15" fill="none" stroke="#ffc23a" stroke-width="3"/><path d="M51 44h-2" stroke="#ffc23a" stroke-width="3"/>
+  <circle cx="38" cy="46" r="7" fill="#1b1b1b"/><circle cx="62" cy="46" r="7" fill="#1b1b1b"/>
+  <circle cx="40" cy="43" r="2.4" fill="#fff"/><circle cx="64" cy="43" r="2.4" fill="#fff"/>
+  <path d="M45 58 L55 58 L50 68Z" fill="#ff9a2e"/>
+  <path d="M40 98 l-4 6 M44 98 l0 7 M56 98 l0 7 M60 98 l4 6" stroke="#ff9a2e" stroke-width="3" stroke-linecap="round"/>
+ </symbol>
+ <symbol id="star" viewBox="0 0 24 24"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.7 7-6.3-3.9-6.3 3.9 1.7-7L2 9.2l7.1-.6z"/></symbol>
+</svg>
+
+<header>
+ <div><h1>Les Formules de Feynman</h1><p>Observe le phénomène, puis trouve la formule qui le décrit.</p></div>
+ <div class="chest" aria-live="polite"><svg viewBox="0 0 24 24"><use href="#star" fill="#ffc23a"/></svg><span id="total">0 / 27 étoiles</span></div>
+</header>
+
+<main>
+ <section id="vMap">
+  <div id="map" role="group" aria-label="Carte des planètes"></div>
+  <div class="intro"><svg viewBox="0 0 100 110"><use href="#owl"/></svg><span id="introTxt">Bienvenue dans le cosmos ! Sur chaque planète, une expérience t'attend. Regarde-la bien, joue avec les réglages, puis trouve la formule. Une étoile ouvre la planète suivante.</span></div>
+  <details class="parents">
+   <summary>Le coin des parents</summary>
+   <p>Neuf phénomènes tirés du cours de physique de Richard Feynman (Feynman Lectures on Physics) : chute libre, loi de Newton, gravitation, énergie, oscillateur, réfraction, ondes, loi de Coulomb et E = mc². Chaque planète commence par une animation réglable ; viennent ensuite 5 questions, dont toujours la formule elle-même. Le niveau visé est plutôt collège–lycée ; les explications restent simples.</p>
+   <p>La progression est gardée dans ce navigateur seulement.</p>
+   <div class="row">
+    <label class="chk"><input type="checkbox" id="all"> Ouvrir toutes les planètes</label>
+    <label class="chk"><input type="checkbox" id="snd"> Petits sons</label>
+    <button class="btn soft small" id="reset">Effacer la progression</button>
+   </div>
+  </details>
+ </section>
+
+ <section id="vPlay" class="hidden">
+  <div class="bar">
+   <button class="btn soft small" id="back">← La carte</button>
+   <div class="prog" aria-hidden="true"><i id="pbar"></i></div>
+   <span id="count"></span>
+   <button class="btn soft small" id="animBtn">Revoir l'expérience</button>
+  </div>
+  <div class="card" id="stage" aria-live="polite"></div>
+  <div class="owlrow"><svg viewBox="0 0 100 110" aria-hidden="true"><use href="#owl"/></svg><div class="bubble" id="bubble"></div></div>
+ </section>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const val=id=>{const e=document.getElementById(id);return e?+e.value:0};
+const fx=s=>`<span class="f">${s}</span>`;
+/* ---------- outils de dessin ---------- */
+function arrow(c,x1,y1,x2,y2,col,w=4){const a=Math.atan2(y2-y1,x2-x1),h=Math.min(14,Math.hypot(x2-x1,y2-y1)*.6);c.strokeStyle=c.fillStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2-h*.6*Math.cos(a),y2-h*.6*Math.sin(a));c.stroke();c.beginPath();c.moveTo(x2,y2);c.lineTo(x2-h*Math.cos(a-.45),y2-h*Math.sin(a-.45));c.lineTo(x2-h*Math.cos(a+.45),y2-h*Math.sin(a+.45));c.fill()}
+function ball(c,x,y,r,col){const g=c.createRadialGradient(x-r*.35,y-r*.35,r*.1,x,y,r);g.addColorStop(0,"#fff");g.addColorStop(.25,col);g.addColorStop(1,"#00000088");c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,7);c.fill();c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,7);c.fill()}
+function txt(c,s,x,y,o={}){c.font=`${o.b?800:700} ${o.size||15}px Nunito,sans-serif`;c.fillStyle=o.col||"#e9edff";c.textAlign=o.al||"left";c.textBaseline="middle";c.fillText(s,x,y)}
+const fmt=(n,d=1)=>n.toFixed(d).replace(".",",");
+
+/* ---------- les 9 planètes ---------- */
+const LV=[
+{n:"La chute libre",c:"#ff6b4a",ref:"Feynman, vol. I, chap. 8 et 9 (le mouvement, les lois de Newton)",
+obs:"Lâche la balle. Les traces pâles sont prises toutes les 0,25 seconde : regarde comme l'écart entre elles grandit. Essaie aussi sur la Lune.",
+ctrl:`<label>Lieu <select id="pl"><option value="9.8">Sur Terre</option><option value="1.6">Sur la Lune</option></select></label><button class="btn small" id="drop" type="button">Lâcher la balle</button>`,
+init(s){$("#drop").onclick=()=>{s.go=s.now};$("#pl").onchange=()=>{s.go=null}},
+draw(c,W,H,t,s){const g=val("pl"),Hm=20,top=34,bot=H-28,sc=(bot-top)/Hm,X=W*.5;
+ c.strokeStyle="#ffffff33";c.lineWidth=1;for(let m=0;m<=Hm;m+=5){const y=top+m*sc;c.beginPath();c.moveTo(56,y);c.lineTo(W-20,y);c.stroke();txt(c,m+" m",14,y,{size:13,col:"#a8b3dc"})}
+ c.fillStyle="#3a4a8a";c.fillRect(0,bot+12,W,H);
+ let te=0;if(s.go!=null){const tf=Math.sqrt(2*Hm/g);te=Math.min(t-s.go,tf);if(t-s.go>tf+2)s.go=t;
+  for(let k=.25;k<=te+1e-9;k+=.25){c.globalAlpha=.3;ball(c,X,top+.5*g*k*k*sc,12,"#ff6b4a");c.globalAlpha=1}}
+ const d=.5*g*te*te;ball(c,X,top+d*sc,13,"#ff6b4a");
+ txt(c,`temps t = ${fmt(te,2)} s`,W-20,24,{al:"right",b:1});txt(c,`distance d = ${fmt(d)} m`,W-20,46,{al:"right",b:1,col:"#ffc23a"});
+ if(s.go==null)txt(c,"Clique sur « Lâcher la balle »",W/2,H/2,{al:"center",size:17})},
+q:[["Quelle formule donne la distance d parcourue pendant une chute de durée t ?",["d = ½ g t²","d = g t","d = ½ g t","d = g / t²"],"La distance grandit comme le carré du temps : d = ½ g t².",1],
+["Si la chute dure 2 fois plus longtemps, la distance parcourue est…",["4 fois plus grande","2 fois plus grande","la même","8 fois plus grande"],"Avec t², doubler le temps multiplie la distance par 2 × 2 = 4."],
+["Que vaut g, l'accélération de la pesanteur, sur Terre ?",["environ 9,8 m/s²","environ 1,6 m/s²","environ 98 m/s²","environ 0,98 m/s²"],"Sur Terre, g vaut environ 9,8 m/s² (1,6 sur la Lune)."],
+["Sans air, une bille et une boule de pétanque lâchées ensemble…",["arrivent en même temps","la boule arrive avant","la bille arrive avant"],"La masse n'apparaît pas dans d = ½ g t² : tout tombe pareil sans air."],
+["Combien de mètres parcourt un objet pendant sa première seconde de chute ?",["environ 5 m","environ 10 m","environ 1 m","environ 20 m"],"½ × 9,8 × 1² ≈ 4,9 m, donc environ 5 m."],
+["Sur la Lune, g est plus petit. La chute est donc…",["plus lente","plus rapide","identique"],"Avec un g plus petit, la distance grandit moins vite : la chute est plus lente."]]},
+
+{n:"Les lois de Newton",c:"#f59e0b",ref:"Feynman, vol. I, chap. 9 (les lois de Newton de la dynamique)",
+obs:"Les deux chariots sont poussés par la même force. Change la masse du chariot du bas : lequel accélère le plus ?",
+ctrl:`<label>Masse du chariot du bas <input type="range" id="m" min="1" max="4" step="1" value="3"><output id="o_m">3</output> kg</label>`,
+init(s){$("#m").addEventListener("input",()=>{s.t0=null})},
+draw(c,W,H,t,s){const F=6,m2=val("m"),L=W-150,sc=L/10,x0=40,a=[F/1,F/m2],ys=[H*.33,H*.75],ms=[1,m2];
+ if(s.t0==null)s.t0=t;const T=Math.sqrt(20/a[1])+1.2;let el=t-s.t0;if(el>T){s.t0=t;el=0}
+ ys.forEach((y,i)=>{c.strokeStyle="#ffffff44";c.lineWidth=2;c.beginPath();c.moveTo(20,y+22);c.lineTo(W-20,y+22);c.stroke();
+  const x=x0+Math.min(.5*a[i]*el*el,10)*sc,w=44+ms[i]*10;
+  c.fillStyle=i?"#4f8cff":"#f59e0b";c.fillRect(x,y-16,w,32);c.fillStyle="#111a3a";c.beginPath();c.arc(x+10,y+18,6,0,7);c.arc(x+w-10,y+18,6,0,7);c.fill();
+  txt(c,ms[i]+" kg",x+w/2,y,{al:"center",b:1,col:"#111"});
+  if(Math.min(.5*a[i]*el*el,10)<10)arrow(c,x-52,y,x-4,y,"#ff6b4a");
+  txt(c,`a = ${fmt(a[i])} m/s²`,W-20,y-34,{al:"right",b:1,col:"#ffc23a"})});
+ txt(c,"F = 6 N sur chaque chariot",20,22,{b:1})},
+q:[["Quelle formule relie la force F, la masse m et l'accélération a ?",["F = m a","F = m / a","F = a / m","F = m + a"],"C'est la deuxième loi de Newton : F = m a.",1],
+["Même force, masse 2 fois plus grande : l'accélération est…",["2 fois plus petite","2 fois plus grande","la même","4 fois plus petite"],"a = F / m : si m double, a est divisée par 2."],
+["Quelle est l'unité de la force ?",["le newton (N)","le joule (J)","le watt (W)","le kilogramme (kg)"],"La force se mesure en newtons, en l'honneur d'Isaac Newton."],
+["Comment trouver l'accélération si on connaît F et m ?",["a = F / m","a = F × m","a = m / F"],"On divise la force par la masse : a = F / m."],
+["Sans aucune force, un objet qui avance…",["continue tout droit à la même vitesse","s'arrête tout seul","ralentit peu à peu"],"C'est la première loi de Newton : sans force, rien ne change dans le mouvement."],
+["Pour accélérer 2 fois plus fort la même voiture, il faut…",["une force 2 fois plus grande","la même force","une force 4 fois plus grande"],"F = m a : à masse égale, doubler a demande de doubler F."]]},
+
+{n:"La gravitation",c:"#4f8cff",ref:"Feynman, vol. I, chap. 7 (la théorie de la gravitation)",
+obs:"La Lune tourne autour de la Terre. La flèche jaune montre la force d'attraction. Éloigne la Lune : que devient la flèche ?",
+ctrl:`<label>Distance Terre–Lune <input type="range" id="r" min="1" max="3" step="0.5" value="1.5"><output id="o_r">1,5</output></label>`,
+draw(c,W,H,t,s){const r=val("r"),cx=W*.42,cy=H/2,R=r*Math.min(W*.3,H)*.16,dt=s.dt||0;s.th=(s.th||0)+dt*1.4/Math.pow(r,1.5);
+ c.setLineDash([4,6]);c.strokeStyle="#ffffff40";c.beginPath();c.arc(cx,cy,R,0,7);c.stroke();c.setLineDash([]);
+ ball(c,cx,cy,30,"#2f7de1");c.fillStyle="#3fae5a88";c.beginPath();c.ellipse(cx-8,cy-6,12,8,.5,0,7);c.fill();
+ const mx=cx+R*Math.cos(s.th),my=cy+R*Math.sin(s.th);ball(c,mx,my,11,"#cfd3e0");
+ const L=70/(r*r),ux=(cx-mx)/R,uy=(cy-my)/R;arrow(c,mx+ux*14,my+uy*14,mx+ux*(14+L),my+uy*(14+L),"#ffc23a");
+ txt(c,`distance : × ${fmt(r)}`,W-20,26,{al:"right",b:1});txt(c,`force : × ${fmt(1/(r*r),2)}`,W-20,50,{al:"right",b:1,col:"#ffc23a"})},
+q:[["Quelle formule donne la force de gravitation entre deux masses m₁ et m₂ séparées d'une distance r ?",["F = G m₁ m₂ / r²","F = G m₁ m₂ / r","F = G (m₁ + m₂) / r²","F = G m₁ m₂ r²"],"La force diminue comme le carré de la distance : F = G m₁ m₂ / r².",1],
+["Si la distance double, la force de gravitation est…",["divisée par 4","divisée par 2","multipliée par 2","multipliée par 4"],"Avec r², doubler la distance divise la force par 2 × 2 = 4."],
+["Qui a découvert cette loi ?",["Isaac Newton","Albert Einstein","Galilée","Marie Curie"],"Newton a publié la loi de la gravitation universelle en 1687."],
+["Pourquoi la Lune ne s'écrase-t-elle pas sur la Terre ?",["elle tombe sans arrêt, mais avance assez vite pour toujours la manquer","il n'y a pas de gravité dans l'espace","elle est trop légère pour être attirée"],"La Lune tombe vers la Terre en permanence, mais sa vitesse la fait tourner autour."],
+["Si l'une des deux masses est 3 fois plus grande, la force est…",["3 fois plus grande","9 fois plus grande","3 fois plus petite","la même"],"La force est proportionnelle à m₁ × m₂ : tripler une masse triple la force."],
+["La force qui retient la Lune est la même que celle qui…",["fait tomber une pomme","fait briller le Soleil","colle un aimant au frigo"],"C'est l'idée géniale de Newton : la même gravitation agit sur la pomme et sur la Lune."]]},
+
+{n:"L'énergie",c:"#3fae5a",ref:"Feynman, vol. I, chap. 4 (la conservation de l'énergie)",
+obs:"Une bille roule dans une rampe sans frottement. Regarde les barres : quand l'une baisse, l'autre monte, et le total ne bouge jamais.",
+ctrl:`<label>Hauteur de départ <input type="range" id="h" min="0.3" max="1" step="0.1" value="0.8"><output id="o_h">0,8</output></label>`,
+draw(c,W,H,t,s){const h0=val("h"),A=Math.sqrt(h0),narrow=W<520,x1=W*.05,x2=narrow?W*.6:W*.62,base=H-30,rh=H-80,mid=(x1+x2)/2,hw=(x2-x1)/2;
+ c.strokeStyle="#a8b3dc";c.lineWidth=5;c.beginPath();for(let i=0;i<=60;i++){const u=-1+i/30,X=mid+u*hw,Y=base-u*u*rh;i?c.lineTo(X,Y):c.moveTo(X,Y)}c.stroke();
+ c.setLineDash([3,6]);c.strokeStyle="#ffffff40";c.lineWidth=1;c.beginPath();c.moveTo(x1,base-h0*rh);c.lineTo(x2,base-h0*rh);c.stroke();c.setLineDash([]);
+ const u=A*Math.cos(t*2.2),hh=u*u;ball(c,mid+u*hw,base-hh*rh-12,12,"#3fae5a");
+ const bx=narrow?W*.66:W*.7,bw=narrow?(W-bx-14)/3-6:34,gap=narrow?6:30,bh=H-110,bars=[["Position",hh,"#4f8cff"],["Mouvement",h0-hh,"#ff6b4a"],["Total",h0,"#ffc23a"]];
+ bars.forEach(([n,v,col],i)=>{const x=bx+i*(bw+gap);c.fillStyle="#ffffff18";c.fillRect(x,30,bw,bh);c.fillStyle=col;c.fillRect(x,30+bh*(1-v),bw,bh*v);txt(c,n,x+bw/2,H-60,{al:"center",size:narrow?11:13,b:1})});
+ txt(c,"Énergie",bx,16,{b:1,size:14})},
+q:[["Quelle formule donne l'énergie cinétique (l'énergie du mouvement) ?",["Ec = ½ m v²","Ec = m v","Ec = m g h","Ec = ½ m v"],"L'énergie du mouvement vaut Ec = ½ m v².",1],
+["Quelle formule donne l'énergie de position (due à la hauteur h) ?",["Ep = m g h","Ep = ½ m h²","Ep = m h / g"],"Plus c'est lourd et haut, plus l'énergie de position est grande : Ep = m g h."],
+["Si la vitesse double, l'énergie cinétique est…",["4 fois plus grande","2 fois plus grande","8 fois plus grande","la même"],"Avec v², doubler la vitesse multiplie l'énergie par 4. C'est pour ça que la vitesse est si dangereuse en voiture."],
+["Tout en bas de la rampe, l'énergie de la bille est surtout…",["de l'énergie de mouvement","de l'énergie de position","disparue"],"En bas, la hauteur est nulle : toute l'énergie est devenue énergie de mouvement."],
+["Sans frottement, l'énergie totale…",["reste toujours la même","augmente","diminue"],"C'est la conservation de l'énergie : elle change de forme, mais le total ne bouge pas."],
+["Quelle est l'unité de l'énergie ?",["le joule (J)","le newton (N)","le mètre (m)","le hertz (Hz)"],"L'énergie se mesure en joules."]]},
+
+{n:"Le ressort",c:"#e94f8a",ref:"Feynman, vol. I, chap. 21 (l'oscillateur harmonique)",
+obs:"Un bloc oscille au bout d'un ressort. Change la masse et la raideur : les allers-retours vont-ils plus vite ou plus lentement ?",
+ctrl:`<label>Masse m <input type="range" id="m" min="0.5" max="4" step="0.5" value="1"><output id="o_m">1</output> kg</label><label>Raideur k <input type="range" id="k" min="5" max="40" step="5" value="10"><output id="o_k">10</output> N/m</label>`,
+draw(c,W,H,t,s){const m=val("m"),k=val("k"),T=2*Math.PI*Math.sqrt(m/k),dt=s.dt||0;s.ph=(s.ph||0)+dt*2*Math.PI/T;
+ const y=H*.48,x0=W*.48,A=W*.14,x=x0+A*Math.cos(s.ph),bw=34+m*8;
+ c.fillStyle="#3a4a8a";c.fillRect(0,y+bw/2,W,H);c.fillRect(0,y-80,22,160);
+ c.strokeStyle="#cfd3e0";c.lineWidth=3;c.beginPath();c.moveTo(22,y);const n=14,L=x-bw/2-30;for(let i=0;i<=n;i++){c.lineTo(30+L*i/n,y+(i%2?-12:12)*(i&&i<n?1:0))}c.lineTo(x-bw/2,y);c.stroke();
+ c.fillStyle="#e94f8a";c.fillRect(x-bw/2,y-bw/2,bw,bw);txt(c,fmt(m)+" kg",x,y,{al:"center",b:1,col:"#fff",size:13});
+ c.setLineDash([4,6]);c.strokeStyle="#ffffff50";c.beginPath();c.moveTo(x0,y-70);c.lineTo(x0,y+bw/2);c.stroke();c.setLineDash([]);
+ txt(c,`période T = ${fmt(T,2)} s`,W-20,26,{al:"right",b:1,col:"#ffc23a"});txt(c,"(durée d'un aller-retour)",W-20,48,{al:"right",size:13,col:"#a8b3dc"})},
+q:[["Quelle formule donne la période T (durée d'un aller-retour) d'une masse m accrochée à un ressort de raideur k ?",["T = 2π √(m / k)","T = 2π √(k / m)","T = 2π m k","T = m / k"],"Plus la masse est grande, plus c'est lent ; plus le ressort est raide, plus c'est rapide : T = 2π √(m / k).",1],
+["Si la masse est 4 fois plus grande, la période est…",["2 fois plus longue","4 fois plus longue","2 fois plus courte","la même"],"√4 = 2 : la période double."],
+["Avec un ressort plus raide (k plus grand), les oscillations sont…",["plus rapides","plus lentes","identiques"],"k est sous la fraction : plus il est grand, plus T est petit."],
+["Quelle loi donne la force de rappel du ressort (loi de Hooke), x étant l'allongement ?",["F = −k x","F = k / x","F = k x²","F = m g x"],"La force est proportionnelle à l'allongement et ramène vers le centre : F = −k x."],
+["Si on écarte un peu plus le bloc au départ, la période…",["ne change pas","augmente","diminue"],"Pour un oscillateur harmonique, la période ne dépend pas de l'écart de départ. Galilée l'avait remarqué avec les pendules."],
+["Lequel de ces objets est un oscillateur ?",["une balançoire","une voiture sur l'autoroute","une pierre qui tombe"],"La balançoire fait des allers-retours réguliers autour de sa position de repos."]]},
+
+{n:"La réfraction",c:"#14b8a6",ref:"Feynman, vol. I, chap. 26 (l'optique : le principe du temps minimal)",
+obs:"Un rayon de lumière passe de l'air à l'eau. Regarde la petite lumière ralentir en entrant, et le rayon se plier. Change l'angle et le matériau.",
+ctrl:`<label>Angle d'arrivée <input type="range" id="a" min="0" max="80" step="5" value="45"><output id="o_a">45</output>°</label><label>Matériau <select id="n"><option value="1.33">Eau (n = 1,33)</option><option value="1.5">Verre (n = 1,5)</option><option value="2.42">Diamant (n = 2,42)</option></select></label>`,
+draw(c,W,H,t,s){const a1=val("a")*Math.PI/180,n=val("n"),a2=Math.asin(Math.sin(a1)/n),px=W/2,py=H/2,L=Math.min(W,H)*.48;
+ c.fillStyle=n>2?"#5b7bd1aa":n>1.4?"#7fb0ea66":"#1f6fb088";c.fillRect(0,py,W,H);
+ txt(c,"air",16,py-18,{col:"#a8b3dc"});txt(c,n>2?"diamant":n>1.4?"verre":"eau",16,py+18,{col:"#e9edff"});
+ c.setLineDash([5,6]);c.strokeStyle="#ffffff70";c.lineWidth=1.5;c.beginPath();c.moveTo(px,py-L);c.lineTo(px,py+L);c.stroke();c.setLineDash([]);
+ const sx=px-L*Math.sin(a1),sy=py-L*Math.cos(a1),ex=px+L*Math.sin(a2),ey=py+L*Math.cos(a2);
+ c.strokeStyle="#ffc23a";c.lineWidth=4;c.beginPath();c.moveTo(sx,sy);c.lineTo(px,py);c.lineTo(ex,ey);c.stroke();
+ c.globalAlpha=.25;c.lineWidth=2;c.beginPath();c.moveTo(px,py);c.lineTo(px+L*.6*Math.sin(a1),py-L*.6*Math.cos(a1));c.stroke();c.globalAlpha=1;
+ const t1=1,t2=n,cy=(t%(t1+t2+.6));let qx,qy;if(cy<t1){qx=sx+(px-sx)*cy/t1;qy=sy+(py-sy)*cy/t1}else{const u=Math.min((cy-t1)/t2,1);qx=px+(ex-px)*u;qy=py+(ey-py)*u}
+ ball(c,qx,qy,7,"#fff6c8");
+ c.strokeStyle="#fff";c.lineWidth=2;c.beginPath();c.arc(px,py,40,-Math.PI/2-a1,-Math.PI/2);c.stroke();c.beginPath();c.arc(px,py,40,Math.PI/2-a2,Math.PI/2);c.stroke();
+ txt(c,`θ₁ = ${Math.round(a1*180/Math.PI)}°`,W-20,26,{al:"right",b:1});txt(c,`θ₂ = ${Math.round(a2*180/Math.PI)}°`,W-20,py+30,{al:"right",b:1,col:"#ffc23a"})},
+q:[["Quelle formule relie les angles θ₁ et θ₂ quand la lumière passe d'un milieu d'indice n₁ à un milieu d'indice n₂ ?",["n₁ sin θ₁ = n₂ sin θ₂","n₁ / sin θ₁ = n₂ / sin θ₂","n₁ + θ₁ = n₂ + θ₂","sin θ₁ = sin θ₂"],"C'est la loi de Snell-Descartes : n₁ sin θ₁ = n₂ sin θ₂.",1],
+["En entrant dans l'eau, le rayon de lumière…",["se rapproche de la verticale (la normale)","s'éloigne de la verticale","ne dévie pas du tout"],"L'eau a un indice plus grand que l'air : l'angle devient plus petit."],
+["Quel est à peu près l'indice de réfraction de l'eau ?",["1,33","1","3","0,5"],"L'eau a un indice d'environ 1,33 : la lumière y va 1,33 fois moins vite que dans le vide."],
+["Si le rayon arrive bien droit (θ₁ = 0°), il…",["continue tout droit","dévie beaucoup","rebondit entièrement"],"sin 0 = 0, donc θ₂ = 0 : le rayon ne dévie pas."],
+["Selon le principe de Fermat, que Feynman aimait beaucoup, la lumière prend le chemin…",["le plus rapide","le plus court en distance","au hasard"],"La lumière choisit le trajet qui prend le moins de temps, comme un sauveteur qui court sur la plage avant de nager."],
+["Pourquoi une paille semble-t-elle cassée dans un verre d'eau ?",["à cause de la réfraction de la lumière","la paille se plie vraiment","à cause de la gravité"],"La lumière qui vient de la partie dans l'eau est déviée en sortant : notre œil voit la paille décalée."]]},
+
+{n:"Les ondes",c:"#8a5cf6",ref:"Feynman, vol. I, chap. 47 (le son, l'équation d'onde)",
+obs:"Une onde avance à vitesse constante. Le flotteur rouge monte et descend sur place. Augmente la fréquence : que deviennent les vagues ?",
+ctrl:`<label>Fréquence f <input type="range" id="f" min="0.5" max="3" step="0.25" value="1"><output id="o_f">1</output> Hz</label>`,
+draw(c,W,H,t,s){const f=val("f"),v=4,pxm=40,lam=v/f*pxm,A=Math.min(46,H*.15),mid=H*.56,y=x=>mid-A*Math.sin(2*Math.PI*(x/lam-f*t));
+ c.strokeStyle="#8a5cf6";c.lineWidth=4;c.beginPath();for(let x=0;x<=W;x+=3){x?c.lineTo(x,y(x)):c.moveTo(x,y(x))}c.stroke();
+ const bx=W*.3;ball(c,bx,y(bx),10,"#ff6b4a");
+ let k=Math.ceil((40/lam)-.25-f*t),xc=lam*(.25+f*t+k);while(xc<40)xc+=lam;
+ if(xc+lam<W-10){const yy=mid-A-22;c.strokeStyle="#ffc23a";c.lineWidth=2;c.beginPath();c.moveTo(xc,yy+8);c.lineTo(xc,yy);c.lineTo(xc+lam,yy);c.lineTo(xc+lam,yy+8);c.stroke();txt(c,"λ",xc+lam/2,yy-12,{al:"center",b:1,col:"#ffc23a",size:18})}
+ txt(c,`v = 4 m/s   f = ${fmt(f,2)} Hz   λ = ${fmt(v/f,2)} m`,20,24,{b:1})},
+q:[["Quelle formule relie la vitesse v d'une onde, sa longueur d'onde λ et sa fréquence f ?",["v = λ f","v = λ / f","v = f / λ","v = λ + f"],"À chaque oscillation, l'onde avance d'une longueur d'onde : v = λ f.",1],
+["Si la fréquence double (même vitesse), la longueur d'onde est…",["2 fois plus petite","2 fois plus grande","la même"],"λ = v / f : si f double, λ est divisée par 2."],
+["Quelle est l'unité de la fréquence ?",["le hertz (Hz)","le mètre (m)","le joule (J)"],"Un hertz, c'est une oscillation par seconde."],
+["Le son ne peut pas se propager…",["dans le vide","dans l'eau","dans l'acier"],"Le son a besoin de matière qui vibre : dans l'espace, il n'y a pas de son."],
+["Quelle est la vitesse du son dans l'air ?",["environ 340 m/s","environ 3 m/s","environ 300 000 km/s","environ 34 km/s"],"Le son parcourt environ 340 mètres par seconde dans l'air."],
+["Que fait le flotteur quand l'onde passe ?",["il monte et descend sur place","il part avec l'onde","il reste immobile"],"L'onde transporte de l'énergie, pas la matière : le flotteur oscille sur place."]]},
+
+{n:"La loi de Coulomb",c:"#ef4444",ref:"Feynman, vol. II, chap. 4 (l'électrostatique)",
+obs:"Deux charges électriques. Change leurs signes et leur distance : regarde le sens et la taille des flèches.",
+ctrl:`<label>Charges <select id="sg"><option value="1">+ et +</option><option value="-1">+ et −</option></select></label><label>Distance <input type="range" id="d" min="1" max="3" step="0.5" value="1.5"><output id="o_d">1,5</output></label>`,
+draw(c,W,H,t,s){const sg=val("sg"),d=val("d"),cx=W/2,cy=H/2,half=d*Math.min(W,560)*.12,j=1.5*Math.sin(t*18),L=60/(d*d);
+ const xs=[cx-half-j*sg,cx+half+j*sg];
+ c.setLineDash([3,6]);c.strokeStyle="#ffffff40";c.beginPath();c.moveTo(xs[0],cy+44);c.lineTo(xs[1],cy+44);c.stroke();c.setLineDash([]);txt(c,"r",cx,cy+58,{al:"center",b:1});
+ xs.forEach((x,i)=>{const pos=i===0||sg>0;ball(c,x,cy,24,pos?"#ef4444":"#3b82f6");txt(c,pos?"+":"−",x,cy+1,{al:"center",b:1,size:24,col:"#fff"});
+  const dir=(i===0?-1:1)*(sg>0?1:-1);arrow(c,x+dir*28,cy-40,x+dir*(28+L),cy-40,"#ffc23a")});
+ txt(c,sg>0?"même signe : elles se repoussent":"signes opposés : elles s'attirent",W/2,24,{al:"center",b:1});
+ txt(c,`force : × ${fmt(1/(d*d),2)}`,W-20,H-22,{al:"right",b:1,col:"#ffc23a"})},
+q:[["Quelle formule donne la force électrique entre deux charges q₁ et q₂ séparées d'une distance r ?",["F = k q₁ q₂ / r²","F = k q₁ q₂ × r","F = k (q₁ + q₂) / r","F = q₁ q₂ / k"],"C'est la loi de Coulomb : F = k q₁ q₂ / r².",1],
+["Deux charges de même signe…",["se repoussent","s'attirent","ne se font rien"],"Les charges de même signe se repoussent."],
+["Une charge + et une charge −…",["s'attirent","se repoussent","ne se font rien"],"Les charges de signes opposés s'attirent."],
+["Si la distance est divisée par 2, la force est…",["multipliée par 4","multipliée par 2","divisée par 2"],"Avec r², diviser la distance par 2 multiplie la force par 4."],
+["Quelle est l'unité de la charge électrique ?",["le coulomb (C)","le volt (V)","le newton (N)","le joule (J)"],"La charge se mesure en coulombs, du nom du physicien Charles-Augustin Coulomb."],
+["Cette formule ressemble beaucoup à…",["la loi de la gravitation de Newton","la loi du ressort","la loi de la réfraction"],"Les deux forces diminuent comme 1 / r². Feynman souligne cette ressemblance étonnante."]]},
+
+{n:"E = mc²",c:"#ffc23a",ref:"Feynman, vol. I, chap. 15 (la relativité restreinte)",
+obs:"Un neutron frappe un gros noyau d'uranium, qui se casse en deux. Compare la masse avant et après : un tout petit peu de masse a disparu… elle s'est changée en énergie.",
+ctrl:`<span style="font-weight:700">L'expérience se répète toute seule.</span>`,
+draw(c,W,H,t,s){const cy=H*.45,cx=W/2,T=7,el=t%T;
+ const sp=(n,R)=>Array.from({length:n},(_,i)=>{const a=i*2.4,r=Math.sqrt(i/n)*R;return[r*Math.cos(a),r*Math.sin(a),i%2]});if(!s.dots){s.dots=sp(46,30);s.f1=sp(26,22);s.f2=sp(20,20)}
+ const draw=(x,y,set,sc)=>set.forEach(([dx,dy,p])=>{ball(c,x+dx*sc,y+dy*sc,6*sc,p?"#ef4444":"#9aa3b5")});
+ let mass;
+ if(el<2){const nx=30+(cx-62-30)*el/2;ball(c,nx,cy,6,"#9aa3b5");draw(cx,cy,s.dots,1);mass="236,05"}
+ else if(el<2.6){const w=1+.25*Math.sin((el-2)*30);c.save();c.translate(cx,cy);c.scale(w,1/w);draw(0,0,s.dots,1);c.restore();mass="236,05"}
+ else{const u=el-2.6,dx=Math.min(u*90,W*.32);
+  if(u<1.2){c.fillStyle=`rgba(255,230,120,${.8*(1-u/1.2)})`;c.beginPath();c.arc(cx,cy,30+u*160,0,7);c.fill()}
+  draw(cx-dx,cy-dx*.15,s.f1,.9);draw(cx+dx,cy+dx*.15,s.f2,.9);
+  [[-1,-1],[1,-1],[0,1]].forEach(([a,b])=>ball(c,cx+a*u*130,cy+b*u*110,5,"#9aa3b5"));mass="235,84"}
+ txt(c,"Masse avant : 236,05 u",20,H-48,{b:1});txt(c,"Masse après : "+mass+" u",20,H-24,{b:1,col:el>=2.6?"#ffc23a":"#e9edff"});
+ if(el>=2.6)txt(c,"0,21 u ont disparu → environ 200 MeV d'énergie !",W-20,24,{al:"right",b:1,col:"#ffc23a",size:W<520?12:15})},
+q:[["Quelle formule relie l'énergie E et la masse m ?",["E = m c²","E = m c","E = m² c","E = ½ m c"],"C'est la formule la plus célèbre de la physique : E = m c².",1],
+["Dans E = m c², que représente c ?",["la vitesse de la lumière","la charge électrique","la raideur d'un ressort"],"c est la vitesse de la lumière dans le vide."],
+["Combien vaut à peu près c ?",["300 000 km par seconde","340 m par seconde","9,8 m/s²","1 000 km/h"],"La lumière parcourt environ 300 000 km chaque seconde : 7 fois le tour de la Terre !"],
+["Après la cassure du noyau, les morceaux…",["pèsent un tout petit peu moins","pèsent plus","pèsent exactement pareil"],"Un peu de masse a disparu : elle s'est transformée en énergie."],
+["Qui a trouvé E = m c² ?",["Albert Einstein","Isaac Newton","Richard Feynman","Blaise Pascal"],"Einstein l'a publiée en 1905."],
+["Pourquoi le Soleil brille-t-il ?",["il transforme une partie de sa masse en énergie","il brûle du charbon","il renvoie la lumière d'autres étoiles"],"Au cœur du Soleil, des noyaux fusionnent : un peu de masse devient de la lumière et de la chaleur."]]}
+];
+
+const D=[[100,170],[300,140],[500,175],[700,135],[900,180],[810,440],[600,470],[400,430],[190,465]];
+const BRAVO=["Bravo !","Excellent !","Bien vu !","Parfait !","Quel physicien !"];
+const N=5;
+let S={st:{},all:false,snd:true};
+try{S=Object.assign(S,JSON.parse(localStorage.getItem("feynman")||"{}"))}catch(e){}
+const save=()=>{try{localStorage.setItem("feynman",JSON.stringify(S))}catch(e){}};
+const isOpen=i=>i===0||S.all||(S.st[i-1]||0)>0;
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const star=on=>`<svg class="st ${on?"on":""}" viewBox="0 0 24 24" aria-hidden="true"><use href="#star"/></svg>`;
+let ac;
+function tone(ok){if(!S.snd)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime;(ok?[660,880,1100]:[320,240]).forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.type="triangle";o.frequency.value=f;g.gain.setValueAtTime(.0001,t+i*.11);g.gain.exponentialRampToValueAtTime(.18,t+i*.11+.02);g.gain.exponentialRampToValueAtTime(.0001,t+i*.11+.25);o.connect(g).connect(ac.destination);o.start(t+i*.11);o.stop(t+i*.11+.3)})}catch(e){}}
+function total(){const t=Object.values(S.st).reduce((a,b)=>a+b,0);$("#total").textContent=`${t} / ${LV.length*3} étoiles`}
+
+/* ---------- carte ---------- */
+let mode="";
+function planet(l,i){return `<svg viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="g${i}" cx=".35" cy=".35" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset=".3" stop-color="${l.c}"/><stop offset="1" stop-color="#000" stop-opacity=".6"/></radialGradient></defs><circle cx="50" cy="50" r="34" fill="${l.c}"/><circle cx="50" cy="50" r="34" fill="url(#g${i})"/>${i%3===1?`<ellipse cx="50" cy="52" rx="48" ry="11" fill="none" stroke="#ffffffaa" stroke-width="4" transform="rotate(-18 50 52)"/>`:""}<circle cx="50" cy="50" r="13" fill="#fff"/><text x="50" y="56" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="18" fill="#141b3a">${i+1}</text></svg>`}
+function renderMap(){
+ const m=$("#map"),mob=m.clientWidth<560;mode=mob?"m":"d";
+ const W=mob?400:1000,H=mob?1020:600,P=mob?LV.map((_,i)=>[i%2?290:110,70+i*110]):D;
+ m.style.aspectRatio=`${W}/${H}`;
+ let d=`M${P[0][0]} ${P[0][1]}`;for(let i=1;i<P.length;i++){const [x0,y0]=P[i-1],[x1,y1]=P[i];d+=` Q${(x0+x1)/2} ${(y0+y1)/2-(mob||i===5?0:40)} ${x1} ${y1}`}
+ const stars=Array.from({length:70},(_,k)=>`<circle cx="${(k*389)%W}" cy="${(k*241+17)%H}" r="${k%5?1.2:2.2}" fill="#fff" opacity="${.3+(k%4)*.15}"/>`).join("");
+ m.innerHTML=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${stars}<path d="${d}" stroke="rgba(255,255,255,.6)" stroke-width="4" stroke-dasharray="3 12" stroke-linecap="round" fill="none"/></svg>`+
+ LV.map((l,i)=>{const o=isOpen(i),s=S.st[i]||0;return `<button class="pl ${o?"":"locked"}" style="left:${P[i][0]/W*100}%;top:${P[i][1]/H*100}%;--d:${i}" data-i="${i}" aria-label="Planète ${i+1} : ${l.n}${o?", "+s+" étoile"+(s>1?"s":""):", fermée"}">${planet(l,i)}${o?"":`<svg class="lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2" fill="#141b3a"/><path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="#141b3a" stroke-width="2.5" fill="none"/></svg>`}<b>${l.n}</b><span class="stars">${[0,1,2].map(k=>star(k<s)).join("")}</span></button>`}).join("");
+ total();
+}
+$("#map").addEventListener("click",e=>{const b=e.target.closest(".pl");if(!b)return;const i=+b.dataset.i;
+ if(!isOpen(i)){$("#introTxt").textContent="Cette planète est encore fermée ! Gagne au moins une étoile sur la planète d'avant.";return}start(i)});
+const ro=new ResizeObserver(()=>{if(($("#map").clientWidth<560?"m":"d")!==mode)renderMap()});ro.observe($("#map"));
+
+/* ---------- jeu ---------- */
+let G=null;
+function show(v){$("#vMap").classList.toggle("hidden",v!=="map");$("#vPlay").classList.toggle("hidden",v!=="play");window.scrollTo(0,0)}
+function bubble(html,cls=""){const b=$("#bubble");b.innerHTML=html;b.className="bubble "+cls}
+function start(i){const l=LV[i];G={i,l,qs:[l.q[0],...shuffle(l.q.slice(1)).slice(0,N-1)],n:0,err:0,seen:false};show("play");showAnim()}
+function prog(){$("#pbar").style.width=(G.n/N*100)+"%";$("#count").textContent=G.n<N?`Question ${G.n+1} / ${N}`:"Terminé !"}
+function showAnim(){
+ const l=G.l,first=!G.seen;G.seen=true;
+ $("#stage").innerHTML=`<span class="tag" style="background:${l.c};color:#141b3a">Planète ${G.i+1}</span><h2>${l.n}</h2><p class="obs">${l.obs}</p><div class="fig"><canvas id="cv"></canvas></div><div class="ctrls">${l.ctrl}</div><p class="ref">${l.ref}</p><div class="tools"><span></span><button class="btn" id="go" type="button">${first?"J'ai bien observé, je cherche la formule !":"Je reprends les questions"}</button></div>`;
+ $("#stage").querySelectorAll("input[type=range]").forEach(r=>{const o=document.getElementById("o_"+r.id);r.addEventListener("input",()=>{if(o)o.textContent=String(r.value).replace(".",",")})});
+ const s={now:0};if(l.init)l.init(s);
+ const cv=$("#cv"),ctx=cv.getContext("2d");let last=null;
+ const loop=ts=>{if(!cv.isConnected)return;const t=ts/1000;s.dt=last==null?0:Math.min(t-last,.05);last=t;s.now=t;
+  const r=cv.getBoundingClientRect(),dpr=window.devicePixelRatio||1,W=r.width,H=r.height;
+  if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+  try{l.draw(ctx,W,H,t,s)}catch(e){}
+  requestAnimationFrame(loop)};
+ requestAnimationFrame(loop);
+ $("#go").onclick=()=>ask();
+ bubble(first?"Observe bien et joue avec les réglages. Quand tu as compris ce qui se passe, clique sur le bouton.":"Voici l'expérience. Reprends quand tu veux.");
+ prog();
+}
+function ask(){
+ const q=G.qs[G.n],isF=G.n===0||q[3];prog();
+ const list=shuffle(q[1].map((t,k)=>({t,ok:k===0})));
+ $("#stage").innerHTML=`<span class="tag" style="background:${G.l.c};color:#141b3a">${G.l.n}</span><p class="ins">${q[0]}</p><div class="opts">${list.map(o=>`<button class="opt ${isF?"f":""}" data-a="${o.ok?1:0}" type="button">${o.t}</button>`).join("")}</div><div class="tools"><span></span><span id="nx"></span></div>`;
+ $("#stage").querySelectorAll(".opt").forEach(b=>b.onclick=()=>answer(b));
+ bubble(G.n===0?"Quelle formule décrit ce que tu viens de voir ?":"À toi de jouer !");
+}
+function answer(b){
+ const q=G.qs[G.n],ok=b.dataset.a==="1";
+ $("#stage").querySelectorAll(".opt").forEach(x=>{x.disabled=true;if(x.dataset.a==="1")x.classList.add("good")});
+ if(!ok){b.classList.add("bad");G.err++}
+ bubble((ok?BRAVO[Math.random()*BRAVO.length|0]+" ":"Pas tout à fait. ")+q[2],ok?"ok":"ko");
+ tone(ok);
+ $("#nx").innerHTML=`<button class="btn" id="next" type="button">${G.n+1<N?"Question suivante →":"Voir mon résultat"}</button>`;
+ const n=$("#next");n.onclick=()=>{G.n++;G.n<N?ask():end()};n.focus();
+}
+function end(){
+ const s=G.err===0?3:G.err===1?2:1,i=G.i,prev=S.st[i]||0;
+ S.st[i]=Math.max(prev,s);save();total();prog();$("#pbar").style.width="100%";
+ const nxt=i+1<LV.length;
+ $("#stage").innerHTML=`<div class="center"><span class="tag" style="background:${G.l.c};color:#141b3a">${G.l.n}</span><h2>${s===3?"Planète conquise !":s===2?"Très bien joué !":"Planète explorée !"}</h2><div class="formula">${G.l.q[0][1][0]}</div><div class="big">${[0,1,2].map(k=>star(k<s)).join("")}</div><p>${N-G.err} bonnes réponses sur ${N}.${s>prev&&prev>0?" Nouveau record !":""}</p><div class="row"><button class="btn soft" id="again" type="button">Rejouer</button><button class="btn soft" id="toMap" type="button">La carte</button>${nxt?`<button class="btn" id="nextPl" type="button">Planète suivante →</button>`:""}</div></div>`;
+ bubble(s===3?"Sans faute ! Feynman serait fier de toi.":s===2?"Super ! Rejoue pour décrocher les 3 étoiles.":"Bien essayé ! Revois l'expérience et rejoue : tu vas y arriver.",s===3?"ok":"");
+ tone(true);
+ $("#again").onclick=()=>start(i);$("#toMap").onclick=()=>{renderMap();show("map")};if(nxt)$("#nextPl").onclick=()=>start(i+1);
+}
+$("#back").onclick=()=>{renderMap();show("map")};
+$("#animBtn").onclick=()=>{if(G&&G.n<N)showAnim()};
+
+$("#all").checked=S.all;$("#snd").checked=S.snd;
+$("#all").onchange=e=>{S.all=e.target.checked;save();renderMap()};
+$("#snd").onchange=e=>{S.snd=e.target.checked;save()};
+let armed=false;
+$("#reset").onclick=e=>{if(!armed){armed=true;e.target.textContent="Clique encore pour confirmer";setTimeout(()=>{armed=false;e.target.textContent="Effacer la progression"},4000);return}
+ S.st={};save();armed=false;e.target.textContent="Progression effacée";renderMap()};
+renderMap();
+}
+</script>
+</body>
+</html>
