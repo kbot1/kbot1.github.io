@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L'Archipel de la Préhistoire</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: un conteur passionné qui emmène un enfant de 8 ans à travers 7 millions d'années
+   IDEA: la « mer du Temps » : chaque île est une grande étape de la Préhistoire, de Toumaï à l'écriture
+   PICTURE: îles d'ocre sur une mer sombre, chacune marquée de son objet (biface, feu, mammouth, main…)
+   COLOUR and TYPE: bleu-vert profond, ocre jaune, rouge ocre des grottes, noir charbon ; Baloo 2 + Nunito
+   LAYOUT: qui lit → carte et frise → cours en pages → le savais-tu → quiz de 6 questions */
+:root{color-scheme:light dark;
+--bg:light-dark(#1d6f7a,#0b2f36);--sea2:light-dark(#155a63,#07232a);--deep:light-dark(#0f3d44,#051a1f);
+--ink:light-dark(#2a1d14,#f3e9dc);--card:light-dark(#fffaf3,#1d2a2c);--line:light-dark(#ecdcc6,#33474a);
+--ochre:#d9902f;--red:#b5452a;--gold:#ffc23a;--ok:#2f9e52;--ko:#d64533;--muted:light-dark(#6b5848,#b8a894)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:#fff;font:17px/1.6 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+header{background:var(--deep);padding:18px max(4vw,16px);display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;justify-content:space-between}
+header h1{font-size:clamp(30px,5vw,48px);font-weight:800}
+header p{margin:2px 0 0;opacity:.85;font-size:16px}
+.hbtns{display:flex;flex-wrap:wrap;gap:10px}
+.chest{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.12);border-radius:16px;padding:8px 16px;font-weight:800;white-space:nowrap}
+.chest svg{width:26px;height:26px}
+.whochip{min-height:44px;border:0;border-radius:16px;padding:8px 16px;font-weight:800;background:rgba(255,255,255,.14);color:#fff}
+main{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,40px) max(3vw,12px) 40px}
+.hidden{display:none!important}
+.card{background:var(--card);color:var(--ink);border-radius:28px;padding:clamp(20px,4vw,44px);box-shadow:0 10px 0 var(--sea2);max-width:900px;margin:0 auto}
+.card h2{font-size:clamp(28px,4.5vw,42px);margin-bottom:12px}
+.who p{margin:0 0 18px;font-size:18px}
+.players{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:22px}.players:empty{display:none}
+.pbtn{min-height:64px;border:3px solid var(--line);background:none;border-radius:18px;padding:8px 12px;font-weight:800;font-size:20px;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:2px}
+.pbtn:hover{border-color:var(--red)}.pbtn small{font-size:14px;color:var(--muted)}
+#whoF{display:flex;flex-wrap:wrap;gap:10px}
+#nm{flex:1 1 200px;min-height:52px;font:inherit;font-size:20px;padding:8px 14px;border-radius:14px;border:3px solid var(--line);background:transparent;color:var(--ink)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* carte */
+#map{position:relative;width:100%;border-radius:28px;background:radial-gradient(120% 90% at 25% 15%,light-dark(#2f8e99,#124650),transparent 60%),var(--bg);box-shadow:inset 0 0 0 3px rgba(255,255,255,.18)}
+#map>svg{position:absolute;inset:0;width:100%;height:100%}
+.isl{position:absolute;transform:translate(-50%,-50%);border:0;background:none;padding:0;width:clamp(96px,15%,140px);display:flex;flex-direction:column;align-items:center;text-align:center;border-radius:18px}
+.isl>svg{width:86%;height:auto;animation:bob 4.5s ease-in-out infinite;animation-delay:calc(var(--d)*-0.5s)}
+.isl b{display:block;font-family:"Baloo 2",sans-serif;font-size:15px;line-height:1.1;background:var(--card);color:var(--ink);padding:4px 9px;border-radius:12px;margin-top:-6px;box-shadow:0 3px 0 rgba(0,0,0,.2)}
+.isl small{display:block;font-size:12px;font-weight:800;color:#ffe3b0;margin-top:3px;white-space:nowrap}
+.isl .stars{display:flex;gap:2px;margin-top:2px}
+.isl.locked>svg{filter:grayscale(1) brightness(.8);opacity:.75}.isl.locked b{opacity:.75}
+.isl .lock{position:absolute;top:16%;left:10%;width:24px;animation:none}
+.isl:not(.locked):hover>svg{transform:scale(1.06)}
+@keyframes bob{50%{translate:0 -5px}}
+.st{width:18px;height:18px;fill:rgba(255,255,255,.3)}.st.on{fill:var(--gold)}
+.frise{margin-top:22px;background:var(--card);color:var(--ink);border-radius:20px;padding:16px 20px}
+.frise h3{font-size:22px;margin-bottom:8px}
+.frise ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px 18px}
+.frise li{display:flex;gap:8px;align-items:baseline;font-size:15px}
+.frise li b{color:var(--red);white-space:nowrap;font-size:14px}
+.intro{display:flex;gap:16px;align-items:center;margin:20px 0 0;font-weight:700;font-size:18px}
+.intro svg{width:72px;flex:none}
+details.parents{margin-top:18px;background:var(--card);color:var(--ink);border-radius:20px;padding:6px 20px}
+details.parents summary{font-family:"Baloo 2",sans-serif;font-size:20px;padding:10px 0;cursor:pointer}
+details.parents p{margin:6px 0 12px;max-width:70ch}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0 16px}
+label.chk{display:flex;gap:8px;align-items:center;min-height:44px}label.chk input{width:22px;height:22px}
+.btn{min-height:48px;border:0;border-radius:16px;padding:10px 20px;font-weight:800;background:var(--red);color:#fff;box-shadow:0 4px 0 #7d2c1a}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #7d2c1a}
+.btn.soft{background:var(--line);color:var(--ink);box-shadow:0 4px 0 light-dark(#cdb89c,#1b2a2c)}
+.btn.small{min-height:44px;padding:8px 14px;font-size:15px}
+.say{display:inline-flex;gap:8px;align-items:center}.say svg{width:22px;height:22px}
+/* cours */
+.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.prog{flex:1 1 160px;height:16px;border-radius:99px;background:rgba(255,255,255,.25);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--gold);border-radius:99px;transition:width .4s}
+#count{font-weight:800;white-space:nowrap}
+.tag{display:inline-block;font-weight:800;font-size:14px;color:#fff;background:var(--red);border-radius:99px;padding:3px 12px;margin-bottom:10px}
+.when{display:inline-block;font-weight:800;font-size:14px;color:var(--red);margin-left:8px}
+.lesson{display:grid;grid-template-columns:minmax(0,1fr) 180px;gap:20px 28px;align-items:start}
+.lesson .pic{background:light-dark(#f4e3c7,#2a3a3c);border-radius:22px;padding:14px;aspect-ratio:1}
+.lesson .pic svg{width:100%;height:100%}
+.lesson h3{font-size:clamp(22px,3vw,28px);margin:0 0 10px;color:var(--red)}
+.lesson p{margin:0 0 12px;font-size:19px;max-width:62ch}
+.lesson strong{color:light-dark(#8a3420,#ffb38f)}
+.fun{background:light-dark(#fff1cc,#3a3420);border-radius:18px;padding:14px 18px;margin:4px 0 16px}
+.fun b{font-family:"Baloo 2",sans-serif;font-size:20px;display:block;color:light-dark(#8a5a00,#ffd36b)}
+.dots{display:flex;gap:6px;margin:6px 0 16px}.dots i{width:12px;height:12px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--red)}
+.tools{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
+.q{font-size:clamp(21px,3vw,27px);line-height:1.45;margin:0 0 22px;font-weight:700}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:20px}
+.opt{min-height:62px;border:3px solid var(--line);background:none;border-radius:18px;font-size:19px;font-weight:800;padding:8px 12px;color:var(--ink)}
+.opt:hover:not(:disabled){border-color:var(--red)}
+.opt.good{background:var(--ok);border-color:var(--ok);color:#fff}.opt.bad{background:var(--ko);border-color:var(--ko);color:#fff}.opt:disabled{cursor:default}
+.owlrow{display:flex;align-items:flex-end;gap:14px;max-width:900px;margin:22px auto 0}
+.owlrow svg{width:90px;flex:none}
+.bubble{position:relative;background:var(--card);color:var(--ink);border-radius:20px;padding:14px 18px;font-weight:700;font-size:18px;flex:1;margin-bottom:20px}
+.bubble::before{content:"";position:absolute;left:-12px;bottom:18px;border:12px solid transparent;border-right-color:var(--card);border-left:0}
+.bubble.ok{box-shadow:inset 0 0 0 3px var(--ok)}.bubble.ko{box-shadow:inset 0 0 0 3px var(--ko)}
+.big{display:flex;gap:8px;justify-content:center;margin:20px 0}.big .st{width:72px;height:72px;fill:var(--line)}.big .st.on{fill:var(--gold)}
+.center{text-align:center}.center .row{justify-content:center}
+dialog{border:0;border-radius:24px;padding:28px;max-width:min(440px,92vw);background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.4)}
+dialog::backdrop{background:rgba(5,20,25,.6)}dialog h2{font-size:28px;margin-bottom:10px}dialog p{margin:0 0 22px;font-size:18px}dialog .row{justify-content:flex-end;margin:0}
+@media (max-width:640px){.lesson{grid-template-columns:1fr}.lesson .pic{max-width:180px;order:-1;margin:0 auto}.owlrow svg{width:64px}.isl b{font-size:13px;padding:3px 6px}.st{width:14px;height:14px}}
+@media (prefers-reduced-motion:reduce){.isl>svg{animation:none}.prog i{transition:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="owl" viewBox="0 0 100 110">
+  <ellipse cx="50" cy="104" rx="30" ry="5" fill="rgba(0,0,0,.25)"/>
+  <path d="M22 30 L18 8 L36 20Z M78 30 L82 8 L64 20Z" fill="#6e4429"/>
+  <ellipse cx="50" cy="62" rx="34" ry="40" fill="#8a5a3b"/><ellipse cx="50" cy="72" rx="22" ry="27" fill="#f3d7a8"/>
+  <path d="M16 60 Q10 84 30 94 Q24 74 26 58Z M84 60 Q90 84 70 94 Q76 74 74 58Z" fill="#6e4429"/>
+  <circle cx="36" cy="44" r="14" fill="#fff"/><circle cx="64" cy="44" r="14" fill="#fff"/>
+  <circle cx="38" cy="46" r="7" fill="#1b1b1b"/><circle cx="62" cy="46" r="7" fill="#1b1b1b"/>
+  <circle cx="40" cy="43" r="2.4" fill="#fff"/><circle cx="64" cy="43" r="2.4" fill="#fff"/>
+  <path d="M45 56 L55 56 L50 66Z" fill="#ff9a2e"/>
+  <path d="M40 98 l-4 6 M44 98 l0 7 M56 98 l0 7 M60 98 l4 6" stroke="#ff9a2e" stroke-width="3" stroke-linecap="round"/>
+  <path d="M26 24 Q50 4 74 24 L72 28 Q50 14 28 28Z" fill="#c8a165"/><path d="M28 27 L72 27" stroke="#7a5a2c" stroke-width="3"/>
+ </symbol>
+ <symbol id="star" viewBox="0 0 24 24"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.7 7-6.3-3.9-6.3 3.9 1.7-7L2 9.2l7.1-.6z"/></symbol>
+ <symbol id="spk" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></symbol>
+ <!-- objets des îles -->
+ <symbol id="i0" viewBox="0 0 100 100"><path d="M20 70 Q16 62 24 60 L62 34 Q64 26 72 28 Q80 30 76 38 Q84 42 78 48 Q72 52 68 46 L30 72 Q30 80 22 78 Q14 76 20 70Z" fill="#f4ead8" stroke="#8a6d4b" stroke-width="2.5"/><rect x="58" y="58" width="10" height="30" rx="3" fill="#8a5a3b" transform="rotate(-35 63 73)"/><path d="M68 50 l14 -6 l4 10 l-14 6z" fill="#c8a165" transform="rotate(-35 75 52)"/><path d="M70 46 l2 -8 M76 44 l2 -8 M82 42 l2 -8" stroke="#6e4429" stroke-width="2" transform="rotate(-10 76 44)"/></symbol>
+ <symbol id="i1" viewBox="0 0 100 100"><g fill="#6e4429"><ellipse cx="34" cy="64" rx="11" ry="20"/><circle cx="26" cy="40" r="4"/><circle cx="33" cy="37" r="4"/><circle cx="40" cy="38" r="3.5"/><circle cx="45" cy="42" r="3"/><circle cx="23" cy="47" r="3.5"/><ellipse cx="66" cy="44" rx="11" ry="20"/><circle cx="58" cy="20" r="4"/><circle cx="65" cy="17" r="4"/><circle cx="72" cy="18" r="3.5"/><circle cx="77" cy="22" r="3"/><circle cx="55" cy="27" r="3.5"/></g></symbol>
+ <symbol id="i2" viewBox="0 0 100 100"><path d="M50 10 C72 26 78 58 64 82 Q50 94 36 82 C22 58 28 26 50 10Z" fill="#a8a29e" stroke="#57534e" stroke-width="3"/><path d="M50 14 L44 34 L56 50 L44 66 L50 88 M38 40 L44 34 M60 32 L56 50 M34 60 L44 66 M66 62 L56 50" stroke="#57534e" stroke-width="2" fill="none"/></symbol>
+ <symbol id="i3" viewBox="0 0 100 100"><path d="M18 84 L82 84 M24 78 L76 90 M76 78 L24 90" stroke="#6e4429" stroke-width="6" stroke-linecap="round"/><path d="M50 12 C66 30 74 44 70 62 C68 74 60 80 50 80 C38 80 30 72 30 60 C30 50 36 44 40 36 C42 46 46 50 50 50 C46 38 46 24 50 12Z" fill="#f97316"/><path d="M50 40 C58 50 62 58 60 66 C58 74 54 78 50 78 C44 78 40 72 40 66 C40 58 46 54 50 40Z" fill="#fde047"/></symbol>
+ <symbol id="i4" viewBox="0 0 100 100"><path d="M14 88 L80 18" stroke="#8a5a3b" stroke-width="6" stroke-linecap="round"/><path d="M80 18 L92 6 L86 24 Z" fill="#78716c" stroke="#44403c" stroke-width="2"/><path d="M74 22 l8 8 M70 26 l8 8" stroke="#c8a165" stroke-width="3"/><circle cx="30" cy="40" r="16" fill="#e7c9a0"/><path d="M18 34 Q30 20 44 32" stroke="#6e4429" stroke-width="6" fill="none"/><circle cx="25" cy="40" r="2" fill="#2a1d14"/><circle cx="34" cy="40" r="2" fill="#2a1d14"/><path d="M26 48 q4 3 8 0" stroke="#2a1d14" stroke-width="2" fill="none"/></symbol>
+ <symbol id="i5" viewBox="0 0 100 100"><ellipse cx="54" cy="52" rx="30" ry="22" fill="#7c4a2a"/><circle cx="26" cy="42" r="16" fill="#7c4a2a"/><path d="M14 46 Q8 66 16 78 Q20 80 20 74 Q18 64 22 54Z" fill="#7c4a2a"/><path d="M18 52 Q4 58 6 72 Q8 76 10 70 Q12 62 20 58" stroke="#f4ead8" stroke-width="4" fill="none" stroke-linecap="round"/><rect x="32" y="66" width="10" height="20" rx="3" fill="#6b3e22"/><rect x="48" y="68" width="10" height="18" rx="3" fill="#6b3e22"/><rect x="64" y="66" width="10" height="20" rx="3" fill="#6b3e22"/><rect x="76" y="62" width="9" height="22" rx="3" fill="#6b3e22"/><path d="M30 30 Q40 24 50 32 Q60 28 70 34" stroke="#9a6a44" stroke-width="3" fill="none"/><circle cx="22" cy="38" r="2" fill="#1b1b1b"/></symbol>
+ <symbol id="i6" viewBox="0 0 100 100"><rect x="4" y="4" width="92" height="92" rx="14" fill="#c97b4a"/><circle cx="50" cy="54" r="34" fill="#b5452a" opacity=".55"/><g fill="#f4d9b0"><rect x="34" y="46" width="30" height="34" rx="12"/><rect x="34" y="20" width="7" height="32" rx="3.5"/><rect x="43" y="14" width="7" height="36" rx="3.5"/><rect x="52" y="16" width="7" height="34" rx="3.5"/><rect x="60" y="24" width="6" height="28" rx="3"/><rect x="18" y="44" width="22" height="7" rx="3.5" transform="rotate(-30 30 48)"/></g></symbol>
+ <symbol id="i7" viewBox="0 0 100 100"><path d="M50 94 L50 30" stroke="#a16207" stroke-width="4"/><g fill="#eab308" stroke="#a16207" stroke-width="1.5"><ellipse cx="50" cy="22" rx="6" ry="10"/><ellipse cx="42" cy="36" rx="6" ry="10" transform="rotate(-25 42 36)"/><ellipse cx="58" cy="36" rx="6" ry="10" transform="rotate(25 58 36)"/><ellipse cx="42" cy="52" rx="6" ry="10" transform="rotate(-25 42 52)"/><ellipse cx="58" cy="52" rx="6" ry="10" transform="rotate(25 58 52)"/><ellipse cx="42" cy="68" rx="6" ry="10" transform="rotate(-25 42 68)"/><ellipse cx="58" cy="68" rx="6" ry="10" transform="rotate(25 58 68)"/></g><path d="M50 12 L50 2 M44 16 L38 6 M56 16 L62 6" stroke="#a16207" stroke-width="1.5"/></symbol>
+ <symbol id="i8" viewBox="0 0 100 100"><path d="M14 90 L18 30 Q24 10 34 30 L38 90Z" fill="#9ca3af" stroke="#4b5563" stroke-width="2.5"/><rect x="50" y="56" width="10" height="34" fill="#9ca3af" stroke="#4b5563" stroke-width="2.5"/><rect x="80" y="56" width="10" height="34" fill="#9ca3af" stroke="#4b5563" stroke-width="2.5"/><path d="M44 46 Q70 38 96 46 L96 58 L44 58Z" fill="#a8a29e" stroke="#4b5563" stroke-width="2.5"/><path d="M8 90 L96 90" stroke="#4b5563" stroke-width="3"/></symbol>
+ <symbol id="i9" viewBox="0 0 100 100"><path d="M30 92 L62 20" stroke="#8a5a3b" stroke-width="7" stroke-linecap="round"/><path d="M50 30 Q60 6 84 12 Q90 26 80 40 Q70 30 58 42Z" fill="#c2803b" stroke="#7c4a1a" stroke-width="2.5"/><path d="M62 22 Q74 18 82 22" stroke="#f0c27a" stroke-width="2" fill="none"/></symbol>
+</svg>
+
+<header>
+ <div><h1>L'Archipel de la Préhistoire</h1><p>Un voyage de 7 millions d'années, de nos plus lointains ancêtres à l'invention de l'écriture.</p></div>
+ <div class="hbtns">
+  <div class="chest" aria-live="polite"><svg viewBox="0 0 24 24"><use href="#star" fill="#ffc23a"/></svg><span id="total">0 / 30 étoiles</span></div>
+  <button class="whochip hidden" id="whoBtn" type="button"></button>
+  <button class="whochip hidden" id="zeroBtn" type="button">Remettre à zéro</button>
+ </div>
+</header>
+
+<main>
+ <section id="vWho">
+  <div class="card who">
+   <h2>Qui part en exploration ?</h2>
+   <p id="whoTxt">Écris ton prénom : tes étoiles seront gardées rien que pour toi.</p>
+   <div class="players" id="players"></div>
+   <form id="whoF"><label for="nm" class="sr">Ton prénom</label><input id="nm" maxlength="20" placeholder="Ton prénom" autocomplete="off" autocapitalize="words" spellcheck="false"><button class="btn" type="submit">C'est moi !</button></form>
+  </div>
+ </section>
+
+ <section id="vMap" class="hidden">
+  <div id="map" role="group" aria-label="Carte des îles"></div>
+  <div class="intro"><svg viewBox="0 0 100 110"><use href="#owl"/></svg><span id="introTxt">Je suis Plume, archéologue ! Les îles vont du plus ancien au plus récent. Sur chacune : un cours, un secret, puis un quiz. Une étoile ouvre l'île suivante.</span></div>
+  <div class="frise"><h3>La frise du voyage</h3><ol id="frise"></ol></div>
+  <details class="parents">
+   <summary>Le coin des parents</summary>
+   <p>Dix étapes dans l'ordre chronologique : la Préhistoire et le travail des archéologues, Toumaï et Lucy, les premiers outils, le feu, l'homme de Tautavel et Néandertal, Homo sapiens chasseur-cueilleur, l'art des grottes, le Néolithique, les mégalithes, les métaux et l'invention de l'écriture. Chaque île : 3 ou 4 pages de cours illustrées, un « Le savais-tu ? », puis un quiz de 6 questions avec correction. Les dates sont arrondies, comme dans les manuels.</p>
+   <p>Le bouton « Écouter » lit le texte à voix haute si l'appareil le permet. La progression est gardée dans ce navigateur, séparément pour chaque prénom.</p>
+   <div class="row">
+    <label class="chk"><input type="checkbox" id="all"> Ouvrir toutes les îles</label>
+    <label class="chk"><input type="checkbox" id="snd"> Petits sons</label>
+    <button class="btn soft small" id="reset">Remettre à zéro les scores</button>
+   </div>
+  </details>
+ </section>
+
+ <section id="vPlay" class="hidden">
+  <div class="bar">
+   <button class="btn soft small" id="back">← La carte</button>
+   <div class="prog" aria-hidden="true"><i id="pbar"></i></div>
+   <span id="count"></span>
+   <button class="btn soft small" id="lessonBtn">Revoir le cours</button>
+  </div>
+  <div class="card" id="stage" aria-live="polite"></div>
+  <div class="owlrow"><svg viewBox="0 0 100 110" aria-hidden="true"><use href="#owl"/></svg><div class="bubble" id="bubble"></div></div>
+ </section>
+</main>
+
+<dialog id="zeroDlg" aria-labelledby="zeroT">
+ <h2 id="zeroT">Remettre à zéro ?</h2>
+ <p id="zeroP">Es-tu sûr de vouloir remettre tous tes scores à 0 ?</p>
+ <div class="row"><button class="btn soft" id="zeroNo" type="button">Non, je garde</button><button class="btn" id="zeroYes" type="button">Oui, tout effacer</button></div>
+</dialog>
+
+<script>
+{
+const ISL=[
+{n:"C'est quoi, la Préhistoire ?",w:"7 millions d'années",pages:[
+["Avant l'écriture","<p>La <strong>Préhistoire</strong>, c'est la très, très longue période qui va de l'apparition des premiers humains jusqu'à l'<strong>invention de l'écriture</strong>, il y a environ 5 000 ans.</p><p>Après, commence l'<strong>Histoire</strong> : on peut lire ce que les gens ont écrit.</p>"],
+["Alors, comment sait-on ?","<p>Les gens de la Préhistoire n'ont laissé aucun livre. Pour les connaître, des scientifiques, les <strong>archéologues</strong>, font des <strong>fouilles</strong> : ils creusent la terre avec patience, avec des truelles et des pinceaux.</p><p>Ils trouvent des os, des outils en pierre, des restes de foyers, des peintures…</p>"],
+["Des indices à faire parler","<p>Les restes très anciens d'êtres vivants transformés en pierre s'appellent des <strong>fossiles</strong>.</p><p>Chaque indice est noté, photographié, daté. Comme des détectives, les archéologues reconstituent la vie de nos ancêtres pièce par pièce.</p>"]],
+fun:"Les spécialistes des humains préhistoriques s'appellent des <strong>paléoanthropologues</strong>. Essaie de le dire trois fois très vite !",
+q:[["Quand se termine la Préhistoire ?",["avec l'invention de l'écriture","avec la naissance de Jésus","avec les dinosaures"],"La Préhistoire s'arrête quand l'écriture est inventée, il y a environ 5 000 ans."],
+["Comment s'appellent les scientifiques qui fouillent le sol pour retrouver le passé ?",["les archéologues","les astronautes","les géographes"],"Les archéologues font des fouilles pour retrouver les traces du passé."],
+["Pourquoi n'a-t-on aucun livre de la Préhistoire ?",["l'écriture n'existait pas encore","les livres ont tous brûlé","les gens n'aimaient pas lire"],"Sans écriture, pas de livres : il faut des indices trouvés dans le sol."],
+["Qu'est-ce qu'un fossile ?",["un reste très ancien d'être vivant, devenu de la pierre","un outil en métal","un dessin dans une grotte"],"Os, coquillages ou empreintes transformés en pierre au fil du temps."],
+["Avec quoi les archéologues dégagent-ils délicatement les objets ?",["des pinceaux et des truelles","des pelleteuses","des marteaux-piqueurs"],"Il faut être très délicat pour ne rien abîmer."],
+["Les dinosaures et les premiers humains ont-ils vécu en même temps ?",["non, les dinosaures avaient disparu depuis plus de 60 millions d'années","oui, ils chassaient les dinosaures","oui, ils les élevaient"],"Les grands dinosaures ont disparu il y a 66 millions d'années, bien avant les premiers humains."]]},
+
+{n:"Toumaï et Lucy",w:"7 à 3 millions d'années",pages:[
+["Tout commence en Afrique","<p>Nos plus lointains ancêtres sont apparus en <strong>Afrique</strong>. On dit que l'Afrique est le <strong>berceau de l'humanité</strong>.</p><p>Ils ressemblaient encore un peu aux grands singes, mais ils commençaient à se tenir debout.</p>"],
+["Toumaï","<p>Le crâne de <strong>Toumaï</strong> a été découvert au <strong>Tchad</strong> en 2001. Il a vécu il y a environ <strong>7 millions d'années</strong> : c'est l'un des plus anciens ancêtres connus.</p><p>Son nom veut dire « espoir de vie » dans une langue du Tchad.</p>"],
+["Lucy","<p><strong>Lucy</strong> est une <strong>australopithèque</strong> qui vivait en <strong>Éthiopie</strong> il y a <strong>3,2 millions d'années</strong>. On a retrouvé une grande partie de son squelette en 1974.</p><p>Elle mesurait environ 1,10 m et marchait sur deux jambes, tout en grimpant encore aux arbres.</p>"],
+["Marcher debout","<p>Se tenir debout libère les <strong>mains</strong> : on peut porter de la nourriture, des petits… et plus tard fabriquer des outils.</p><p>En Tanzanie, on a même retrouvé des <strong>empreintes de pas</strong> vieilles de 3,6 millions d'années, laissées dans de la cendre de volcan !</p>"]],
+fun:"Les chercheurs écoutaient la chanson des Beatles « Lucy in the Sky with Diamonds » le soir de la découverte : voilà pourquoi elle s'appelle <strong>Lucy</strong> !",
+q:[["Sur quel continent sont apparus nos plus lointains ancêtres ?",["l'Afrique","l'Europe","l'Amérique"],"L'Afrique est le berceau de l'humanité."],
+["Il y a combien de temps vivait Toumaï ?",["environ 7 millions d'années","environ 7 000 ans","environ 700 ans"],"Toumaï vivait il y a environ 7 millions d'années, au Tchad."],
+["Lucy est…",["une australopithèque","une dinosaure","une chasseuse de mammouths"],"Lucy est une australopithèque qui vivait il y a 3,2 millions d'années."],
+["Dans quel pays a-t-on trouvé le squelette de Lucy ?",["l'Éthiopie","la France","le Japon"],"Lucy a été trouvée en Éthiopie en 1974."],
+["Quel grand avantage donne le fait de marcher debout ?",["les mains sont libres","on court plus vite que les guépards","on voit dans le noir"],"Avec les mains libres, on peut porter des choses et fabriquer des outils."],
+["D'où vient le nom de Lucy ?",["d'une chanson des Beatles","du nom de la découvreuse","d'un mot africain qui veut dire « os »"],"Les chercheurs écoutaient « Lucy in the Sky with Diamonds »."]]},
+
+{n:"Les premiers outils",w:"2,5 millions d'années",pages:[
+["L'homme habile","<p>Il y a environ <strong>2,5 millions d'années</strong> apparaît <strong>Homo habilis</strong>, « l'homme habile ». Les humains de cette époque taillent les premiers outils en pierre.</p><p>On frappe un galet avec une autre pierre pour lui faire un bord coupant : c'est un <strong>galet aménagé</strong>.</p>"],
+["Le biface","<p>Plus tard, <strong>Homo erectus</strong>, « l'homme debout », fabrique un outil bien plus beau : le <strong>biface</strong>. Il est taillé sur ses deux faces et a une forme d'amande.</p><p>C'est un vrai couteau suisse de la Préhistoire : il sert à couper la viande, gratter les peaux, creuser, casser des os.</p>"],
+["Le silex","<p>La pierre préférée des tailleurs est le <strong>silex</strong> : quand on le frappe, il se casse en éclats aux bords très tranchants, presque comme du verre.</p><p>Toute cette période des outils en pierre taillée s'appelle le <strong>Paléolithique</strong>, l'« âge de la pierre ancienne ».</p>"],
+["Partir à la découverte du monde","<p>Homo erectus est un grand voyageur : il quitte l'Afrique et s'installe en Asie et en Europe.</p><p>Il marche, chasse, cueille, et transmet aux plus jeunes l'art de tailler la pierre.</p>"]],
+fun:"Tailler un biface demande des centaines de coups bien placés. Des archéologues s'entraînent à le refaire aujourd'hui : il leur faut beaucoup d'entraînement !",
+q:[["Que veut dire « Homo habilis » ?",["l'homme habile","l'homme qui dort","l'homme du froid"],"Homo habilis, c'est « l'homme habile » : il taille les premiers outils."],
+["Comment s'appelle l'outil en forme d'amande taillé sur deux faces ?",["le biface","la fourchette","l'arc"],"Le biface est taillé sur ses deux faces."],
+["Quelle pierre coupante est la préférée des tailleurs ?",["le silex","le marbre","la craie"],"Le silex se casse en éclats très tranchants."],
+["Comment s'appelle l'« âge de la pierre ancienne » ?",["le Paléolithique","le Néolithique","le Moyen Âge"],"Paléo = ancien, lithique = pierre."],
+["À quoi servait un biface ?",["à couper, gratter, creuser","à allumer la télévision","à écrire des lettres"],"C'était un outil à tout faire."],
+["Homo erectus veut dire…",["l'homme debout","l'homme assis","l'homme volant"],"Erectus veut dire « debout » en latin."]]},
+
+{n:"La maîtrise du feu",w:"400 000 ans",pages:[
+["Une invention capitale","<p>Il y a environ <strong>400 000 ans</strong>, les humains savent <strong>entretenir et allumer le feu</strong>. C'est l'une des plus grandes découvertes de l'humanité.</p>"],
+["Comment l'allumer ?","<p>On peut frotter très vite un bâton contre un morceau de bois sec : la chaleur fait apparaître une braise.</p><p>On peut aussi frapper une pierre spéciale contre un silex pour faire jaillir des <strong>étincelles</strong> sur de l'herbe sèche.</p>"],
+["À quoi sert le feu ?","<p>Le feu sert à se <strong>chauffer</strong>, à s'<strong>éclairer</strong> dans les grottes, à <strong>cuire</strong> la viande (plus facile à mâcher et moins dangereuse), à <strong>éloigner les animaux</strong> sauvages et à durcir la pointe des lances en bois.</p>"],
+["Autour du foyer","<p>Le soir, le groupe se réunit autour du <strong>foyer</strong>. On mange, on se raconte des histoires, on apprend aux enfants.</p><p>Les archéologues retrouvent ces foyers grâce aux pierres noircies et aux charbons de bois.</p>"]],
+fun:"Le feu a peut-être aidé notre cerveau à grandir : la nourriture cuite donne plus d'énergie et se digère plus facilement !",
+q:[["Depuis environ combien de temps les humains maîtrisent-ils le feu ?",["400 000 ans","400 ans","40 millions d'années"],"Les humains maîtrisent le feu depuis environ 400 000 ans."],
+["Lequel n'est PAS un usage du feu à la Préhistoire ?",["recharger un téléphone","cuire la viande","se chauffer"],"Il n'y avait évidemment pas de téléphone !"],
+["Comment faire du feu en frottant ?",["frotter très vite un bâton contre du bois sec","frotter deux feuilles mouillées","souffler sur un caillou"],"La chaleur du frottement fait naître une braise."],
+["Pourquoi le feu protégeait-il le groupe ?",["il éloignait les animaux sauvages","il rendait invisible","il faisait pleuvoir"],"Les animaux sauvages ont peur du feu."],
+["Comment s'appelle l'endroit où l'on fait le feu ?",["le foyer","le grenier","le garage"],"Les archéologues retrouvent les foyers grâce aux charbons."],
+["Pourquoi cuire la viande ?",["elle est plus facile à mâcher et moins dangereuse","elle devient bleue","elle se conserve 100 ans"],"La cuisson tue des microbes et attendrit la viande."]]},
+
+{n:"Tautavel et Néandertal",w:"450 000 à 40 000 ans",pages:[
+["L'homme de Tautavel","<p>Dans une grotte du sud de la France, à <strong>Tautavel</strong>, on a trouvé en 1971 un crâne vieux d'environ <strong>450 000 ans</strong>. C'est l'un des plus anciens humains de France !</p><p>Il chassait les chevaux, les rennes et les bisons.</p>"],
+["L'homme de Néandertal","<p>L'<strong>homme de Néandertal</strong> vit en Europe et en Asie. Il doit son nom à la vallée de Neander, en Allemagne, où il a été découvert.</p><p>Il est trapu et très costaud, bien adapté au <strong>froid</strong> des périodes glaciaires.</p>"],
+["Un humain intelligent","<p>Néandertal taille de beaux outils, maîtrise le feu, chasse en groupe et <strong>enterre ses morts</strong>. Il s'occupe aussi des blessés et des personnes âgées.</p>"],
+["Une disparition mystérieuse","<p>Néandertal disparaît il y a environ <strong>40 000 ans</strong>. Les scientifiques cherchent encore pourquoi.</p><p>Il a rencontré nos ancêtres, les Homo sapiens… et beaucoup d'entre nous portent encore un tout petit peu de son héritage dans leurs gènes !</p>"]],
+fun:"Le cerveau de Néandertal était en moyenne aussi gros que le nôtre, et même parfois un peu plus !",
+q:[["Dans quel pays se trouve Tautavel ?",["la France","l'Égypte","l'Australie"],"Tautavel est dans les Pyrénées-Orientales, dans le sud de la France."],
+["L'homme de Tautavel a vécu il y a environ…",["450 000 ans","4 500 ans","45 ans"],"Son crâne a environ 450 000 ans."],
+["D'où vient le nom de Néandertal ?",["d'une vallée en Allemagne","du nom d'un roi","d'un mot qui veut dire « poilu »"],"Il a été découvert dans la vallée de Neander, en Allemagne."],
+["Que faisait Néandertal pour ses morts ?",["il les enterrait","il les oubliait","il les peignait en bleu"],"Néandertal enterrait ses morts."],
+["Quand Néandertal a-t-il disparu ?",["il y a environ 40 000 ans","il y a 100 ans","il n'a jamais existé"],"Il disparaît il y a environ 40 000 ans."],
+["Néandertal était bien adapté…",["au froid","à la vie dans l'eau","à la vie sur la Lune"],"Son corps trapu gardait bien la chaleur."]]},
+
+{n:"Chasseurs de mammouths",w:"300 000 à 12 000 ans",pages:[
+["Homo sapiens","<p>Notre espèce, <strong>Homo sapiens</strong>, « l'homme sage », apparaît en Afrique il y a environ <strong>300 000 ans</strong>. Elle arrive en Europe il y a environ 45 000 ans.</p><p>Ces humains nous ressemblaient : habillés comme nous, on ne les remarquerait pas dans la rue !</p>"],
+["Une période glaciaire","<p>Il fait alors très <strong>froid</strong> : de grands glaciers couvrent le nord de l'Europe. Dans les steppes vivent des <strong>mammouths laineux</strong>, des <strong>rennes</strong>, des <strong>bisons</strong>, des chevaux sauvages et des rhinocéros laineux.</p>"],
+["Des nomades","<p>Les Homo sapiens sont des <strong>chasseurs-cueilleurs</strong> : ils chassent, pêchent et cueillent des fruits et des plantes.</p><p>Ils sont <strong>nomades</strong> : ils se déplacent pour suivre les troupeaux et vivent dans des tentes en peaux ou à l'entrée des grottes.</p>"],
+["Des inventions géniales","<p>Ils inventent le <strong>propulseur</strong>, qui lance les sagaies beaucoup plus loin et plus fort, le <strong>harpon</strong> pour pêcher, et l'<strong>aiguille à chas</strong> en os pour coudre des vêtements chauds.</p><p>Avec un mammouth, rien ne se perd : viande, peau, os, défenses en ivoire…</p>"]],
+fun:"Avec les os de mammouth, certains groupes construisaient de vraies cabanes ! Et quelques mammouths ont survécu sur une île de Sibérie jusqu'à il y a environ 4 000 ans, à l'époque des pyramides d'Égypte.",
+q:[["Comment s'appelle notre espèce ?",["Homo sapiens","Homo dinosaurus","Homo robotus"],"Nous sommes des Homo sapiens, « l'homme sage »."],
+["Que veut dire « nomade » ?",["qui se déplace souvent, sans maison fixe","qui ne sort jamais","qui vit sous l'eau"],"Les nomades se déplacent pour suivre les troupeaux et trouver à manger."],
+["Quel animal à long poil vivait pendant la période glaciaire ?",["le mammouth laineux","la girafe","le kangourou"],"Le mammouth laineux était protégé du froid par son épaisse fourrure."],
+["À quoi sert le propulseur ?",["à lancer les sagaies plus loin","à faire du feu","à moudre le blé"],"Le propulseur agit comme un bras plus long."],
+["Avec quoi cousait-on les vêtements ?",["une aiguille en os","une machine à coudre","une épine de cactus"],"L'aiguille à chas était taillée dans un os."],
+["Que mangeaient les chasseurs-cueilleurs ?",["du gibier, du poisson, des fruits et des plantes","du pain et des pâtes","des bonbons"],"Ils chassaient, pêchaient et cueillaient."]]},
+
+{n:"L'art des grottes",w:"36 000 à 15 000 ans",pages:[
+["Les premiers artistes","<p>Les Homo sapiens sont de grands <strong>artistes</strong>. Au fond des grottes, à la lueur de lampes à graisse, ils peignent et gravent des <strong>chevaux</strong>, des <strong>bisons</strong>, des <strong>aurochs</strong>, des lions, des mammouths…</p>"],
+["La grotte Chauvet","<p>En Ardèche, la <strong>grotte Chauvet</strong>, découverte en 1994, contient des peintures d'environ <strong>36 000 ans</strong>. Ce sont parmi les plus anciennes du monde : lions, rhinocéros, chevaux semblent bouger sur la paroi !</p>"],
+["La grotte de Lascaux","<p>En Dordogne, la <strong>grotte de Lascaux</strong> a été découverte en <strong>1940</strong> par quatre adolescents… et leur chien Robot ! Ses peintures ont environ <strong>20 000 ans</strong>. On la surnomme « la chapelle Sixtine de la Préhistoire ».</p><p>Pour la protéger, elle est fermée : les visiteurs découvrent une copie parfaite.</p>"],
+["Comment peignaient-ils ?","<p>Les couleurs viennent de la terre : l'<strong>ocre</strong> donne le rouge et le jaune, le <strong>charbon de bois</strong> donne le noir. On les écrase en poudre et on les mélange.</p><p>Ils appliquent la peinture avec les doigts, des pinceaux en poils, ou en soufflant par un os creux. Certains ont laissé des <strong>mains négatives</strong> : la main posée sur la paroi, on souffle la peinture autour.</p>"]],
+fun:"Personne ne sait vraiment pourquoi ces artistes peignaient au fond des grottes, souvent dans des endroits très difficiles d'accès. Magie, religion, récits ? Le mystère reste entier !",
+q:[["En quelle année la grotte de Lascaux a-t-elle été découverte ?",["1940","1492","2020"],"Quatre adolescents et leur chien l'ont découverte en 1940."],
+["Quel animal accompagnait les jeunes découvreurs de Lascaux ?",["un chien nommé Robot","un chat nommé Pixel","un perroquet"],"Leur chien s'appelait Robot !"],
+["Avec quoi obtenait-on le rouge et le jaune ?",["de l'ocre, une terre colorée","de la sauce tomate","des feutres"],"L'ocre est une terre naturellement colorée."],
+["Comment fait-on une main négative ?",["on pose la main sur la paroi et on souffle la peinture autour","on se peint la main en noir","on dessine le contour au feutre"],"La main reste en « creux » : c'est une main négative."],
+["Quelle grotte contient des peintures d'environ 36 000 ans ?",["la grotte Chauvet","la grotte du Père Noël","la tour Eiffel"],"La grotte Chauvet, en Ardèche, découverte en 1994."],
+["Pourquoi Lascaux est-elle fermée au public ?",["pour protéger les peintures","parce qu'elle est hantée","parce qu'il y a des dinosaures"],"La respiration des visiteurs abîmait les peintures : on visite une copie."]]},
+
+{n:"Les premiers paysans",w:"12 000 à 5 000 ans",pages:[
+["Le Néolithique","<p>Il y a environ <strong>12 000 ans</strong>, le climat se réchauffe. Au <strong>Proche-Orient</strong>, des humains commencent à <strong>cultiver</strong> des céréales et à <strong>élever</strong> des animaux. C'est le <strong>Néolithique</strong>, l'« âge de la pierre nouvelle ».</p><p>Cette révolution arrive en France il y a environ 7 500 ans.</p>"],
+["Agriculteurs et éleveurs","<p>On sème le <strong>blé</strong> et l'<strong>orge</strong>, on élève des <strong>moutons</strong>, des <strong>chèvres</strong>, des <strong>vaches</strong> et des <strong>cochons</strong>. Le chien, lui, était déjà l'ami des chasseurs.</p>"],
+["Des villages","<p>Pour surveiller les champs, on reste au même endroit : les humains deviennent <strong>sédentaires</strong>. Ils construisent des <strong>maisons</strong> en bois et en terre, regroupées en <strong>villages</strong>.</p>"],
+["De nouvelles techniques","<p>Les outils sont en <strong>pierre polie</strong>, plus solides, comme les haches pour couper les arbres. On fabrique des <strong>poteries</strong> en argile cuite pour conserver les grains, on <strong>tisse</strong> la laine et le lin, et on écrase les grains sur une meule pour faire de la farine.</p>"]],
+fun:"Les premiers villages ont parfois connu des « embouteillages » de… souris ! Les réserves de grain attiraient les rongeurs, et peut-être aussi les premiers chats.",
+q:[["Que veut dire « sédentaire » ?",["qui vit toujours au même endroit","qui voyage tout le temps","qui ne mange que des légumes"],"Avec les champs, les humains restent au même endroit."],
+["Où l'agriculture est-elle apparue en premier ?",["au Proche-Orient","en Antarctique","sur la Lune"],"Les premiers champs sont apparus au Proche-Orient, il y a environ 12 000 ans."],
+["Que veut dire « Néolithique » ?",["l'âge de la pierre nouvelle","l'âge de la glace","l'âge des robots"],"Néo = nouveau, lithique = pierre."],
+["À quoi servaient les poteries ?",["à conserver les grains et les aliments","à jouer au foot","à faire de la musique électronique"],"L'argile cuite protège les réserves."],
+["Quel animal n'était PAS élevé au Néolithique ?",["le mammouth","le mouton","la chèvre"],"On élevait moutons, chèvres, vaches et cochons, pas des mammouths !"],
+["Comment sont les outils du Néolithique ?",["en pierre polie","en plastique","en or"],"On polit la pierre pour la rendre plus solide et plus coupante."]]},
+
+{n:"Menhirs et dolmens",w:"7 000 à 4 000 ans",pages:[
+["Les mégalithes","<p>Au Néolithique, des hommes dressent d'énormes pierres : les <strong>mégalithes</strong> (« grandes pierres »). Certaines pèsent plus de cent tonnes !</p>"],
+["Menhirs et dolmens","<p>Un <strong>menhir</strong> est une grande pierre dressée toute seule. Un <strong>dolmen</strong> est fait de pierres debout recouvertes d'une grande dalle, comme une table géante : c'était souvent une <strong>tombe</strong>, recouverte d'un tas de terre et de pierres.</p>"],
+["Carnac et Stonehenge","<p>À <strong>Carnac</strong>, en <strong>Bretagne</strong>, près de 3 000 menhirs sont alignés sur des kilomètres, il y a environ 6 000 à 7 000 ans.</p><p>En Angleterre, <strong>Stonehenge</strong> forme un immense cercle de pierres, peut-être lié au Soleil et aux saisons.</p>"],
+["Comment les ont-ils déplacés ?","<p>Sans camion ni grue ! Les archéologues pensent qu'on faisait glisser les pierres sur des <strong>rondins de bois</strong>, tirées avec des cordes par des dizaines ou des centaines de personnes, puis qu'on les redressait avec des leviers et des rampes de terre.</p>"]],
+fun:"Contrairement à ce que montrent certaines bandes dessinées, ce ne sont pas les Gaulois qui ont dressé les menhirs : ils sont bien plus anciens, de plusieurs milliers d'années !",
+q:[["Qu'est-ce qu'un menhir ?",["une grande pierre dressée","une petite maison","un outil de cuisine"],"Le menhir est une grande pierre dressée toute seule."],
+["À quoi servait souvent un dolmen ?",["de tombe","de boulangerie","de piscine"],"Le dolmen était le plus souvent une sépulture."],
+["Dans quelle région se trouvent les alignements de Carnac ?",["en Bretagne","en Provence","en Alsace"],"Carnac est dans le Morbihan, en Bretagne."],
+["Les menhirs ont-ils été dressés par les Gaulois ?",["non, ils sont bien plus anciens","oui, par Obélix lui-même","oui, au Moyen Âge"],"Ils datent du Néolithique, des milliers d'années avant les Gaulois."],
+["Comment déplaçait-on probablement ces pierres ?",["sur des rondins, avec des cordes et beaucoup de monde","avec des camions","par magie"],"Beaucoup de bras, des cordes, des rondins et des leviers."],
+["Que veut dire « mégalithe » ?",["grande pierre","petit caillou","maison en bois"],"Méga = grand, lithe = pierre."]]},
+
+{n:"Les métaux et l'écriture",w:"7 000 à 5 000 ans",pages:[
+["Le cuivre","<p>Il y a environ 7 000 ans, on apprend à faire fondre le <strong>cuivre</strong> dans des fours très chauds pour fabriquer des bijoux, des haches et des poignards.</p>"],
+["Ötzi, l'homme des glaces","<p>En 1991, dans un glacier des <strong>Alpes</strong>, des randonneurs découvrent <strong>Ötzi</strong>, un homme mort il y a environ <strong>5 300 ans</strong> et conservé par la glace avec ses vêtements, son arc, ses flèches… et sa <strong>hache en cuivre</strong> !</p>"],
+["Le bronze et le fer","<p>En mélangeant le cuivre avec de l'étain, on obtient le <strong>bronze</strong>, plus dur. Bien plus tard, on apprend à travailler le <strong>fer</strong>, encore plus solide. On parle de l'<strong>âge des métaux</strong>.</p>"],
+["L'invention de l'écriture","<p>Il y a environ <strong>5 300 ans</strong>, en <strong>Mésopotamie</strong> (l'Irak d'aujourd'hui), on invente l'<strong>écriture</strong> pour compter les récoltes et les animaux. On écrit en traçant des signes en forme de clous sur des tablettes d'argile : l'<strong>écriture cunéiforme</strong>.</p><p>C'est la fin de la Préhistoire… et le début de l'Histoire !</p>"]],
+fun:"Ötzi avait plus de 60 tatouages sur le corps, et dans son estomac on a retrouvé son dernier repas : de la viande de bouquetin et des céréales !",
+q:[["Comment obtient-on du bronze ?",["en mélangeant du cuivre et de l'étain","en cuisant de l'argile","en polissant du silex"],"Le bronze est un mélange de cuivre et d'étain."],
+["Qui est Ötzi ?",["un homme préhistorique conservé dans un glacier","un dinosaure","un roi gaulois"],"Ötzi a été retrouvé en 1991 dans un glacier des Alpes."],
+["Quel outil en métal avait Ötzi ?",["une hache en cuivre","une épée en fer","un marteau en or"],"Sa hache en cuivre a beaucoup aidé à le dater."],
+["Où a été inventée l'écriture ?",["en Mésopotamie","en Bretagne","en Australie"],"En Mésopotamie, l'Irak actuel, il y a environ 5 300 ans."],
+["Sur quoi écrivait-on en Mésopotamie ?",["sur des tablettes d'argile","sur des tablettes numériques","sur du papier"],"On traçait des signes en forme de clous dans l'argile."],
+["Que se passe-t-il quand l'écriture est inventée ?",["la Préhistoire se termine et l'Histoire commence","les dinosaures reviennent","le feu est découvert"],"L'écriture marque la fin de la Préhistoire."]]}
+];
+
+/* espaces insécables avant ! ? : ; » et après « */
+const nb=s=>typeof s==="string"?s.replace(/ ([!?:;»])/g,"\u202f$1").replace(/« /g,"«\u202f"):Array.isArray(s)?s.map(nb):s;
+ISL.forEach(l=>{l.n=nb(l.n);l.fun=nb(l.fun);l.pages=l.pages.map(nb);l.q=l.q.map(nb)});
+const $=s=>document.querySelector(s);
+const N=6,KEY="prehistoire",BRAVO=["Bravo !","Super !","Excellent !","Quel archéologue !","Parfait !"];
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let who="",S,G=null;
+function load(n){who=n;S=Object.assign({st:{},all:false,snd:true},LS.get(KEY+":"+n,{}))}
+const save=()=>{if(who)LS.set(KEY+":"+who,S)};
+load("");
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const star=on=>`<svg class="st ${on?"on":""}" viewBox="0 0 24 24" aria-hidden="true"><use href="#star"/></svg>`;
+const isOpen=i=>S.all||i===0||(S.st[i-1]||0)>0;
+const txt=h=>{const d=document.createElement("div");d.innerHTML=h;return d.textContent};
+function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="fr-FR";u.rate=.92;speechSynthesis.speak(u)}catch(e){}}
+const hush=()=>{try{speechSynthesis.cancel()}catch(e){}};
+let ac;
+function tone(ok){if(!S.snd)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime;(ok?[660,880,1100]:[320,240]).forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.type="triangle";o.frequency.value=f;g.gain.setValueAtTime(.0001,t+i*.11);g.gain.exponentialRampToValueAtTime(.18,t+i*.11+.02);g.gain.exponentialRampToValueAtTime(.0001,t+i*.11+.25);o.connect(g).connect(ac.destination);o.start(t+i*.11);o.stop(t+i*.11+.3)})}catch(e){}}
+function total(){const t=Object.values(S.st).reduce((a,b)=>a+b,0);$("#total").textContent=`${t} / ${ISL.length*3} étoiles`}
+function show(v){["Who","Map","Play"].forEach(k=>$("#v"+k).classList.toggle("hidden",k!==v));window.scrollTo(0,0)}
+function bubble(h,cls=""){const b=$("#bubble");b.innerHTML=nb(h);b.className="bubble "+cls}
+
+/* ---- carte ---- */
+let mode="";
+const islSVG=i=>`<svg viewBox="0 0 120 100" aria-hidden="true"><ellipse cx="60" cy="80" rx="56" ry="14" fill="var(--sea2)"/><path d="M8 74 Q20 50 60 48 Q100 50 112 74 Q100 86 60 86 Q20 86 8 74Z" fill="#b97a2e"/><path d="M14 70 Q26 52 60 52 Q94 52 106 70 Q94 78 60 78 Q26 78 14 70Z" fill="#e3a54c"/><use href="#i${i}" x="30" y="4" width="60" height="60"/><circle cx="104" cy="18" r="13" fill="#fffaf3"/><text x="104" y="23" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="15" fill="#2a1d14">${i+1}</text></svg>`;
+function renderMap(){
+ const m=$("#map"),mob=m.clientWidth<560;mode=mob?"m":"d";
+ const n=ISL.length,cols=mob?2:5,rows=Math.ceil(n/cols),W=mob?400:1000,rh=mob?190:215,H=rows*rh;
+ const P=ISL.map((_,j)=>{const r=Math.floor(j/cols),c0=j%cols,c=r%2?cols-1-c0:c0;return[(c+.5)*W/cols,(r+.5)*rh+(mob?0:(c%2?14:-14))]});
+ m.style.aspectRatio=`${W}/${H}`;
+ let d=`M${P[0][0]} ${P[0][1]}`;for(let j=1;j<n;j++){const [x0,y0]=P[j-1],[x1,y1]=P[j];d+=Math.abs(y0-y1)<40?` Q${(x0+x1)/2} ${Math.min(y0,y1)-34} ${x1} ${y1}`:` L${x1} ${y1}`}
+ const waves=Array.from({length:rows*4},(_,k)=>`<path d="M${(k*197)%W} ${(k*131+60)%H} q10 -8 20 0 t20 0" stroke="rgba(255,255,255,.3)" stroke-width="3" fill="none" stroke-linecap="round"/>`).join("");
+ m.innerHTML=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${waves}<path d="${d}" stroke="rgba(255,240,210,.8)" stroke-width="5" stroke-dasharray="4 14" stroke-linecap="round" fill="none"/></svg>`+
+ ISL.map((l,i)=>{const o=isOpen(i),s=S.st[i]||0;return `<button class="isl ${o?"":"locked"}" style="left:${P[i][0]/W*100}%;top:${P[i][1]/H*100}%;--d:${i}" data-i="${i}" aria-label="Île ${i+1} : ${l.n}${o?", "+s+" étoile"+(s>1?"s":""):", fermée"}">${islSVG(i)}${o?"":`<svg class="lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2" fill="#2a1d14"/><path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="#2a1d14" stroke-width="2.5" fill="none"/></svg>`}<b>${l.n}</b><small>${l.w}</small><span class="stars">${[0,1,2].map(k=>star(k<s)).join("")}</span></button>`}).join("");
+ $("#frise").innerHTML=ISL.map((l,i)=>`<li><b>${i+1}.</b><span>${l.n} <span style="color:var(--muted)">— il y a ${l.w}</span></span></li>`).join("");
+ total();
+}
+$("#map").addEventListener("click",e=>{const b=e.target.closest(".isl");if(!b)return;const i=+b.dataset.i;if(!isOpen(i)){$("#introTxt").textContent="Cette île est encore fermée ! Gagne au moins une étoile sur l'île d'avant.";return}start(i)});
+const ro=new ResizeObserver(()=>{if(($("#map").clientWidth<560?"m":"d")!==mode&&!$("#vMap").classList.contains("hidden"))renderMap()});ro.observe($("#map"));
+
+/* ---- cours puis quiz ---- */
+function start(i){const l=ISL[i];G={i,l,qs:shuffle(l.q).slice(0,N),n:0,err:0,pg:0,inQuiz:false};show("Play");page()}
+function prog(){const tot=G.l.pages.length+1+G.qs.length,pos=G.inQuiz?G.l.pages.length+1+G.n:G.pg;$("#pbar").style.width=(pos/tot*100)+"%";$("#count").textContent=G.inQuiz?`Question ${Math.min(G.n+1,G.qs.length)} / ${G.qs.length}`:G.pg<G.l.pages.length?`Cours ${G.pg+1} / ${G.l.pages.length}`:"Le savais-tu ?"}
+function page(){hush();G.inQuiz=false;const l=G.l,np=l.pages.length,k=G.pg;prog();
+ const dots=`<div class="dots" aria-hidden="true">${Array.from({length:np+1},(_,j)=>`<i class="${j<=k?"on":""}"></i>`).join("")}</div>`;
+ let body;if(k<np){const [t,h]=l.pages[k];body=`<h3>${t}</h3>${h}`}else body=`<div class="fun"><b>Le savais-tu ?</b>${l.fun}</div><p>Tu as lu tout le cours de cette île. Prêt pour le quiz ?</p>`;
+ $("#stage").innerHTML=`<span class="tag">Île ${G.i+1}</span><span class="when">il y a ${l.w}</span><h2>${l.n}</h2>${dots}<div class="lesson"><div>${body}</div><div class="pic"><svg viewBox="0 0 100 100" role="img" aria-label="${l.n}"><use href="#i${G.i}"/></svg></div></div>
+ <div class="tools"><span class="row" style="margin:0"><button class="btn soft small" id="prev" type="button" ${k?"":"disabled"}>← Page précédente</button><button class="btn soft small say" id="sayB" type="button"><svg><use href="#spk"/></svg>Écouter</button></span><button class="btn" id="nextP" type="button">${k<np?"Page suivante →":"Je fais le quiz !"}</button></div>`;
+ $("#prev").onclick=()=>{if(G.pg>0){G.pg--;page()}};
+ $("#sayB").onclick=()=>say(txt(k<np?l.pages[k][0]+". "+l.pages[k][1]:"Le savais-tu ? "+l.fun));
+ $("#nextP").onclick=()=>{if(G.pg<np){G.pg++;page()}else{G.n=0;G.err=0;G.qs=shuffle(l.q).slice(0,N);ask()}};
+ bubble(k===0?"Lis bien, ou clique sur « Écouter ». Tout ce qu'il faut pour le quiz est dans le cours !":k<np?"Continue, tu avances bien !":"Un secret de Préhistoire, rien que pour toi !");
+}
+function ask(){hush();G.inQuiz=true;const q=G.qs[G.n];prog();
+ const list=shuffle(q[1].map((t,k)=>({t,ok:k===0})));
+ $("#stage").innerHTML=`<span class="tag">Quiz · ${G.l.n}</span><p class="q">${q[0]}</p><div class="opts">${list.map(o=>`<button class="opt" data-a="${o.ok?1:0}" type="button">${o.t}</button>`).join("")}</div><div class="tools"><button class="btn soft small say" id="sayQ" type="button"><svg><use href="#spk"/></svg>Écouter</button><span id="nx"></span></div>`;
+ $("#sayQ").onclick=()=>say(q[0]+" "+list.map(o=>o.t).join(", ou "));
+ $("#stage").querySelectorAll(".opt").forEach(b=>b.onclick=()=>answer(b));bubble(G.n===0?"Au quiz ! Prends ton temps.":"À toi !")}
+function answer(b){const q=G.qs[G.n],ok=b.dataset.a==="1";
+ $("#stage").querySelectorAll(".opt").forEach(x=>{x.disabled=true;if(x.dataset.a==="1")x.classList.add("good")});if(!ok){b.classList.add("bad");G.err++}
+ bubble((ok?BRAVO[Math.random()*BRAVO.length|0]+" ":"Pas tout à fait. ")+q[2],ok?"ok":"ko");tone(ok);
+ $("#nx").innerHTML=`<button class="btn" id="next" type="button">${G.n+1<G.qs.length?"Question suivante →":"Voir mon résultat"}</button>`;const n=$("#next");n.onclick=()=>{G.n++;G.n<G.qs.length?ask():end()};n.focus()}
+function end(){hush();const s=G.err===0?3:G.err===1?2:1,i=G.i,prev=S.st[i]||0;S.st[i]=Math.max(prev,s);save();total();$("#pbar").style.width="100%";$("#count").textContent="Terminé !";
+ const nxt=i+1<ISL.length;
+ $("#stage").innerHTML=`<div class="center"><span class="tag">${G.l.n}</span><h2>${s===3?"Île explorée à fond !":s===2?"Très bien joué !":"Île visitée !"}</h2><div class="big">${[0,1,2].map(j=>star(j<s)).join("")}</div><p>${G.qs.length-G.err} bonnes réponses sur ${G.qs.length}.${s>prev&&prev>0?" Nouveau record !":""}</p><div class="row"><button class="btn soft" id="again" type="button">Refaire le quiz</button><button class="btn soft" id="relire" type="button">Relire le cours</button><button class="btn soft" id="toMap" type="button">La carte</button>${nxt?`<button class="btn" id="nextIsl" type="button">Île suivante →</button>`:""}</div></div>`;
+ bubble(s===3?"Sans faute ! Tu es un vrai archéologue.":s===2?"Super ! Refais le quiz pour décrocher les 3 étoiles.":"Bien essayé ! Relis le cours, puis refais le quiz.",s===3?"ok":"");tone(true);
+ $("#again").onclick=()=>{G.n=0;G.err=0;G.qs=shuffle(G.l.q).slice(0,N);ask()};$("#relire").onclick=()=>{G.pg=0;page()};
+ $("#toMap").onclick=()=>{show("Map");renderMap()};if(nxt)$("#nextIsl").onclick=()=>start(i+1)}
+$("#back").onclick=()=>{hush();show("Map");renderMap()};
+$("#lessonBtn").onclick=()=>{if(G){G.pg=0;page()}};
+
+/* ---- joueurs ---- */
+const starsOf=n=>Object.values(LS.get(KEY+":"+n,{}).st||{}).reduce((a,b)=>a+b,0);
+function renderWho(){const box=$("#players");box.textContent="";
+ LS.get("sg-joueurs",[]).forEach(n=>{const b=document.createElement("button");b.type="button";b.className="pbtn";const t=document.createElement("span");t.textContent=n;const s=document.createElement("small");const k=starsOf(n);s.textContent=k+" étoile"+(k>1?"s":"");b.append(t,s);b.onclick=()=>pick(n);box.append(b)});
+ $("#whoTxt").textContent=box.children.length?"Clique sur ton prénom, ou écris-le si c'est ta première fois.":"Écris ton prénom : tes étoiles seront gardées rien que pour toi.";$("#nm").value=""}
+function pick(n){load(n);try{localStorage.setItem("sg-joueur",n)}catch(e){}
+ $("#whoBtn").textContent=n+" · changer";["#whoBtn","#zeroBtn"].forEach(s=>$(s).classList.remove("hidden"));$("#all").checked=S.all;$("#snd").checked=S.snd;show("Map");renderMap()}
+$("#whoF").onsubmit=e=>{e.preventDefault();let n=$("#nm").value.trim().replace(/\s+/g," ").slice(0,20);if(!n){$("#nm").focus();return}
+ n=n.charAt(0).toUpperCase()+n.slice(1);const list=LS.get("sg-joueurs",[]),f=list.find(x=>x.toLowerCase()===n.toLowerCase());if(f)n=f;else{list.push(n);list.sort((a,b)=>a.localeCompare(b,"fr"));LS.set("sg-joueurs",list)}pick(n)};
+$("#whoBtn").onclick=()=>{hush();G=null;renderWho();show("Who")};
+$("#all").onchange=e=>{S.all=e.target.checked;save();renderMap()};
+$("#snd").onchange=e=>{S.snd=e.target.checked;save()};
+const dlg=$("#zeroDlg");
+function askZero(){$("#zeroP").textContent=(who?who+", es-tu":"Es-tu")+" sûr de vouloir remettre tous tes scores à 0 ?";try{dlg.showModal()}catch(e){dlg.setAttribute("open","")}$("#zeroNo").focus()}
+const closeDlg=()=>{try{dlg.close()}catch(e){dlg.removeAttribute("open")}};
+$("#zeroNo").onclick=closeDlg;
+$("#zeroYes").onclick=()=>{S.st={};save();closeDlg();G=null;hush();show("Map");renderMap()};
+$("#reset").onclick=askZero;$("#zeroBtn").onclick=askZero;
+renderWho();show("Who");
+}
+</script>
+</body>
+</html>
