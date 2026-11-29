@@ -143,6 +143,7 @@ dialog .row{justify-content:flex-end;margin:0}
 @media (max-height:760px) and (max-width:700px){.pad{gap:8px}.pad button{min-height:50px;font-size:26px}}
 @media (prefers-reduced-motion:reduce){.isl>svg:first-child{animation:none}.prog i{transition:none}.up{animation:none}}
 </style>
+<script src="../scores.js"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -317,7 +318,7 @@ const REV=5;
 /* ---- joueur ---- */
 let who=null,S=null,ac=null;
 function load(n){who=n;S=Object.assign({mode:"0",st:{},best:{},miss:{},all:false,snd:true,auto:true,len:20},LS.get(KEY+":"+n,{}))}
-function save(){if(who)LS.set(KEY+":"+who,S)}
+function save(){if(who){LS.set(KEY+":"+who,S);window.SG&&SG.push()}}
 const ptsOf=s=>Object.values(s.best||{}).reduce((t,o)=>t+Object.values(o).reduce((a,b)=>a+b,0),0);
 function total(){$("#total").textContent=plural(ptsOf(S),"point")}
 const nMiss=()=>Object.keys(S.miss).length;
@@ -528,7 +529,7 @@ function askZero(){$("#zeroP").textContent=(who?who+", es-tu":"Es-tu")+" sûr de
  try{dlg.showModal()}catch(e){dlg.setAttribute("open","")}$("#zeroNo").focus()}
 const closeDlg=()=>{try{dlg.close()}catch(e){dlg.removeAttribute("open")}};
 $("#zeroNo").onclick=closeDlg;
-$("#zeroYes").onclick=()=>{S.st={};S.best={};S.miss={};save();closeDlg();stop();G=null;show("map");renderMap()};
+$("#zeroYes").onclick=()=>{S.st={};S.r=Date.now();S.best={};S.miss={};save();closeDlg();stop();G=null;show("map");renderMap()};
 $("#reset").onclick=askZero;$("#zeroBtn").onclick=askZero;
 
 /* ---- joueurs ---- */
@@ -541,7 +542,7 @@ function renderWho(){
  $("#nm").value="";
 }
 function pick_(n){
- load(n);try{localStorage.setItem("sg-joueur",n)}catch(e){}
+ load(n);window.SG&&SG.sync();try{localStorage.setItem("sg-joueur",n)}catch(e){}
  $("#whoBtn").textContent=n+" · changer";$("#whoBtn").classList.remove("hidden");$("#zeroBtn").classList.remove("hidden");
  syncOpts();renderChips();show("map");renderMap();
 }
@@ -549,6 +550,7 @@ $("#whoF").onsubmit=e=>{e.preventDefault();let n=$("#nm").value.trim().replace(/
  n=n.charAt(0).toUpperCase()+n.slice(1);const list=LS.get("sg-joueurs",[]),f=list.find(x=>x.toLowerCase()===n.toLowerCase());
  if(f)n=f;else{list.push(n);list.sort((a,b)=>a.localeCompare(b,"fr"));LS.set("sg-joueurs",list)}pick_(n)};
 $("#whoBtn").onclick=()=>{stop();G=null;renderWho();show("who")};
+window.SG&&SG.init({game:KEY,title:"L'Archipel du calcul",unit:"points",max:0,keys:["st","best"],total:()=>ptsOf(S),who:()=>who,state:()=>S,apply:()=>{LS.set(KEY+":"+who,S);total();try{if(!document.querySelector("#vMap").classList.contains("hidden"))renderMap()}catch(e){}},names:()=>{try{if(!document.querySelector("#vWho").classList.contains("hidden"))renderWho()}catch(e){}}});
 renderWho();show("who");
 }
 </script>
