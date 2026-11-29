@@ -2,7 +2,7 @@
    Les scores sont envoyés à un script Google Apps Script (web app) qui les range dans un Google Sheets.
    Pour l'activer : coller l'URL du web app ci-dessous (voir outils/scores-apps-script.gs). */
 (function(){
-const URL_SCORES="";
+const URL_SCORES="https://script.google.com/macros/s/AKfycbxeneIVHv-T8QN9tSHrOSPIpZZqOwL1N7QR3Klwm0-E2wifdA5R6q9piul0smfnGpLv/exec";
 const GAMES=[
  {id:"archipel",s:"Mots",n:"L'Archipel des mots",max:27,href:"archipel-des-mots/"},
  {id:"maths",s:"Maths",n:"L'Archipel des maths",max:600,href:"maths/"},
