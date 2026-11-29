@@ -561,7 +561,7 @@ $("#zeroNo").onclick=closeDlg;
 $("#zeroYes").onclick=()=>{S.st={};S.r=Date.now();save();closeDlg();G=null;total();if(Y){show("Map");renderMap()}else{renderYears()}};
 $("#reset").onclick=askZero;$("#zeroBtn").onclick=askZero;
 
-window.SG&&SG.init({game:KEY,who:()=>who,state:()=>S,apply:st=>{S.st=st;LS.set(KEY+":"+who,S);total();try{renderMap()}catch(e){}try{if(!document.querySelector("#vYear").classList.contains("hidden"))renderYears()}catch(e){}},names:()=>{try{if(!document.querySelector("#vWho").classList.contains("hidden"))renderWho()}catch(e){}}});
+window.SG&&SG.init({game:KEY,title:"L'Archipel des maths",unit:"étoiles",max:600,who:()=>who,state:()=>S,apply:st=>{S.st=st;LS.set(KEY+":"+who,S);total();try{renderMap()}catch(e){}try{if(!document.querySelector("#vYear").classList.contains("hidden"))renderYears()}catch(e){}},names:()=>{try{if(!document.querySelector("#vWho").classList.contains("hidden"))renderWho()}catch(e){}}});
 renderWho();show("Who");
 }
 </script>

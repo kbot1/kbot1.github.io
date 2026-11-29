@@ -412,7 +412,7 @@ const closeDlg=()=>{try{dlg.close()}catch(e){dlg.removeAttribute("open")}};
 $("#zeroNo").onclick=closeDlg;
 $("#zeroYes").onclick=()=>{S.st={};S.r=Date.now();save();closeDlg();G=null;hush();show("Map");renderMap()};
 $("#reset").onclick=askZero;$("#zeroBtn").onclick=askZero;
-window.SG&&SG.init({game:KEY,who:()=>who,state:()=>S,apply:st=>{S.st=st;LS.set(KEY+":"+who,S);total();try{renderMap()}catch(e){}try{if(!document.querySelector("#vYear").classList.contains("hidden"))renderYears()}catch(e){}},names:()=>{try{if(!document.querySelector("#vWho").classList.contains("hidden"))renderWho()}catch(e){}}});
+window.SG&&SG.init({game:KEY,title:"L'Archipel de la Préhistoire",unit:"étoiles",max:30,who:()=>who,state:()=>S,apply:st=>{S.st=st;LS.set(KEY+":"+who,S);total();try{renderMap()}catch(e){}try{if(!document.querySelector("#vYear").classList.contains("hidden"))renderYears()}catch(e){}},names:()=>{try{if(!document.querySelector("#vWho").classList.contains("hidden"))renderWho()}catch(e){}}});
 renderWho();show("Who");
 }
 </script>

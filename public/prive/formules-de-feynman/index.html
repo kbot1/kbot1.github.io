@@ -842,7 +842,7 @@ $("#whoF").onsubmit=e=>{e.preventDefault();let n=$("#nm").value.trim().replace(/
  n=n.charAt(0).toUpperCase()+n.slice(1);const list=LS.get("sg-joueurs",[]),f=list.find(x=>x.toLowerCase()===n.toLowerCase());
  if(f)n=f;else{list.push(n);list.sort((a,b)=>a.localeCompare(b,"fr"));LS.set("sg-joueurs",list)}pick(n)};
 $("#whoBtn").onclick=()=>{G=null;renderWho();show("who")};
-window.SG&&SG.init({game:KEY,who:()=>who,state:()=>S,apply:st=>{S.st=st;LS.set(KEY+":"+who,S);total();try{renderMap()}catch(e){}try{if(!document.querySelector("#vYear").classList.contains("hidden"))renderYears()}catch(e){}},names:()=>{try{if(!document.querySelector("#vWho").classList.contains("hidden"))renderWho()}catch(e){}}});
+window.SG&&SG.init({game:KEY,title:"Les Formules de Feynman",unit:"étoiles",max:93,who:()=>who,state:()=>S,apply:st=>{S.st=st;LS.set(KEY+":"+who,S);total();try{renderMap()}catch(e){}try{if(!document.querySelector("#vYear").classList.contains("hidden"))renderYears()}catch(e){}},names:()=>{try{if(!document.querySelector("#vWho").classList.contains("hidden"))renderWho()}catch(e){}}});
 renderWho();show("who");
 }
 </script>

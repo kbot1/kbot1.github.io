@@ -67,3 +67,9 @@ L'ancien site Jekyll reste consultable dans l'historique git.
 Rubrique non reliée au menu et non indexée (balise `noindex`), **sans mot de passe** : toute personne qui a le lien peut y accéder. Chaque jeu est une page autonome dans `public/prive/<nom-du-jeu>/index.html`, listée dans `public/prive/index.html`.
 
 Pour remettre un accès par identifiant et mot de passe plus tard : `outils/chiffrer-prive.mjs` chiffre les jeux placés dans `prive-source/` (voir l'en-tête du script ; la page de connexion se retrouve dans l'historique Git, PR #6).
+
+## Tableau des scores (`/prive/scores.js`)
+
+Les jeux de `/prive/` envoient leurs scores à un Google Apps Script (`outils/scores-apps-script.gs`, version 2) qui les range dans le Google Sheets « Scores serious games », feuilles « Scores » et « Historique ». Le tableau (bouton « Tableau des scores » dans chaque jeu, et bas de la page `/prive/`) affiche un classement par jeu et un onglet « Progression » avec une courbe par matière et par enfant.
+
+**Ajouter un nouveau jeu au tableau** : voir l'en-tête de `public/prive/scores.js` — inclure `../scores.js`, appeler `SG.init({game, title, unit, max, who, state, apply})`, `SG.push()` dans la sauvegarde, `SG.sync()` après le choix du prénom, `S.r = Date.now()` lors d'une remise à zéro. Le jeu apparaît automatiquement dès son premier score (le script accepte tout identifiant `[a-z0-9-]`). L'ajouter aussi à la liste `KNOWN` de `scores.js` pour qu'il ait son onglet même avant le premier score.

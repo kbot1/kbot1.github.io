@@ -1,42 +1,57 @@
 /**
- * Tableau des scores des serious games (kbot1.github.io/prive/).
- * À coller dans un nouveau projet sur https://script.google.com, puis :
- * Déployer → Nouveau déploiement → type « Application Web »,
+ * Tableau des scores des serious games (kbot1.github.io/prive/) — version 2.
+ * Accepte automatiquement tout nouveau jeu et garde l'historique des scores (courbes de progression).
+ *
+ * Installation : coller dans le projet https://script.google.com, puis
+ * Déployer → Gérer les déploiements → crayon (modifier) → Version : « Nouvelle version » → Déployer.
+ * (L'URL /exec reste la même.)
+ * Premier déploiement : Déployer → Nouveau déploiement → Application Web,
  * « Exécuter en tant que : moi », « Qui a accès : Tout le monde ».
- * Au premier appel, le script crée un Google Sheets « Scores serious games » dans ton Drive.
  */
-const JEUX = ["archipel", "maths", "feynman2", "prehistoire"];
+const ENTETE = ["jeu", "prénom", "score", "détail", "mis à jour", "titre", "unité", "max"];
 
-function feuille_() {
+function classeur_() {
   const props = PropertiesService.getScriptProperties();
   let id = props.getProperty("SHEET_ID"), ss = null;
   if (id) { try { ss = SpreadsheetApp.openById(id); } catch (e) { ss = null; } }
-  if (!ss) {
-    ss = SpreadsheetApp.create("Scores serious games");
-    props.setProperty("SHEET_ID", ss.getId());
+  if (!ss) { ss = SpreadsheetApp.create("Scores serious games"); props.setProperty("SHEET_ID", ss.getId()); }
+  return ss;
+}
+
+function feuilles_() {
+  const ss = classeur_();
+  let sc = ss.getSheetByName("Scores");
+  if (!sc) { sc = ss.getSheets()[0]; sc.setName("Scores"); }
+  const hd = sc.getRange(1, 1, 1, ENTETE.length);
+  if (hd.getValues()[0].join("|") !== ENTETE.join("|")) { hd.setValues([ENTETE]); sc.setFrozenRows(1); }
+  let hi = ss.getSheetByName("Historique");
+  if (!hi) {
+    hi = ss.insertSheet("Historique");
+    hi.getRange(1, 1, 1, 4).setValues([["date", "jeu", "prénom", "score"]]);
+    hi.setFrozenRows(1);
+    // amorce : les scores déjà présents deviennent le premier point de chaque courbe
+    const v = sc.getDataRange().getValues().slice(1).filter(r => r[0]);
+    if (v.length) hi.getRange(2, 1, v.length, 4).setValues(v.map(r => [r[4] instanceof Date ? r[4] : new Date(), r[0], r[1], Number(r[2]) || 0]));
   }
-  let sh = ss.getSheetByName("Scores");
-  if (!sh) {
-    sh = ss.getSheets()[0];
-    sh.setName("Scores");
-    sh.getRange(1, 1, 1, 5).setValues([["jeu", "prénom", "étoiles", "détail", "mis à jour"]]);
-    sh.setFrozenRows(1);
-  }
-  return sh;
+  return { sc, hi };
 }
 
 function json_(o) {
   return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
 }
+const iso_ = d => d instanceof Date ? d.toISOString() : String(d || "");
 
 function doGet(e) {
-  const v = feuille_().getDataRange().getValues();
-  const rows = v.slice(1).filter(r => r[0]).map(r => ({
+  const { sc, hi } = feuilles_();
+  const rows = sc.getDataRange().getValues().slice(1).filter(r => r[0]).map(r => ({
     game: String(r[0]), name: String(r[1]), total: Number(r[2]) || 0, detail: String(r[3] || "{}"),
-    updated: r[4] instanceof Date ? r[4].toISOString() : String(r[4] || "")
+    updated: iso_(r[4]), title: String(r[5] || ""), unit: String(r[6] || ""), max: Number(r[7]) || 0
   }));
-  const g = e && e.parameter && e.parameter.game;
-  return json_({ ok: true, rows: g ? rows.filter(r => r.game === g) : rows });
+  const out = { ok: true, v: 2, rows };
+  if (e && e.parameter && e.parameter.h) {
+    out.hist = hi.getDataRange().getValues().slice(1).filter(r => r[1]).map(r => [iso_(r[0]), String(r[1]), String(r[2]), Number(r[3]) || 0]);
+  }
+  return json_(out);
 }
 
 function doPost(e) {
@@ -44,19 +59,23 @@ function doPost(e) {
   lock.waitLock(10000);
   try {
     const b = JSON.parse(e.postData.contents);
-    const game = String(b.game || "");
+    const game = String(b.game || "").toLowerCase();
     let name = String(b.name || "").replace(/\s+/g, " ").trim().slice(0, 20);
-    if (JEUX.indexOf(game) < 0 || !name) return json_({ ok: false });
+    if (!/^[a-z0-9-]{2,30}$/.test(game) || !name) return json_({ ok: false });
     if (/^[=+\-@]/.test(name)) name = "'" + name;
-    const total = Math.max(0, Math.min(1000, Math.round(Number(b.total) || 0)));
-    const detail = JSON.stringify(b.detail || {}).slice(0, 40000);
-    const sh = feuille_(), v = sh.getDataRange().getValues();
-    let row = -1;
+    const total = Math.max(0, Math.min(1e6, Math.round(Number(b.total) || 0)));
+    const detail = JSON.stringify(b.detail || {}).slice(0, 45000);
+    const title = String(b.title || "").replace(/^[=+\-@]/, "").slice(0, 60);
+    const unit = String(b.unit || "").slice(0, 20);
+    const max = Math.max(0, Math.min(1e6, Math.round(Number(b.max) || 0)));
+    const { sc, hi } = feuilles_(), v = sc.getDataRange().getValues();
+    let row = -1, old = null;
     for (let i = 1; i < v.length; i++) {
-      if (v[i][0] === game && String(v[i][1]).toLowerCase() === name.toLowerCase()) { row = i + 1; name = String(v[i][1]); break; }
+      if (String(v[i][0]) === game && String(v[i][1]).toLowerCase() === name.toLowerCase()) { row = i + 1; name = String(v[i][1]); old = Number(v[i][2]) || 0; break; }
     }
-    const vals = [game, name, total, detail, new Date()];
-    if (row > 0) sh.getRange(row, 1, 1, 5).setValues([vals]); else sh.appendRow(vals);
+    const now = new Date(), vals = [game, name, total, detail, now, title, unit, max || ""];
+    if (row > 0) sc.getRange(row, 1, 1, vals.length).setValues([vals]); else sc.appendRow(vals);
+    if (old === null || old !== total) hi.appendRow([now, game, name, total]);
     return json_({ ok: true });
   } finally {
     lock.releaseLock();
