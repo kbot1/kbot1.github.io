@@ -113,6 +113,7 @@ dialog h2{font-size:28px;margin-bottom:10px}dialog p{margin:0 0 22px;font-size:1
 dialog .row{justify-content:flex-end;margin:0}
 .isl .lock{width:26px;top:20%;left:12%;transform:none;animation:none;filter:none;opacity:1}
 </style>
+<script src="../scores.js"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -262,7 +263,7 @@ const KEY="archipel";
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let who="",S;
 function load(n){who=n;S=Object.assign({st:{},all:false,snd:true},LS.get(KEY+":"+n,{}))}
-const save=()=>{if(who)LS.set(KEY+":"+who,S)};
+const save=()=>{if(who){LS.set(KEY+":"+who,S);window.SG&&SG.push()}};
 load("");
 const isOpen=i=>i===0||S.all||(S.st[i-1]||0)>0;
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -361,7 +362,7 @@ function askZero(){$("#zeroP").textContent=(who?who+", es-tu":"Es-tu")+" sûr de
  try{dlg.showModal()}catch(e){dlg.setAttribute("open","")}$("#zeroNo").focus()}
 const closeDlg=()=>{try{dlg.close()}catch(e){dlg.removeAttribute("open")}};
 $("#zeroNo").onclick=closeDlg;
-$("#zeroYes").onclick=()=>{S.st={};save();closeDlg();G=null;show("map");renderMap()};
+$("#zeroYes").onclick=()=>{S.st={};S.r=Date.now();save();closeDlg();G=null;show("map");renderMap()};
 $("#reset").onclick=askZero;$("#zeroBtn").onclick=askZero;
 
 /* ---- joueurs ---- */
@@ -375,7 +376,7 @@ function renderWho(){
  $("#nm").value="";
 }
 function pick(n){
- load(n);try{localStorage.setItem("sg-joueur",n)}catch(e){}
+ load(n);window.SG&&SG.sync();try{localStorage.setItem("sg-joueur",n)}catch(e){}
  $("#whoBtn").textContent=n+" · changer";$("#whoBtn").classList.remove("hidden");$("#zeroBtn").classList.remove("hidden");
  $("#all").checked=S.all;$("#snd").checked=S.snd;
  show("map");renderMap();
@@ -384,6 +385,7 @@ $("#whoF").onsubmit=e=>{e.preventDefault();let n=$("#nm").value.trim().replace(/
  n=n.charAt(0).toUpperCase()+n.slice(1);const list=LS.get("sg-joueurs",[]),f=list.find(x=>x.toLowerCase()===n.toLowerCase());
  if(f)n=f;else{list.push(n);list.sort((a,b)=>a.localeCompare(b,"fr"));LS.set("sg-joueurs",list)}pick(n)};
 $("#whoBtn").onclick=()=>{G=null;renderWho();show("who")};
+window.SG&&SG.init({game:KEY,who:()=>who,state:()=>S,apply:st=>{S.st=st;LS.set(KEY+":"+who,S);total();try{renderMap()}catch(e){}try{if(!document.querySelector("#vYear").classList.contains("hidden"))renderYears()}catch(e){}},names:()=>{try{if(!document.querySelector("#vWho").classList.contains("hidden"))renderWho()}catch(e){}}});
 renderWho();show("who");
 }
 </script>

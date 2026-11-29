@@ -101,6 +101,7 @@ dialog::backdrop{background:rgba(5,20,30,.6)}dialog h2{font-size:28px;margin-bot
 @media (prefers-reduced-motion:reduce){.isl svg{animation:none}.prog i{transition:none}}
 .isl .lock{width:24px;top:20%;left:12%;transform:none;animation:none;filter:none;opacity:1}
 </style>
+<script src="../scores.js"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -472,7 +473,7 @@ const N=6,KEY="maths",BRAVO=["Bravo !","Super !","Excellent !","Bien joué !","P
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let who="",S,Y=null,G=null;
 function load(n){who=n;S=Object.assign({st:{},all:false,snd:true,year:null},LS.get(KEY+":"+n,{}))}
-const save=()=>{if(who)LS.set(KEY+":"+who,S)};
+const save=()=>{if(who){LS.set(KEY+":"+who,S);window.SG&&SG.push()}};
 load("");
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const star=on=>`<svg class="st ${on?"on":""}" viewBox="0 0 24 24" aria-hidden="true"><use href="#star"/></svg>`;
@@ -542,7 +543,7 @@ const starsOf=n=>Object.values(LS.get(KEY+":"+n,{}).st||{}).reduce((a,b)=>a+b,0)
 function renderWho(){const box=$("#players");box.textContent="";
  LS.get("sg-joueurs",[]).forEach(n=>{const b=document.createElement("button");b.type="button";b.className="pbtn";const t=document.createElement("span");t.textContent=n;const s=document.createElement("small");const k=starsOf(n);s.textContent=k+" étoile"+(k>1?"s":"");b.append(t,s);b.onclick=()=>pick(n);box.append(b)});
  $("#whoTxt").textContent=box.children.length?"Clique sur ton prénom, ou écris-le si c'est ta première fois.":"Écris ton prénom : tes étoiles seront gardées rien que pour toi.";$("#nm").value=""}
-function pick(n){load(n);try{localStorage.setItem("sg-joueur",n)}catch(e){}
+function pick(n){load(n);window.SG&&SG.sync();try{localStorage.setItem("sg-joueur",n)}catch(e){}
  $("#whoBtn").textContent=n+" · changer";["#whoBtn","#zeroBtn"].forEach(s=>$(s).classList.remove("hidden"));$("#all").checked=S.all;$("#snd").checked=S.snd;total();
  renderYears();Y=null;$("#yearBtn").classList.add("hidden");show("Year")}
 $("#whoF").onsubmit=e=>{e.preventDefault();let n=$("#nm").value.trim().replace(/\s+/g," ").slice(0,20);if(!n){$("#nm").focus();return}
@@ -557,9 +558,10 @@ const dlg=$("#zeroDlg");
 function askZero(){$("#zeroP").textContent=(who?who+", es-tu":"Es-tu")+" sûr de vouloir remettre tous tes scores à 0 ?";try{dlg.showModal()}catch(e){dlg.setAttribute("open","")}$("#zeroNo").focus()}
 const closeDlg=()=>{try{dlg.close()}catch(e){dlg.removeAttribute("open")}};
 $("#zeroNo").onclick=closeDlg;
-$("#zeroYes").onclick=()=>{S.st={};save();closeDlg();G=null;total();if(Y){show("Map");renderMap()}else{renderYears()}};
+$("#zeroYes").onclick=()=>{S.st={};S.r=Date.now();save();closeDlg();G=null;total();if(Y){show("Map");renderMap()}else{renderYears()}};
 $("#reset").onclick=askZero;$("#zeroBtn").onclick=askZero;
 
+window.SG&&SG.init({game:KEY,who:()=>who,state:()=>S,apply:st=>{S.st=st;LS.set(KEY+":"+who,S);total();try{renderMap()}catch(e){}try{if(!document.querySelector("#vYear").classList.contains("hidden"))renderYears()}catch(e){}},names:()=>{try{if(!document.querySelector("#vWho").classList.contains("hidden"))renderWho()}catch(e){}}});
 renderWho();show("Who");
 }
 </script>
