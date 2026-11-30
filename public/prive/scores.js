@@ -18,7 +18,8 @@ const KNOWN=[
  {id:"feynman2",s:"Feynman",n:"Les Formules de Feynman",unit:"étoiles",max:93},
  {id:"prehistoire",s:"Préhistoire",n:"L'Archipel de la Préhistoire",unit:"étoiles",max:30},
  {id:"revisions-ce2",s:"Révisions CE2",n:"Révisions de français CE2",unit:"points",max:0},
- {id:"sons-lecture",s:"Sons",n:"L'Archipel des sons",unit:"points",max:0}
+ {id:"sons-lecture",s:"Sons",n:"L'Archipel des sons",unit:"points",max:0},
+ {id:"planetes",s:"Planètes",n:"L'Archipel des planètes",unit:"points",max:0}
 ];
 let cfg=null,cache=null,cacheT=0,hcache=null,hcacheT=0,timer=null;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));

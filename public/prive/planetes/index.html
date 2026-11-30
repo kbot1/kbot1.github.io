@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L'Archipel des planètes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+
+/* VOICE: doux, encourageant, très bref : l'enfant découvre le ciel
+   IDEA: un archipel dans l'espace : chaque petite planète-île est un thème (Soleil, ordre des planètes, records, Terre et Lune…) ; on lit (ou écoute) une question, on choisit la bonne réponse
+   PICTURE: ciel de nuit, dix planètes-îles reliées par un chemin pointillé ; Plume la chouette (qui veille la nuit) guide ; une toile d'araignée pour le bilan
+   COLOUR and TYPE: même famille que les autres archipels (corail, or, cartes blanches) mais la mer devient un ciel bleu nuit étoilé ; Baloo 2 + Nunito
+   LAYOUT: carte + niveau ; en jeu, la question (lue à voix haute), parfois une planète dessinée, une barre de temps, 2 à 4 réponses à toucher */
+:root{color-scheme:light dark;
+--bg:light-dark(#26338a,#0a0f2e);--sea2:light-dark(#18225e,#060a20);--deep:light-dark(#141b4f,#05081a);
+--ink:light-dark(#141a3a,#eceffd);--card:light-dark(#ffffff,#141b44);--line:light-dark(#dfe3f6,#262f62);
+--coral:#ff6b4a;--gold:#ffc23a;--ok:#2f9e52;--ko:#e0483a;--muted:light-dark(#545e88,#a9b2da);--violet:#8a5cd6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+button,select{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible,summary:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+header{background:var(--deep);color:#fff;padding:18px max(4vw,16px);display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;justify-content:space-between}
+header h1{font-size:clamp(30px,5vw,48px);font-weight:800}
+header p{margin:2px 0 0;opacity:.85;font-size:16px}
+.hbtns{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.chest{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.12);border-radius:16px;padding:8px 16px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+.chest svg{width:26px;height:26px}
+.whochip{min-height:44px;border:0;border-radius:16px;padding:8px 16px;font-weight:800;background:rgba(255,255,255,.14);color:#fff}
+main{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,40px) max(3vw,12px) 40px}
+.hidden{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* cartes et boutons */
+.card{background:var(--card);color:var(--ink);border-radius:28px;padding:clamp(20px,4vw,44px);box-shadow:0 10px 0 var(--sea2);max-width:900px;margin:0 auto}
+.card h2{font-size:clamp(28px,4.5vw,42px);margin-bottom:12px}
+.btn{min-height:48px;border:0;border-radius:16px;padding:10px 20px;font-weight:800;background:var(--coral);color:#fff;box-shadow:0 4px 0 #c94a2e;transition:transform .1s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #c94a2e}
+.btn.soft{background:var(--line);color:var(--ink);box-shadow:0 4px 0 light-dark(#b9c0e2,#0b1030)}
+.btn.small{min-height:44px;padding:8px 14px;font-size:15px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0 16px}
+.center{text-align:center}.center .row{justify-content:center}
+/* qui joue */
+.who{max-width:640px}.who p{margin:0 0 18px;font-size:18px}
+.players{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:22px}
+.players:empty{display:none}
+.pbtn{min-height:64px;border:3px solid var(--line);background:none;border-radius:18px;padding:8px 12px;font-weight:800;font-size:20px;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:2px}
+.pbtn:hover{border-color:var(--coral)}.pbtn small{font-size:14px;color:var(--muted);font-weight:700}
+#whoF{display:flex;flex-wrap:wrap;gap:10px}
+#nm{flex:1 1 200px;min-height:52px;font:inherit;font-size:20px;padding:8px 14px;border-radius:14px;border:3px solid var(--line);background:transparent;color:var(--ink)}
+#nm:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+/* niveau */
+.lvlbox{background:var(--card);border-radius:24px;padding:16px clamp(16px,3vw,24px);margin-bottom:18px;box-shadow:0 6px 0 var(--sea2)}
+.lvlbox h2{font-size:22px;margin-bottom:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;border:3px solid var(--line);background:none;border-radius:99px;padding:4px 14px;font-weight:800;font-size:16px;display:inline-flex;align-items:center;gap:6px}
+.chip i{font-style:normal;display:inline-grid;place-items:center;width:24px;height:24px;border-radius:99px;background:var(--line);font-size:13px}
+.chip:hover{border-color:var(--coral)}
+.chip[aria-pressed=true]{background:var(--coral);border-color:var(--coral);color:#fff}
+.chip[aria-pressed=true] i{background:rgba(255,255,255,.3)}
+.chip.cp[aria-pressed=true]{background:var(--violet);border-color:var(--violet)}
+#lvlTxt{margin:10px 0 0;color:var(--muted);font-weight:700}
+/* carte du ciel */
+#map{position:relative;width:100%;border-radius:28px;background:radial-gradient(120% 90% at 30% 20%,light-dark(#4152b8,#1a2466),transparent 60%),var(--bg);box-shadow:inset 0 0 0 3px rgba(255,255,255,.18)}
+#map>svg{position:absolute;inset:0;width:100%;height:100%}
+.isl{position:absolute;transform:translate(-50%,-50%);border:0;background:none;padding:0;width:clamp(92px,14%,136px);display:flex;flex-direction:column;align-items:center;text-align:center;border-radius:18px}
+.isl>svg:first-child{width:100%;height:auto;animation:bob 4s ease-in-out infinite;animation-delay:calc(var(--d)*-0.5s)}
+.isl b{display:block;font-family:"Baloo 2",sans-serif;font-size:16px;line-height:1.1;background:var(--card);color:var(--ink);padding:4px 10px;border-radius:12px;margin-top:-4px;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.isl .stars{display:flex;gap:2px;margin-top:4px}
+.isl .rev{margin-top:4px;font-weight:800;font-size:14px;color:#fff;background:var(--ko);border-radius:99px;padding:1px 10px}
+.isl.locked>svg:first-child{filter:grayscale(1) brightness(.8);opacity:.7}
+.isl.locked b{opacity:.75}
+.isl:not(.locked):hover>svg:first-child{transform:scale(1.06)}
+.isl .lock{position:absolute;width:26px;top:20%;left:12%}
+@keyframes bob{50%{translate:0 -5px}}
+.st{width:20px;height:20px;fill:rgba(255,255,255,.3)}.st.on{fill:var(--gold);filter:drop-shadow(0 1px 0 #b97a00)}
+.intro{display:flex;gap:16px;align-items:center;margin:20px 0 0;font-weight:700;font-size:18px;color:#eef1ff}
+.intro svg{width:70px;flex:none}
+details.parents{margin-top:24px;background:var(--card);border-radius:20px;padding:6px 20px}
+details.parents summary{font-family:"Baloo 2",sans-serif;font-size:20px;padding:10px 0;cursor:pointer}
+details.parents p,details.parents li{max-width:72ch}
+details.parents p{margin:6px 0 12px}
+details.parents ul{margin:0 0 12px;padding-left:22px}
+details.parents table{border-collapse:collapse;margin:4px 0 14px;font-size:16px}
+details.parents td,details.parents th{border-bottom:1px solid var(--line);padding:5px 12px 5px 0;text-align:left;vertical-align:top}
+label.chk{display:flex;gap:8px;align-items:center;min-height:44px}
+label.chk input{width:22px;height:22px}
+select{min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--card);padding:4px 10px}
+/* jeu */
+.bar{display:flex;align-items:center;gap:10px 12px;flex-wrap:wrap;margin-bottom:16px}
+.prog{flex:1 1 140px;height:16px;border-radius:99px;background:rgba(255,255,255,.25);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--gold);border-radius:99px;transition:width .3s}
+.pill{font-weight:800;color:#fff;white-space:nowrap;font-variant-numeric:tabular-nums}
+.lv{display:inline-block;font-weight:800;font-size:14px;color:#fff;border-radius:99px;padding:4px 12px;background:var(--coral)}
+.lv.p{background:var(--violet)}
+.play{max-width:680px;text-align:center;position:relative;overflow:hidden}
+.tag{display:inline-block;font-weight:800;font-size:14px;color:#fff;border-radius:99px;padding:3px 12px;margin-bottom:6px}
+.timer{height:12px;border-radius:99px;background:var(--line);overflow:hidden;margin:0 auto 6px;max-width:440px}
+.timer i{display:block;height:100%;width:0;border-radius:99px;background:var(--gold)}
+.tlbl{display:grid;grid-template-columns:1fr 1fr;max-width:440px;margin:0 auto;font-size:13px;color:var(--muted);font-weight:700}
+.fb{min-height:64px;margin:12px 0 6px;font-weight:800;font-size:22px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.fb small{font-size:17px;color:var(--muted);font-weight:700}
+.fb .tier{font-family:"Baloo 2",sans-serif;font-size:30px;line-height:1}
+.t0{color:#d18a00}.t1{color:var(--coral)}.t2{color:var(--ok)}.tko{color:var(--ko)}
+.up{position:absolute;inset:0;display:grid;place-items:center;background:color-mix(in srgb,var(--violet) 92%,transparent);color:#fff;font-family:"Baloo 2",sans-serif;font-weight:800;font-size:clamp(30px,6vw,46px);line-height:1.1;padding:20px;animation:pop .9s ease both}
+.up small{display:block;font-size:20px;font-family:Nunito,sans-serif}
+@keyframes pop{0%{opacity:0;transform:scale(.8)}20%{opacity:1;transform:scale(1)}80%{opacity:1}100%{opacity:0}}
+.count{font-family:"Baloo 2",sans-serif;font-weight:800;font-size:clamp(80px,18vw,150px);color:var(--coral);line-height:1.1;margin:30px 0}
+.owlrow{display:flex;align-items:flex-end;gap:14px;max-width:900px;margin:22px auto 0}
+.owlrow svg{width:84px;flex:none}
+.bubble{position:relative;background:var(--card);border-radius:20px;padding:14px 18px;font-weight:700;font-size:18px;flex:1;margin-bottom:20px}
+.bubble::before{content:"";position:absolute;left:-12px;bottom:18px;border:12px solid transparent;border-right-color:var(--card);border-left:0}
+/* résultats */
+.big{display:flex;gap:8px;justify-content:center;margin:14px 0}
+.big .st{width:64px;height:64px;fill:var(--line)}.big .st.on{fill:var(--gold)}
+.score{font-family:"Baloo 2",sans-serif;font-weight:800;font-size:clamp(48px,10vw,80px);line-height:1;color:var(--coral);font-variant-numeric:tabular-nums}
+.calc{color:var(--muted);font-weight:700;margin:6px 0 14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:14px 0 18px}
+.stats div{background:light-dark(#f1f3fb,#0f1538);border-radius:16px;padding:10px}
+.stats b{display:block;font-family:"Baloo 2",sans-serif;font-size:28px;line-height:1.1;font-variant-numeric:tabular-nums}
+.stats span{font-size:14px;color:var(--muted);font-weight:700}
+.redo{background:light-dark(#fff4d6,#2b2f4a);border-radius:16px;padding:12px 16px;margin:0 0 18px;text-align:left}
+.redo b{display:block;margin-bottom:4px}
+.redo ul{margin:4px 0 0;padding-left:20px}.redo li{margin:2px 0}.redo li b{display:inline;margin:0}
+dialog{border:0;border-radius:24px;padding:28px;max-width:min(440px,92vw);background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.4)}
+dialog::backdrop{background:rgba(5,10,30,.6)}
+dialog h2{font-size:28px;margin-bottom:10px}dialog p{margin:0 0 22px;font-size:18px}
+dialog .row{justify-content:flex-end;margin:0}
+@media (max-width:600px){.isl b{font-size:14px;padding:3px 7px}.st{width:16px;height:16px}.owlrow svg{width:60px}.chip{font-size:15px;padding:4px 10px}}
+@media (max-width:700px){body.playing header{padding:10px 16px}body.playing header h1{font-size:24px}body.playing header p,body.playing .hbtns{display:none}body.playing main{padding-top:10px}body.playing .bar{margin-bottom:10px}.play .fb{min-height:52px;margin:6px 0 2px;font-size:19px}.play .fb .tier{font-size:26px}}
+@media (prefers-reduced-motion:reduce){.isl>svg:first-child{animation:none}.prog i{transition:none}.up{animation:none}}
+
+/* --- spécifique à l'Archipel des planètes --- */
+.qrow{display:flex;align-items:center;justify-content:center;gap:12px;margin:6px 0 10px}
+.qbox{font-family:"Baloo 2",Nunito,sans-serif;font-weight:800;font-size:clamp(24px,4.6vw,34px);line-height:1.2;text-wrap:balance;margin:0}
+.spk{flex:none;width:56px;height:56px;border:0;border-radius:50%;background:var(--coral);color:#fff;box-shadow:0 4px 0 #c94a2e;display:grid;place-items:center;touch-action:manipulation}
+.spk svg{width:58%;height:58%}
+.spk:active{transform:translateY(3px);box-shadow:0 1px 0 #c94a2e}
+.spk.on{animation:pulse .7s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.08)}}
+.pic{display:block;width:clamp(130px,30vw,190px);height:auto;margin:0 auto 10px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px;max-width:640px;margin:10px auto 0}
+.opt{position:relative;min-height:62px;border:3px solid var(--line);background:none;border-radius:18px;font-weight:800;font-size:clamp(18px,2.8vw,22px);line-height:1.25;padding:10px 14px 10px 46px;color:var(--ink);text-align:left;touch-action:manipulation}
+.opt i{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-style:normal;width:26px;height:26px;border-radius:99px;background:var(--line);display:grid;place-items:center;font-size:14px}
+.opt:hover:not(:disabled){border-color:var(--coral)}
+.opt.good{background:var(--ok);border-color:var(--ok);color:#fff}.opt.good i{background:rgba(255,255,255,.3)}
+.opt.bad{background:var(--ko);border-color:var(--ko);color:#fff}.opt.bad i{background:rgba(255,255,255,.3)}
+.opt:disabled{cursor:default}
+.rule{background:light-dark(#fff4d6,#2b2f4a);border-radius:16px;padding:12px 16px;margin:10px auto 0;max-width:640px;text-align:left;font-weight:700}
+.rule>b{display:block;font-family:"Baloo 2",sans-serif;font-size:19px}
+.rule .row{margin:10px 0 0}
+.fact{font-size:17px;font-weight:700;color:var(--ink);max-width:560px;margin-top:6px;text-wrap:pretty}
+.fact::before{content:"Le savais-tu ? ";color:var(--violet);font-weight:800}
+.sbtn{min-height:48px;border:3px solid var(--line);background:none;border-radius:16px;padding:6px 14px;font-weight:800;display:inline-flex;gap:8px;align-items:center;color:var(--ink)}
+.sbtn svg{width:22px;height:22px;flex:none}
+.sbtn:hover{border-color:var(--coral)}
+.nospeech{background:var(--ko);color:#fff;border-radius:14px;padding:10px 14px;font-weight:700;text-align:left}
+.isl .mix{margin-top:4px;font-weight:800;font-size:13px;color:#fff;background:var(--violet);border-radius:99px;padding:1px 10px}
+.radar{display:block;width:100%;max-width:440px;height:auto;margin:0 auto}
+.radar text{font:700 12px Nunito,sans-serif;fill:currentColor}
+.dlist{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:6px 16px;margin:10px 0 0;padding:0;list-style:none;text-align:left;font-size:15px}
+.dlist li{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:3px 0}
+.dlist b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.dlist .plus{color:var(--ok)}
+.legend{display:flex;justify-content:center;gap:16px;font-size:14px;font-weight:700;color:var(--muted);margin-top:4px}
+.legend span::before{content:"";display:inline-block;width:14px;height:10px;border-radius:3px;margin-right:6px;vertical-align:middle;background:var(--c)}
+dialog.bilan{max-width:min(620px,94vw);max-height:90vh;overflow:auto}
+.lvtop{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
+</style>
+<script src="../scores.js"></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <defs>
+  <radialGradient id="shade" cx="36%" cy="32%" r="78%"><stop offset="0" stop-color="#fff" stop-opacity=".38"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></radialGradient>
+  <radialGradient id="sunG" cx="45%" cy="40%" r="65%"><stop offset="0" stop-color="#fff6c2"/><stop offset=".55" stop-color="#ffd23f"/><stop offset="1" stop-color="#ff9a1f"/></radialGradient>
+  <clipPath id="cpl"><circle cx="100" cy="100" r="78"/></clipPath>
+  <clipPath id="csat"><circle cx="100" cy="100" r="56"/></clipPath>
+ </defs>
+ <symbol id="owl" viewBox="0 0 100 110">
+  <ellipse cx="50" cy="104" rx="30" ry="5" fill="rgba(0,0,0,.25)"/>
+  <path d="M22 30 L18 8 L36 20Z M78 30 L82 8 L64 20Z" fill="#6e4429"/>
+  <ellipse cx="50" cy="62" rx="34" ry="40" fill="#8a5a3b"/><ellipse cx="50" cy="72" rx="22" ry="27" fill="#f3d7a8"/>
+  <path d="M16 60 Q10 84 30 94 Q24 74 26 58Z M84 60 Q90 84 70 94 Q76 74 74 58Z" fill="#6e4429"/>
+  <circle cx="36" cy="44" r="14" fill="#fff"/><circle cx="64" cy="44" r="14" fill="#fff"/>
+  <circle cx="38" cy="46" r="7" fill="#1b1b1b"/><circle cx="62" cy="46" r="7" fill="#1b1b1b"/>
+  <circle cx="40" cy="43" r="2.4" fill="#fff"/><circle cx="64" cy="43" r="2.4" fill="#fff"/>
+  <path d="M45 56 L55 56 L50 66Z" fill="#ff9a2e"/>
+  <path d="M40 98 l-4 6 M44 98 l0 7 M56 98 l0 7 M60 98 l4 6" stroke="#ff9a2e" stroke-width="3" stroke-linecap="round"/>
+  <path d="M30 22 L70 22 L50 12Z" fill="#11303c"/><rect x="44" y="20" width="12" height="6" fill="#11303c"/>
+  <path d="M68 22 q4 6 2 12" stroke="#ffc23a" stroke-width="2.5" fill="none"/>
+ </symbol>
+ <symbol id="star" viewBox="0 0 24 24"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.7 7-6.3-3.9-6.3 3.9 1.7-7L2 9.2l7.1-.6z"/></symbol>
+ <symbol id="coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffc23a"/><circle cx="12" cy="12" r="4.2" fill="#b97a00"/><ellipse cx="12" cy="12" rx="7.5" ry="2.4" fill="none" stroke="#b97a00" stroke-width="1.5" transform="rotate(-20 12 12)"/></symbol>
+ <symbol id="spk" viewBox="0 0 24 24"><path d="M3.5 9h4l5-4.2v14.4l-5-4.2h-4z" fill="currentColor"/><path d="M15.5 8.6a4.8 4.8 0 0 1 0 6.8M18.3 5.8a8.8 8.8 0 0 1 0 12.4" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/></symbol>
+</svg>
+
+<header>
+ <div><h1>L'Archipel des planètes</h1><p>Découvrir le Soleil, les planètes, la Lune et l'espace.</p></div>
+ <div class="hbtns">
+  <div class="chest" aria-live="polite"><svg viewBox="0 0 24 24"><use href="#coin"/></svg><span id="total">0 point</span></div>
+  <button class="whochip hidden" id="whoBtn" type="button"></button>
+  <button class="whochip hidden" id="zeroBtn" type="button">Remettre à zéro</button>
+ </div>
+</header>
+
+<main>
+ <section id="vWho">
+  <div class="card who">
+   <h2>Qui explore l'espace aujourd'hui ?</h2>
+   <p id="whoTxt">Écris ton prénom : tes points seront gardés rien que pour toi.</p>
+   <div class="players" id="players"></div>
+   <form id="whoF"><label for="nm" class="sr">Ton prénom</label><input id="nm" maxlength="20" placeholder="Ton prénom" autocomplete="off" autocapitalize="words" spellcheck="false"><button class="btn" type="submit">C'est moi !</button></form>
+  </div>
+ </section>
+
+ <section id="vMap" class="hidden">
+  <div class="lvlbox">
+   <div class="lvtop"><h2>Choisis ton niveau</h2><button class="btn small" id="bilanBtn" type="button">Mon bilan</button></div>
+   <div class="chips" id="chips" role="group" aria-label="Niveau de difficulté"></div>
+   <p id="lvlTxt"></p>
+  </div>
+  <div id="map" role="group" aria-label="Carte des planètes-îles"></div>
+  <div class="intro"><svg viewBox="0 0 100 110"><use href="#owl"/></svg><span id="introTxt">Une planète-île par thème, du Soleil jusqu'aux fusées. Lis (ou écoute) la question, puis touche la bonne réponse le plus vite possible. Les erreurs reviennent plus tard, jusqu'à ce qu'elles soient sues.</span></div>
+  <details class="parents">
+   <summary>Le coin des parents</summary>
+   <p><b>Le principe</b> : une question s'affiche et est lue à voix haute (synthèse vocale du navigateur), l'enfant choisit parmi 2 à 4 réponses. Après chaque réponse, un « Le savais-tu ? » explique la bonne réponse.</p>
+   <table>
+    <tr><th>Île</th><th>Ce qu'on découvre</th></tr>
+    <tr><td>1. Le Soleil et les étoiles</td><td>le Soleil est une étoile, il ne faut jamais le regarder, constellations, étoile Polaire, Voie lactée, éclipse</td></tr>
+    <tr><td>2. Les planètes dans l'ordre</td><td>les 8 planètes, de Mercure à Neptune (« Me Voici Toute Mouillée, J'ai Suivi Un Nuage »)</td></tr>
+    <tr><td>3. Reconnaître les planètes</td><td>une planète dessinée : laquelle est-ce ? (anneaux de Saturne, Mars rouge, Grande Tache de Jupiter…)</td></tr>
+    <tr><td>4. Les records</td><td>la plus grande, la plus petite, la plus chaude, la plus lointaine, le plus grand volcan…</td></tr>
+    <tr><td>5. La Terre et la Lune</td><td>jour et nuit, année, phases de la Lune, saisons, marées</td></tr>
+    <tr><td>6. Portraits de planètes</td><td>rocheuses ou géantes, anneaux, lunes, noms des dieux romains</td></tr>
+    <tr><td>7. Comètes et astéroïdes</td><td>étoiles filantes, comètes, météorites, Pluton planète naine</td></tr>
+    <tr><td>8. Explorer l'espace</td><td>fusées, astronautes (Gagarine, Armstrong, Thomas Pesquet), station spatiale, robots sur Mars</td></tr>
+   </table>
+   <ul>
+    <li><b>Niveaux</b> : Découverte et Facile proposent 2 réponses assez différentes et les questions les plus simples ; Moyen et Difficile, 3 réponses dont une proche ; Très difficile et Expert, 4 réponses qui se ressemblent (Uranus / Neptune, Mercure / la Lune, voisines dans l'ordre…), toutes les questions, avec moins de temps. Le mode Progressif monte d'un niveau toutes les 3 bonnes réponses d'affilée.</li>
+    <li><b>Le chronomètre</b> démarre quand la question a fini d'être lue. Zone « Éclair » ×3, « Rapide » ×2. Réécouter (haut-parleur ou barre Espace) ne coûte rien, mais le temps continue.</li>
+    <li><b>Après une erreur</b>, on lit l'explication avant de continuer. La question revient 2 puis 5 questions plus tard, puis dans les séries suivantes et au Récif des revanches.</li>
+    <li><b>Bilan</b> : la toile d'araignée montre les points gagnés par thème.</li>
+   </ul>
+   <p>La voix dépend de l'appareil : choisissez ci-dessous la plus claire (les voix « Google » ou « Amélie / Thomas » sont souvent les meilleures). Pour un enfant qui lit seul, vous pouvez couper la lecture automatique.</p>
+   <div class="row">
+    <label class="chk"><input type="checkbox" id="lire"> Lire les questions à voix haute</label>
+    <label class="chk">Voix <select id="voice"></select></label>
+    <label class="chk"><input type="checkbox" id="slow"> Voix lente</label>
+    <button class="btn soft small" id="testV" type="button">Tester la voix</button>
+   </div>
+   <div class="row">
+    <label class="chk">Questions par série <select id="len"><option value="10">10</option><option value="15">15</option><option value="20">20</option></select></label>
+    <label class="chk"><input type="checkbox" id="all"> Ouvrir toutes les îles</label>
+    <label class="chk"><input type="checkbox" id="snd"> Petits sons</label>
+    <button class="btn soft small" id="reset" type="button">Remettre à zéro les scores</button>
+   </div>
+  </details>
+ </section>
+
+ <section id="vPlay" class="hidden">
+  <div class="bar">
+   <button class="btn soft small" id="back" type="button">← La carte</button>
+   <div class="prog" aria-hidden="true"><i id="pbar"></i></div>
+   <span class="pill" id="count"></span>
+   <span class="lv" id="lvBadge"></span>
+   <span class="pill" id="live"></span>
+  </div>
+  <div class="card play" id="stage" aria-live="polite"></div>
+  <div class="owlrow"><svg viewBox="0 0 100 110" aria-hidden="true"><use href="#owl"/></svg><div class="bubble" id="bubble"></div></div>
+ </section>
+</main>
+
+<dialog id="zeroDlg" aria-labelledby="zeroT">
+ <h2 id="zeroT">Remettre à zéro ?</h2>
+ <p id="zeroP">Es-tu sûr de vouloir remettre tous tes scores à 0 ?</p>
+ <div class="row"><button class="btn soft" id="zeroNo" type="button">Non, je garde</button><button class="btn" id="zeroYes" type="button">Oui, tout effacer</button></div>
+</dialog>
+<dialog id="bilanDlg" class="bilan" aria-labelledby="bilanT">
+ <div class="lvtop"><h2 id="bilanT">Mon bilan</h2><button class="btn soft small" id="bilanX" type="button">Fermer</button></div>
+ <div id="bilanBox"></div>
+</dialog>
+
+<script>
+{
+const P=a=>a[Math.random()*a.length|0];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const NOPT=[2,2,3,3,4,4],TAG=[0,0,1,1,2,2];
+
+/* ===== Les questions =====
+   d : île, t : palier (0 simple, 1 moyen, 2 difficile), q : question, a : bonne réponse,
+   w : mauvaises réponses, de la plus trompeuse à la moins trompeuse, e : « Le savais-tu ? »,
+   img : planète à dessiner, say : texte lu par la voix si différent de q. */
+const QS=[];
+function add(d,t,q,a,w,e,x){x=x||{};const k=d+"|"+q+(x.img?"|"+x.img:"");if(QS.some(o=>o.k===k))return;QS.push({d,t,q,a,w,e:e||"",img:x.img||"",say:x.say||"",k})}
+
+/* 0. le Soleil et les étoiles */
+[[0,"Le Soleil est…","une étoile",["une planète","une lune","une comète"],"Le Soleil est une étoile : une énorme boule de gaz très chaud qui fabrique sa propre lumière."],
+ [0,"Qui tourne autour de qui ?","La Terre tourne autour du Soleil",["Le Soleil tourne autour de la Terre","La Lune tourne autour du Soleil, la Terre ne bouge pas","Personne ne bouge"],"On croit voir le Soleil se déplacer dans le ciel, mais c'est la Terre qui tourne sur elle-même et autour du Soleil."],
+ [0,"Peut-on regarder le Soleil en face ?","Non, jamais : ça abîme les yeux",["Oui, avec des lunettes de soleil","Oui, le matin seulement","Oui, si on cligne des yeux"],"Même avec des lunettes de soleil, regarder le Soleil peut brûler les yeux pour toujours. Il faut des lunettes spéciales pour les éclipses."],
+ [0,"D'où vient la lumière du jour ?","du Soleil",["de la Lune","des étoiles","des nuages"],"Le jour, c'est la lumière du Soleil qui éclaire notre côté de la Terre."],
+ [0,"Où se trouve le Soleil dans le système solaire ?","au centre",["tout au bord","à côté de la Lune","après Neptune"],"Le Soleil est au centre : les 8 planètes tournent autour de lui."],
+ [1,"Le Soleil est-il plus grand que la Terre ?","Oui, beaucoup plus grand",["Non, il est plus petit","Ils ont la même taille","Il est grand comme la Lune"],"On pourrait ranger plus d'un million de Terres dans le Soleil ! Il paraît petit parce qu'il est très loin."],
+ [1,"De quel côté le Soleil se lève-t-il ?","à l'est",["à l'ouest","au nord","au sud"],"Le Soleil se lève à l'est et se couche à l'ouest, parce que la Terre tourne sur elle-même."],
+ [1,"Quelle est l'étoile la plus proche de la Terre ?","le Soleil",["l'étoile Polaire","la Lune","Vénus"],"C'est le Soleil ! Les autres étoiles sont aussi des soleils, mais tellement loin qu'on ne voit que des petits points."],
+ [1,"Que sont les étoiles qu'on voit la nuit ?","des soleils très lointains",["des planètes","des petites lampes","des trous dans le ciel"],"Chaque étoile est un soleil. Certaines sont bien plus grandes que le nôtre !"],
+ [1,"Comment s'appelle un dessin formé par des étoiles dans le ciel ?","une constellation",["une galaxie","une comète","une éclipse"],"Par exemple la Grande Ourse, qui ressemble à une grande casserole."],
+ [1,"Pourquoi ne voit-on pas les étoiles pendant le jour ?","La lumière du Soleil est trop forte",["Elles s'éteignent le jour","Elles partent de l'autre côté du ciel","Les nuages les cachent toujours"],"Les étoiles sont toujours là, mais le ciel éclairé par le Soleil les cache."],
+ [2,"Combien de temps met la lumière du Soleil pour arriver sur la Terre ?","environ 8 minutes",["environ 8 heures","1 seconde","environ 8 jours"],"La lumière va très vite, mais le Soleil est à 150 millions de kilomètres : il lui faut environ 8 minutes."],
+ [2,"Comment s'appelle notre galaxie ?","la Voie lactée",["la Grande Ourse","Andromède","le système solaire"],"La Voie lactée contient des centaines de milliards d'étoiles. Le Soleil n'est que l'une d'elles."],
+ [2,"Quelle étoile indique le nord ?","l'étoile Polaire",["l'étoile du Berger","le Soleil","Sirius"],"L'étoile Polaire reste presque immobile au-dessus du pôle Nord. L'« étoile du Berger », elle, est en fait la planète Vénus."],
+ [2,"Quelle est la température à la surface du Soleil ?","environ 5 500 °C",["environ 500 °C","environ 100 °C","environ 55 °C"],"Environ 5 500 °C à la surface, et des millions de degrés en son centre !"],
+ [2,"Qu'est-ce qu'une éclipse de Soleil ?","La Lune passe devant le Soleil",["La Terre passe devant le Soleil","Le Soleil s'éteint un moment","Un nuage cache le Soleil"],"La Lune cache le Soleil : il fait presque nuit quelques minutes en plein jour."],
+ [2,"Quelle constellation ressemble à une casserole ?","la Grande Ourse",["Orion","Cassiopée","la Voie lactée"],"Sept étoiles brillantes dessinent la casserole de la Grande Ourse."]
+].forEach(([t,q,a,w,e])=>add(0,t,q,a,w,e));
+
+/* 1. les planètes dans l'ordre (questions fabriquées) */
+const PL=["Mercure","Vénus","la Terre","Mars","Jupiter","Saturne","Uranus","Neptune"];
+const ORD=["1re","2e","3e","4e","5e","6e","7e","8e"],ORDV=["première","deuxième","troisième","quatrième","cinquième","sixième","septième","huitième"];
+const near=i=>PL.map((p,j)=>({p,j})).filter(o=>o.j!==i).sort((x,y)=>Math.abs(x.j-i)-Math.abs(y.j-i)||x.j-y.j).map(o=>o.p);
+const EORD="Dans l'ordre en partant du Soleil : Mercure, Vénus, Terre, Mars, Jupiter, Saturne, Uranus, Neptune. Pour s'en souvenir : « Me Voici Toute Mouillée, J'ai Suivi Un Nuage ».";
+const tOf=i=>i<=3?0:i<=5?1:2;
+add(1,0,"Combien y a-t-il de planètes dans le système solaire ?","8",["9","7","10"],"Il y a 8 planètes. Pluton était la 9e, mais depuis 2006 on l'appelle une planète naine.");
+add(1,1,"Quelle phrase aide à retenir l'ordre des planètes ?","Me Voici Toute Mouillée, J'ai Suivi Un Nuage",["Mon Vélo Tourne, Je Mange Six Navets","Maman Va Toujours Jouer Sous Une Neige","Un Petit Soleil Brille Sur Mon Vélo"],EORD);
+for(let i=0;i<8;i++)add(1,i===0||i===2?0:i<=3?1:2,`Quelle est la ${ORD[i]} planète en partant du Soleil ?`,PL[i],near(i),EORD,{say:`Quelle est la ${ORDV[i]} planète en partant du Soleil ?`});
+for(let i=0;i<7;i++)add(1,tOf(i+1),`Quelle planète vient juste après ${PL[i]} ?`,PL[i+1],near(i+1),EORD);
+for(let i=1;i<8;i++)add(1,Math.min(2,tOf(i)+1),`Quelle planète vient juste avant ${PL[i]} ?`,PL[i-1],near(i-1),EORD);
+for(let i=1;i<7;i++)add(1,i<=3?1:2,`Quelle planète se trouve entre ${PL[i-1]} et ${PL[i+1]} ?`,PL[i],near(i),EORD);
+
+/* 2. reconnaître les planètes (dessinées) */
+[[0,"soleil","le Soleil",["la Lune","Mars","Vénus"],"Le Soleil est une étoile : une immense boule de gaz brûlant qui nous éclaire et nous chauffe."],
+ [0,"lune","la Lune",["Mercure","la Terre","Neptune"],"La Lune est grise, couverte de cratères et de grandes taches sombres que l'on voit même à l'œil nu."],
+ [0,"terre","la Terre",["Neptune","Uranus","Mars"],"La Terre est bleue grâce à ses océans, avec des continents et des nuages blancs."],
+ [0,"saturne","Saturne",["Jupiter","Uranus","Neptune"],"Saturne est célèbre pour ses magnifiques anneaux, faits de morceaux de glace et de roche."],
+ [0,"mars","Mars",["Vénus","Mercure","Jupiter"],"Mars est la planète rouge : son sol est couvert d'une poussière couleur rouille."],
+ [1,"jupiter","Jupiter",["Saturne","Vénus","Mars"],"Jupiter a des bandes de nuages et une Grande Tache rouge : une tempête plus grande que la Terre !"],
+ [1,"neptune","Neptune",["Uranus","la Terre","Saturne"],"Neptune est d'un bleu profond, et ses vents sont les plus rapides du système solaire."],
+ [2,"uranus","Uranus",["Neptune","la Terre","Vénus"],"Uranus est bleu-vert pâle, avec de fins anneaux, et elle tourne couchée sur le côté."],
+ [2,"mercure","Mercure",["la Lune","Mars","Vénus"],"Mercure est grise et couverte de cratères, comme la Lune. C'est la planète la plus proche du Soleil."],
+ [2,"venus","Vénus",["Mercure","Jupiter","Mars"],"Vénus est cachée sous d'épais nuages jaunâtres qui empêchent de voir son sol."]
+].forEach(([t,img,a,w,e])=>add(2,t,/soleil|lune/.test(img)?"Qu'est-ce que c'est ?":"Quelle est cette planète ?",a,w,e,{img}));
+
+/* 3. les records */
+[[0,"Quelle est la plus grande planète ?","Jupiter",["Saturne","la Terre","Mercure"],"Jupiter est une géante : on pourrait y ranger plus de 1 000 Terres !"],
+ [0,"Quelle planète est la plus proche du Soleil ?","Mercure",["Vénus","la Terre","Neptune"],"Mercure est la plus proche du Soleil : elle en fait le tour en 88 jours seulement."],
+ [0,"Quelle planète appelle-t-on « la planète rouge » ?","Mars",["Vénus","Jupiter","Mercure"],"Mars est rouge à cause de la poussière de fer rouillé qui recouvre son sol."],
+ [0,"Quelle planète a les plus beaux anneaux ?","Saturne",["Jupiter","Uranus","Mars"],"Les anneaux de Saturne sont si brillants qu'on les voit avec une petite lunette."],
+ [1,"Quelle est la plus petite planète ?","Mercure",["Mars","Vénus","Jupiter"],"Mercure est à peine plus grande que notre Lune."],
+ [1,"Quelle planète est la plus loin du Soleil ?","Neptune",["Uranus","Saturne","Mercure"],"Neptune est si loin qu'il lui faut environ 165 ans pour faire le tour du Soleil."],
+ [1,"Quelle est la planète la plus chaude ?","Vénus",["Mercure","Mars","Jupiter"],"Vénus, avec environ 460 °C ! Ses nuages épais gardent la chaleur, même si Mercure est plus près du Soleil."],
+ [1,"Quelle planète brille le plus dans le ciel du soir ou du matin ?","Vénus",["Mars","Jupiter","Saturne"],"On l'appelle « l'étoile du Berger », mais c'est bien une planète : Vénus."],
+ [2,"Sur quelle planète la journée est-elle la plus courte ?","Jupiter",["Mercure","la Terre","Vénus"],"Jupiter tourne sur elle-même en 10 heures environ : c'est la plus rapide des planètes."],
+ [2,"Sur quelle planète souffle le vent le plus fort ?","Neptune",["Jupiter","la Terre","Mars"],"Sur Neptune, le vent dépasse 2 000 km/h !"],
+ [2,"Sur quelle planète se trouve le plus grand volcan du système solaire ?","Mars",["la Terre","Vénus","Jupiter"],"Olympus Mons, sur Mars, est plus de deux fois plus haut que l'Everest."],
+ [2,"Quelle planète flotterait dans une baignoire géante ?","Saturne",["Jupiter","Neptune","la Terre"],"Saturne est surtout faite de gaz légers : elle est moins dense que l'eau !"],
+ [2,"Quelle planète tourne couchée sur le côté ?","Uranus",["Neptune","Saturne","Vénus"],"Uranus a sans doute été renversée par un énorme choc il y a très longtemps."],
+ [2,"Sur quelle planète une journée dure-t-elle plus longtemps qu'une année ?","Vénus",["Mercure","Mars","Neptune"],"Vénus tourne très lentement sur elle-même (243 jours) mais fait le tour du Soleil en 225 jours."]
+].forEach(([t,q,a,w,e])=>add(3,t,q,a,w,e));
+
+/* 4. la Terre et la Lune */
+[[0,"Combien de temps met la Terre pour faire un tour sur elle-même ?","un jour (24 heures)",["une heure","un an","une semaine"],"En 24 heures, la Terre fait un tour complet : c'est ce qui donne le jour et la nuit."],
+ [0,"Pourquoi y a-t-il le jour et la nuit ?","La Terre tourne sur elle-même",["Le Soleil s'éteint le soir","La Lune cache le Soleil la nuit","Les nuages cachent le Soleil le soir"],"Le côté de la Terre tourné vers le Soleil est dans le jour, l'autre côté est dans la nuit."],
+ [0,"La Lune fabrique-t-elle sa propre lumière ?","Non, elle est éclairée par le Soleil",["Oui, comme une lampe","Oui, mais seulement la nuit","Oui, elle brûle comme le Soleil"],"La Lune brille parce qu'elle renvoie la lumière du Soleil, comme un miroir."],
+ [0,"Combien la Terre a-t-elle de lunes ?","1",["2","0","10"],"Une seule : la Lune. Mars en a deux, et Saturne des centaines !"],
+ [0,"Pourquoi appelle-t-on la Terre « la planète bleue » ?","Elle est couverte d'eau",["Il y fait très froid","Son ciel est toujours bleu","Elle est peinte en bleu"],"Les océans recouvrent environ 70 % de la Terre."],
+ [1,"Combien de temps met la Terre pour faire le tour du Soleil ?","un an (365 jours)",["un mois","un jour","dix ans"],"Un tour complet autour du Soleil prend 365 jours et un quart : c'est pour ça qu'il y a des années bissextiles."],
+ [1,"Combien de temps met la Lune pour faire le tour de la Terre ?","environ un mois",["environ un an","un jour","une semaine"],"Environ 27 jours. On revoit la même forme de Lune tous les 29 jours et demi."],
+ [1,"Comment s'appelle la Lune quand on la voit toute ronde ?","la pleine lune",["la nouvelle lune","le premier quartier","le croissant de lune"],"À la pleine lune, toute la face tournée vers nous est éclairée par le Soleil."],
+ [1,"Quand on ne voit plus du tout la Lune dans le ciel, c'est…","la nouvelle lune",["la pleine lune","le dernier quartier","une éclipse de Soleil"],"À la nouvelle lune, la face éclairée est tournée vers le Soleil, et nous voyons la face sombre."],
+ [1,"Sur la Lune, il y a…","pas d'air pour respirer",["des océans d'eau","des forêts","des nuages"],"Pas d'air ni de vent : les traces de pas des astronautes y sont encore, depuis plus de 50 ans !"],
+ [2,"Depuis la Terre, que voit-on toujours de la Lune ?","la même face",["une face différente chaque soir","sa face cachée","toute la Lune, de tous les côtés"],"La Lune tourne sur elle-même au même rythme qu'elle tourne autour de la Terre : elle nous montre toujours la même face."],
+ [2,"D'où viennent les saisons ?","La Terre est penchée",["La Terre s'éloigne du Soleil en hiver","Le Soleil chauffe moins en hiver","La Lune cache le Soleil en hiver"],"L'axe de la Terre est penché : selon la période de l'année, notre côté reçoit les rayons du Soleil plus ou moins droits."],
+ [2,"Sur la Lune, tu serais…","6 fois plus léger",["2 fois plus lourd","aussi lourd que sur Terre","100 fois plus léger"],"La Lune attire moins fort que la Terre : les astronautes y faisaient des bonds de kangourou !"],
+ [2,"Qu'est-ce qui fait monter et descendre la mer (les marées) ?","la Lune (et un peu le Soleil)",["le vent","les volcans sous la mer","les bateaux"],"La Lune attire l'eau des océans : la mer monte et descend environ deux fois par jour."],
+ [2,"Une éclipse de Lune, c'est quand…","la Terre passe entre le Soleil et la Lune",["la Lune passe entre le Soleil et la Terre","un nuage cache la Lune","la Lune s'éteint"],"L'ombre de la Terre tombe sur la Lune, qui devient parfois rouge."]
+].forEach(([t,q,a,w,e])=>add(4,t,q,a,w,e));
+
+/* 5. portraits de planètes */
+const ROCK=["Mercure","Vénus","Mars"],GIANT=["Jupiter","Saturne","Uranus","Neptune"];
+ROCK.forEach((p,i)=>add(5,i===2?0:1,`Laquelle de ces planètes est rocheuse, comme la Terre ?`+"​".repeat(i),p,shuf(GIANT),"Mercure, Vénus, la Terre et Mars sont des planètes rocheuses : on pourrait marcher sur leur sol."));
+GIANT.forEach((p,i)=>add(5,i<2?0:1,`Laquelle de ces planètes est une géante faite de gaz ?`+"​".repeat(i),p,shuf(ROCK.concat("la Terre")),"Jupiter, Saturne, Uranus et Neptune sont des géantes : pas de sol solide, seulement du gaz et des nuages."));
+[[0,"Sur quelle planète connaît-on des êtres vivants ?","la Terre",["Mars","Vénus","la Lune"],"La Terre est la seule planète où l'on connaît la vie… pour l'instant !"],
+ [1,"Laquelle de ces planètes n'a aucune lune ?","Vénus",["Mars","la Terre","Jupiter"],"Mercure et Vénus sont les deux seules planètes sans aucune lune."],
+ [1,"Laquelle de ces planètes n'a pas de lune ?","Mercure",["la Terre","Mars","Saturne"],"Mercure et Vénus sont les deux seules planètes sans aucune lune."],
+ [1,"Pourquoi Mars est-elle rouge ?","Son sol est couvert de rouille",["Elle est en feu","Elle est couverte de lave","Elle est très chaude"],"Le sol de Mars contient du fer rouillé : c'est lui qui donne cette couleur orangée."],
+ [1,"De quoi sont faits les anneaux de Saturne ?","de morceaux de glace et de roche",["d'un grand disque de métal","de gaz coloré","de sable doré"],"Des milliards de morceaux de glace, du grain de poussière au bloc gros comme une maison."],
+ [2,"Quelles planètes ont des anneaux ?","Jupiter, Saturne, Uranus et Neptune",["seulement Saturne","toutes les planètes","Mars et Saturne"],"Les quatre géantes ont des anneaux, mais ceux de Saturne sont de loin les plus brillants."],
+ [2,"Combien de lunes a la planète Mars ?","2",["1","0","plus de 50"],"Deux petites lunes en forme de patate : Phobos et Déimos."],
+ [2,"Que trouve-t-on aux pôles de Mars ?","de la glace",["des volcans en éruption","des océans","des forêts"],"Mars a des calottes de glace blanche à ses pôles, comme la Terre."],
+ [2,"Quelle planète porte le nom du dieu romain de la mer ?","Neptune",["Uranus","Mars","Jupiter"],"Neptune, dieu de la mer : un joli nom pour une planète toute bleue."],
+ [2,"Quelle planète porte le nom du roi des dieux romains ?","Jupiter",["Saturne","Mars","Neptune"],"Jupiter, roi des dieux, pour la reine des planètes par sa taille."],
+ [2,"Quelle planète a été trouvée par des calculs, grâce au Français Le Verrier ?","Neptune",["Uranus","Saturne","Mars"],"En 1846, Urbain Le Verrier a calculé où devait se trouver Neptune, avant même qu'on la voie au télescope !"],
+ [2,"Combien de planètes peut-on voir à l'œil nu, sans télescope (sans compter la Terre) ?","5",["8","2","0"],"Mercure, Vénus, Mars, Jupiter et Saturne. Pour Uranus et Neptune, il faut un télescope."]
+].forEach(([t,q,a,w,e])=>add(5,t,q,a,w,e));
+
+/* 6. comètes et astéroïdes */
+[[0,"Qu'est-ce qu'une étoile filante ?","un petit caillou qui brûle dans l'air",["une étoile qui tombe","une fusée","un avion"],"Ce n'est pas une étoile : c'est une poussière ou un petit caillou de l'espace qui brûle en traversant l'air de la Terre."],
+ [0,"Qu'est-ce qu'une comète ?","une boule de glace et de poussière",["une étoile qui explose","une planète en feu","un gros nuage"],"Quand une comète s'approche du Soleil, elle se met à briller avec une longue queue."],
+ [0,"Qu'est-ce qu'un astéroïde ?","un gros rocher de l'espace",["une petite étoile","un nuage de gaz","un satellite"],"Les astéroïdes sont des rochers qui tournent autour du Soleil, du petit caillou à la montagne."],
+ [1,"Pluton, c'est…","une planète naine",["la 9e planète","une étoile","une lune de la Terre"],"Depuis 2006, Pluton est une planète naine : elle est plus petite que notre Lune."],
+ [1,"Où se trouve la ceinture d'astéroïdes ?","entre Mars et Jupiter",["entre la Terre et Mars","autour de la Lune","après Neptune"],"Des millions de rochers tournent autour du Soleil entre Mars et Jupiter."],
+ [1,"Comment s'appelle un caillou de l'espace tombé sur le sol ?","une météorite",["une comète","un astéroïde","une étoile filante"],"Une météorite est un morceau d'espace qu'on peut toucher : on en expose dans les musées."],
+ [1,"Pourquoi une comète a-t-elle une queue ?","Le Soleil fait fondre sa glace",["Elle va très vite","Elle brûle comme une bougie","Elle traîne de la fumée de fusée"],"En s'approchant du Soleil, sa glace se change en gaz et en poussière : ça forme une longue queue brillante."],
+ [1,"Qu'est-ce qui a sans doute fait disparaître les dinosaures ?","un énorme astéroïde",["une pluie d'étoiles filantes","une éclipse de Soleil","la Lune"],"Il y a 66 millions d'années, un astéroïde d'environ 10 km est tombé sur la Terre, au Mexique."],
+ [2,"Tous les combien de temps revient la comète de Halley ?","environ 76 ans",["environ 7 ans","chaque année","environ 1 000 ans"],"Elle est passée en 1986 et reviendra en 2061."],
+ [2,"En quelle année Pluton est-elle devenue une planète naine ?","2006",["1930","1969","2020"],"Découverte en 1930, Pluton a été rangée parmi les planètes naines en 2006."],
+ [2,"Quelle planète naine se trouve dans la ceinture d'astéroïdes ?","Cérès",["Pluton","Phobos","Halley"],"Cérès est le plus gros objet de la ceinture d'astéroïdes."],
+ [2,"Sur quelle comète le robot européen Philae s'est-il posé en 2014 ?","Tchouri",["Halley","Cérès","Pluton"],"La sonde Rosetta a accompagné la comète Tchouri pendant deux ans et y a déposé le petit robot Philae."],
+ [2,"Quand voit-on beaucoup d'étoiles filantes, les Perséides ?","vers le 12 août",["à Noël","le 14 juillet","au 1er avril"],"Chaque été, la Terre traverse les poussières laissées par une comète : c'est la nuit des étoiles filantes."]
+].forEach(([t,q,a,w,e])=>add(6,t,q,a,w,e));
+
+/* 7. explorer l'espace */
+[[0,"Comment s'appelle une personne qui voyage dans l'espace ?","un astronaute",["un astronome","un aviateur","un plongeur"],"L'astronaute va dans l'espace ; l'astronome, lui, étudie le ciel depuis la Terre."],
+ [0,"Avec quoi part-on dans l'espace ?","une fusée",["un avion","une montgolfière","un hélicoptère"],"Seule une fusée est assez puissante pour échapper à l'attraction de la Terre."],
+ [0,"Avec quoi regarde-t-on les planètes de plus près ?","un télescope",["un microscope","une loupe","des lunettes de soleil"],"Le télescope fait voir les objets lointains ; le microscope, les objets minuscules."],
+ [0,"Dans la station spatiale, les astronautes…","flottent",["marchent normalement","nagent dans l'eau","restent assis attachés tout le temps"],"Dans la station, tout flotte : on attache son sac de couchage au mur pour dormir !"],
+ [1,"Qui a marché le premier sur la Lune ?","Neil Armstrong",["Youri Gagarine","Thomas Pesquet","Christophe Colomb"],"Neil Armstrong, en 1969, avec la mission américaine Apollo 11."],
+ [1,"Qui a été le premier homme dans l'espace ?","Youri Gagarine",["Neil Armstrong","Thomas Pesquet","Galilée"],"En 1961, Youri Gagarine a fait le tour de la Terre en moins de deux heures."],
+ [1,"Comment s'appelle l'astronaute français qui est allé deux fois dans la station spatiale ?","Thomas Pesquet",["Neil Armstrong","Youri Gagarine","Jules Verne"],"Thomas Pesquet a vécu des mois dans la station spatiale en 2016-2017 puis en 2021."],
+ [1,"Que fait la Station spatiale internationale ?","Elle tourne autour de la Terre",["Elle tourne autour de la Lune","Elle reste immobile au-dessus de Paris","Elle tourne autour du Soleil, loin de la Terre"],"Elle fait le tour de la Terre en 1 h 30 environ, à 400 km de haut. On peut la voir passer le soir !"],
+ [1,"Quel robot a été envoyé sur Mars en 2021 ?","Perseverance",["Ariane","Spoutnik","Apollo"],"Le rover Perseverance cherche des traces d'une vie très ancienne sur Mars."],
+ [2,"En quelle année des hommes ont-ils marché sur la Lune pour la première fois ?","1969",["1959","1999","1789"],"Le 21 juillet 1969 (heure française), Neil Armstrong et Buzz Aldrin ont marché sur la Lune."],
+ [2,"Comment s'appelle le premier satellite envoyé dans l'espace ?","Spoutnik",["Apollo","Ariane","Hubble"],"Spoutnik 1, lancé en 1957, faisait « bip-bip » en tournant autour de la Terre."],
+ [2,"Qui a été la première femme dans l'espace ?","Valentina Terechkova",["Claudie Haigneré","Marie Curie","Thomas Pesquet"],"Valentina Terechkova en 1963. La première Française, Claudie Haigneré, est partie en 1996."],
+ [2,"D'où décollent les fusées européennes Ariane ?","de Kourou, en Guyane",["de Paris","de la Lune","du pôle Nord"],"Kourou est près de l'équateur : la Terre y tourne plus vite, ce qui aide les fusées à décoller."],
+ [2,"Qui a découvert les lunes de Jupiter avec une lunette ?","Galilée",["Neil Armstrong","Napoléon","Thomas Pesquet"],"En 1610, Galilée a vu 4 petites lunes tourner autour de Jupiter."],
+ [2,"Quel engin envoyé par l'homme est aujourd'hui le plus loin de la Terre ?","la sonde Voyager 1",["la Station spatiale","la fusée Ariane","le télescope Hubble"],"Lancée en 1977, Voyager 1 a dépassé toutes les planètes et voyage toujours."],
+ [2,"Quel grand télescope spatial a été lancé en 2021 ?","James Webb",["Hubble","Spoutnik","Galilée"],"Le télescope James Webb voit des galaxies très lointaines, nées peu après le début de l'Univers."]
+].forEach(([t,q,a,w,e])=>add(7,t,q,a,w,e));
+
+/* ---------- les îles (thèmes) ---------- */
+const DOM=[
+ {n:"Le Soleil et les étoiles",s:"Soleil",c:"#f59e0b",r:"Le Soleil est une étoile, au centre du système solaire. Les étoiles de la nuit sont d'autres soleils, très lointains."},
+ {n:"Les planètes dans l'ordre",s:"Ordre",c:"#1d77d8",r:"En partant du Soleil : Mercure, Vénus, Terre, Mars, Jupiter, Saturne, Uranus, Neptune. « Me Voici Toute Mouillée, J'ai Suivi Un Nuage. »"},
+ {n:"Reconnaître les planètes",s:"Reconnaître",c:"#c98a3a",r:"Saturne a de beaux anneaux, Mars est rouge, Jupiter a des bandes et une tache rouge, la Terre est bleue et verte, Neptune bleu foncé, Uranus bleu-vert pâle."},
+ {n:"Les records",s:"Records",c:"#ef4444",r:"La plus grande : Jupiter. La plus petite et la plus proche du Soleil : Mercure. La plus chaude : Vénus. La plus lointaine : Neptune."},
+ {n:"La Terre et la Lune",s:"Terre et Lune",c:"#2f9e52",r:"La Terre tourne sur elle-même en un jour et autour du Soleil en un an. La Lune tourne autour de la Terre en un mois environ."},
+ {n:"Portraits de planètes",s:"Portraits",c:"#8a5cd6",r:"4 planètes rocheuses (Mercure, Vénus, Terre, Mars), puis 4 géantes faites de gaz (Jupiter, Saturne, Uranus, Neptune), toutes avec des anneaux."},
+ {n:"Comètes et astéroïdes",s:"Comètes",c:"#0ea5e9",r:"Comètes : boules de glace avec une queue. Astéroïdes : rochers. Étoiles filantes : petits cailloux qui brûlent dans l'air. Pluton : planète naine."},
+ {n:"Explorer l'espace",s:"Exploration",c:"#e94f8a",r:"Fusées, satellites, astronautes, robots et télescopes : l'aventure de l'espace, de Gagarine (1961) à Thomas Pesquet."}
+];
+function makeQ(dom,l){const T=TAG[l],pool=QS.filter(x=>x.d===dom&&x.t<=T);if(!pool.length)return null;const it=P(pool);return Object.assign({l},it)}
+/* choisit les mauvaises réponses selon le niveau : les moins trompeuses (facile) → les plus trompeuses (difficile) */
+function pickOpts(q,l){const n=NOPT[l]-1,w=q.w.filter(x=>x!==q.a);let out;
+ if(l<=1)out=shuf(w.slice(1)).concat(w[0]);
+ else if(l<=3){const k=Math.random()<.5?0:1;out=[w[k]].concat(shuf(w.filter((_,j)=>j!==k)))}
+ else out=w.slice();
+ q.opts=shuf([q.a].concat(out.filter(Boolean).slice(0,n)));return q}
+
+/* ---------- les dessins de planètes (viewBox 0 0 200 200) ---------- */
+const SH=`<circle cx="100" cy="100" r="78" fill="url(#shade)"/>`;
+const PIC={
+ soleil:()=>`${Array.from({length:12},(_,k)=>`<path d="M100 6 L108 30 L92 30Z" fill="#ffb300" transform="rotate(${k*30} 100 100)"/>`).join("")}<circle cx="100" cy="100" r="64" fill="url(#sunG)"/><circle cx="78" cy="86" r="5" fill="#ffb300" opacity=".5"/><circle cx="118" cy="122" r="7" fill="#ffb300" opacity=".45"/>`,
+ lune:()=>`<circle cx="100" cy="100" r="78" fill="#cfcfcf"/><g clip-path="url(#cpl)" fill="#a9a9a9"><path d="M50 70 q20 -22 46 -6 q10 18 -8 28 q-26 8 -38 -22Z"/><path d="M110 112 q26 -10 40 8 q4 22 -22 26 q-24 -6 -18 -34Z"/><ellipse cx="128" cy="62" rx="16" ry="11"/></g><g fill="none" stroke="#b5b5b5" stroke-width="3"><circle cx="72" cy="140" r="9"/><circle cx="150" cy="92" r="6"/><circle cx="96" cy="160" r="5"/></g>${SH}`,
+ mercure:()=>`<circle cx="100" cy="100" r="78" fill="#a39e97"/><g fill="#8a857e"><circle cx="70" cy="70" r="13"/><circle cx="130" cy="88" r="9"/><circle cx="96" cy="128" r="16"/><circle cx="148" cy="134" r="7"/><circle cx="60" cy="118" r="6"/><circle cx="112" cy="54" r="5"/></g><g fill="#bcb7b0"><circle cx="67" cy="67" r="4"/><circle cx="92" cy="124" r="5"/></g>${SH}`,
+ venus:()=>`<circle cx="100" cy="100" r="78" fill="#e3c27a"/><g clip-path="url(#cpl)" fill="none" stroke="#f3dfa8" stroke-width="12" stroke-linecap="round" opacity=".8"><path d="M20 70 q50 -24 100 0 t90 0"/><path d="M10 110 q60 22 110 0 t90 4"/><path d="M30 148 q40 -14 80 0 t80 -4"/></g>${SH}`,
+ terre:()=>`<circle cx="100" cy="100" r="78" fill="#2a6bd1"/><g clip-path="url(#cpl)" fill="#4caf50"><path d="M48 52 q22 -16 40 -4 q8 18 -6 30 q-4 22 -22 22 q-14 -12 -10 -28 q-12 -6 -2 -20Z"/><path d="M112 70 q22 -8 38 10 q6 24 -10 36 q-10 26 -28 18 q-8 -20 2 -34 q-14 -14 -2 -30Z"/><path d="M60 140 q18 -6 30 8 q-2 18 -20 20 q-14 -10 -10 -28Z"/></g><g clip-path="url(#cpl)" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".85"><path d="M30 92 q30 -12 54 4"/><path d="M104 150 q26 8 52 -6"/><path d="M120 44 q20 -8 40 4"/></g>${SH}`,
+ mars:()=>`<circle cx="100" cy="100" r="78" fill="#c4502a"/><g clip-path="url(#cpl)" fill="#9c3a1c"><path d="M40 96 q30 -14 60 4 q20 14 54 0 l0 18 q-34 14 -60 -2 q-26 -12 -54 2Z"/><ellipse cx="120" cy="140" rx="20" ry="10"/><ellipse cx="70" cy="60" rx="12" ry="7"/></g><g clip-path="url(#cpl)" fill="#fff"><ellipse cx="100" cy="24" rx="34" ry="10"/><ellipse cx="100" cy="178" rx="22" ry="6"/></g>${SH}`,
+ jupiter:()=>`<circle cx="100" cy="100" r="78" fill="#e9d4b4"/><g clip-path="url(#cpl)"><rect x="0" y="40" width="200" height="12" fill="#b98b63"/><rect x="0" y="62" width="200" height="10" fill="#cfa77f"/><rect x="0" y="90" width="200" height="16" fill="#a8714b"/><rect x="0" y="122" width="200" height="11" fill="#c79a70"/><rect x="0" y="148" width="200" height="12" fill="#b98b63"/><ellipse cx="128" cy="128" rx="19" ry="10" fill="#c0532f"/><ellipse cx="128" cy="128" rx="10" ry="5" fill="#d9734d"/></g>${SH}`,
+ saturne:()=>`<g transform="rotate(-16 100 100)"><ellipse cx="100" cy="100" rx="94" ry="24" fill="none" stroke="#cdb487" stroke-width="13"/><ellipse cx="100" cy="100" rx="94" ry="24" fill="none" stroke="#e8d6ad" stroke-width="4"/><circle cx="100" cy="100" r="56" fill="#e3c98f"/><g clip-path="url(#csat)"><rect x="0" y="74" width="200" height="9" fill="#cfae6f"/><rect x="0" y="104" width="200" height="12" fill="#c9a463"/><rect x="0" y="128" width="200" height="8" fill="#d8bb82"/></g><circle cx="100" cy="100" r="56" fill="url(#shade)"/><path d="M6 100 A94 24 0 0 0 194 100" fill="none" stroke="#cdb487" stroke-width="13"/><path d="M6 100 A94 24 0 0 0 194 100" fill="none" stroke="#e8d6ad" stroke-width="4"/></g>`,
+ uranus:()=>`<ellipse cx="100" cy="100" rx="14" ry="96" fill="none" stroke="rgba(220,240,255,.55)" stroke-width="2.5" transform="rotate(-10 100 100)"/><circle cx="100" cy="100" r="78" fill="#a6e3e8"/><g clip-path="url(#cpl)" fill="none" stroke="#bdecef" stroke-width="10" opacity=".6"><path d="M60 0 v200"/><path d="M130 0 v200"/></g>${SH}<path d="M100 4 A14 96 0 0 1 100 196" fill="none" stroke="rgba(220,240,255,.6)" stroke-width="2.5" transform="rotate(-10 100 100)"/>`,
+ neptune:()=>`<circle cx="100" cy="100" r="78" fill="#3159d6"/><g clip-path="url(#cpl)"><rect x="0" y="66" width="200" height="10" fill="#2a4cbd"/><rect x="0" y="126" width="200" height="12" fill="#3a66e0"/><ellipse cx="80" cy="108" rx="18" ry="10" fill="#1d3796"/><path d="M110 92 q16 -6 32 0" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none" opacity=".85"/><path d="M60 148 q14 -4 26 0" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none" opacity=".7"/></g>${SH}`
+};
+const pic=k=>`<svg class="pic" viewBox="0 0 200 200" role="img" aria-label="Dessin à reconnaître">${PIC[k]()}</svg>`;
+
+const $=s=>document.querySelector(s);
+const KEY="planetes",TITLE="L'Archipel des planètes";
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const fmt=n=>Math.round(n).toLocaleString("fr-FR");
+const plural=(n,w)=>fmt(n)+" "+w+(n>1?"s":"");
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const LVN=["Découverte","Facile","Moyen","Difficile","Très difficile","Expert"];
+const LVD=["2 réponses bien différentes, les questions les plus simples, beaucoup de temps.","2 réponses, un peu moins de temps.","3 réponses dont une qui ressemble, plus de questions.","3 réponses, moins de temps.","4 réponses qui se ressemblent (Uranus / Neptune, Mercure / la Lune…), toutes les questions.","4 réponses qui se ressemblent, toutes les questions, et il faut être très rapide !"];
+const BASE=[10,20,30,45,65,90],TB=[5,4.5,4,3.5,3,2.5];
+const tref=q=>TB[q.l]+.6*NOPT[q.l]+(S&&S.lire&&SP?0:Math.min(6,q.q.split(" ").length*.3));
+const sec=x=>(Math.round(x*10)/10).toString().replace(".",",");
+const NI=DOM.length,MIX=NI,REV=NI+1;
+const IS=[...DOM.map((d,i)=>({n:d.n,c:d.c,ic:i})),{n:"Grand mélange",c:"#8a5cd6",ic:"mix",mix:1},{n:"Récif des revanches",c:"#e0483a",rev:1}];
+
+let who=null,S=null,ac=null;
+function load(n){who=n;S=Object.assign({mode:"0",st:{},best:{},dp:{},miss:{},all:false,snd:true,len:10,voice:"",slow:false,lire:true},LS.get(KEY+":"+n,{}))}
+function save(){if(who){LS.set(KEY+":"+who,S);window.SG&&SG.push()}}
+const ptsOf=s=>Object.values(s.best||{}).reduce((t,o)=>t+Object.values(o).reduce((a,b)=>a+b,0),0);
+function total(){$("#total").textContent=plural(ptsOf(S),"point")}
+const nMiss=()=>Object.keys(S.miss).length;
+const anyStar=j=>Object.values(S.st).some(o=>(o[j]||0)>0);
+const isOpen=i=>i===REV?nMiss()>0:(i===0||S.all||anyStar(i-1));
+const star=on=>`<svg class="st${on?" on":""}" viewBox="0 0 24 24"><use href="#star"/></svg>`;
+function tone(ok,up){if(!S.snd)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime;(up?[523,659,784,1047]:ok?[880,1175]:[320,240]).forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.type="triangle";o.frequency.value=f;g.gain.setValueAtTime(.0001,t+i*.08);g.gain.exponentialRampToValueAtTime(.16,t+i*.08+.015);g.gain.exponentialRampToValueAtTime(.0001,t+i*.08+.18);o.connect(g).connect(ac.destination);o.start(t+i*.08);o.stop(t+i*.08+.22)})}catch(e){}}
+
+/* ---- la voix ---- */
+const SP=window.speechSynthesis||null;let VO=null,spkT=0;
+const frVoices=()=>SP?SP.getVoices().filter(v=>/^fr/i.test(v.lang)):[];
+function pickVoice(){const L=frVoices();
+ VO=(S&&L.find(v=>v.name===S.voice))||L.find(v=>/fr[-_]FR/i.test(v.lang)&&/google|amélie|amelie|audrey|thomas|denise|marie|julie/i.test(v.name))||L.find(v=>/fr[-_]FR/i.test(v.lang))||L[0]||null;
+ const sel=$("#voice");sel.innerHTML=L.length?L.map(v=>`<option value="${esc(v.name)}">${esc(v.name)} (${esc(v.lang)})</option>`).join(""):`<option value="">aucune voix française</option>`;if(VO)sel.value=VO.name}
+if(SP){pickVoice();SP.onvoiceschanged=pickVoice}
+const sayTxt=t=>String(t).replace(/°C/g," degrés").replace(/km\/h/g," kilomètres heure").replace(/(\d) (\d{3})/g,"$1$2");
+function speak(text,cb){
+ let done=false;const fin=()=>{if(done)return;done=true;clearTimeout(spkT);document.querySelectorAll(".spk.on").forEach(b=>b.classList.remove("on"));cb&&cb()};
+ if(!SP||!text){fin();return}
+ try{SP.cancel();document.querySelectorAll(".spk").forEach(b=>b.classList.add("on"));
+  const u=new SpeechSynthesisUtterance(sayTxt(text));u.lang="fr-FR";if(VO)u.voice=VO;u.rate=.95*(S&&S.slow?.75:1);u.onend=fin;u.onerror=fin;
+  clearTimeout(spkT);spkT=setTimeout(fin,2500+text.length*(S&&S.slow?110:80));setTimeout(()=>SP.speak(u),40)}catch(e){fin()}}
+
+/* ---- toile d'araignée ---- */
+function niceMax(v){if(v<=50)return 50;const m=10**Math.floor(Math.log10(v));return Math.ceil(v/m*2)/2*m}
+function radar(now,before){
+ const n=NI,W=520,H=400,cx=W/2,cy=H/2+4,R=128,mx=niceMax(Math.max(...now,1));
+ const pt=(i,v)=>{const a=-Math.PI/2+i*2*Math.PI/n,r=R*Math.min(v/mx,1);return[cx+r*Math.cos(a),cy+r*Math.sin(a)]};
+ const ring=f=>DOM.map((_,i)=>pt(i,mx*f).join(",")).join(" ");
+ let s=`<svg class="radar" viewBox="0 0 ${W} ${H}" role="img" aria-label="Toile d'araignée des points par thème">`;
+ [.25,.5,.75,1].forEach(f=>s+=`<polygon points="${ring(f)}" fill="none" stroke="currentColor" stroke-opacity=".15"/>`);
+ DOM.forEach((d,i)=>{const [x,y]=pt(i,mx);s+=`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="currentColor" stroke-opacity=".15"/>`;
+  const a=-Math.PI/2+i*2*Math.PI/n,lx=cx+(R+18)*Math.cos(a),ly=cy+(R+18)*Math.sin(a),an=Math.abs(Math.cos(a))<.2?"middle":Math.cos(a)>0?"start":"end";
+  s+=`<text x="${lx.toFixed(1)}" y="${(ly+4).toFixed(1)}" text-anchor="${an}">${d.s}</text>`});
+ s+=`<text x="${cx+4}" y="${cy-R-2}" font-size="10" fill-opacity=".5">${fmt(mx)}</text>`;
+ if(before)s+=`<polygon points="${before.map((v,i)=>pt(i,v).join(",")).join(" ")}" fill="var(--muted)" fill-opacity=".18" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+ s+=`<polygon points="${now.map((v,i)=>pt(i,v).join(",")).join(" ")}" fill="var(--coral)" fill-opacity=".3" stroke="var(--coral)" stroke-width="2.5" stroke-linejoin="round"/>`;
+ now.forEach((v,i)=>{const [x,y]=pt(i,v);s+=`<circle cx="${x}" cy="${y}" r="3.5" fill="var(--coral)"/>`});
+ return s+"</svg>";
+}
+const dpArr=()=>DOM.map((_,i)=>Math.round(S.dp[i]||0));
+function bilanHTML(before,gain){const now=dpArr();
+ return radar(now,before)+(before?`<div class="legend"><span style="--c:var(--muted)">avant</span><span style="--c:var(--coral)">maintenant</span></div>`:"")+
+ `<ul class="dlist">${DOM.map((d,i)=>`<li><span>${d.n}</span><b>${fmt(now[i])}${gain&&gain[i]?` <span class="plus">+${fmt(gain[i])}</span>`:""}</b></li>`).join("")}</ul>`}
+const bdlg=$("#bilanDlg");
+$("#bilanBtn").onclick=()=>{$("#bilanBox").innerHTML=`<p>Les points gagnés pour chaque thème, depuis le début. Plus la toile est grande et régulière, mieux c'est !</p>`+bilanHTML()+(nMiss()?`<p><b>${plural(nMiss(),"question")}</b> à revoir au Récif des revanches.</p>`:"");try{bdlg.showModal()}catch(e){bdlg.setAttribute("open","")}};
+$("#bilanX").onclick=()=>{try{bdlg.close()}catch(e){bdlg.removeAttribute("open")}};
+
+/* ---- niveau ---- */
+function renderChips(){
+ $("#chips").innerHTML=LVN.map((n,k)=>`<button type="button" class="chip" data-m="${k}" aria-pressed="${S.mode===String(k)}"><i>${k+1}</i>${n}</button>`).join("")+`<button type="button" class="chip cp" data-m="P" aria-pressed="${S.mode==="P"}"><i>↗</i>Progressif</button>`;
+ $("#lvlTxt").textContent=S.mode==="P"?"Commence en Découverte et monte d'un niveau toutes les 3 bonnes réponses d'affilée.":LVD[+S.mode];
+}
+$("#chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;S.mode=b.dataset.m;save();renderChips();renderMap()});
+
+/* ---- carte du ciel ---- */
+let mode="";
+/* petites icônes dans le hublot blanc de chaque planète-île (boîte 24 × 24) */
+const ICON=[
+ `<g stroke="#ffb300" stroke-width="2" stroke-linecap="round"><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></g><circle cx="12" cy="12" r="5.5" fill="#ffc23a"/>`,
+ `<circle cx="3" cy="12" r="3" fill="#ffc23a"/><circle cx="9" cy="12" r="1.6" fill="#a39e97"/><circle cx="13.5" cy="12" r="2" fill="#2a6bd1"/><circle cx="19.5" cy="12" r="3.2" fill="#c98a3a"/>`,
+ `<ellipse cx="12" cy="12" rx="11" ry="3.4" fill="none" stroke="#cdb487" stroke-width="2" transform="rotate(-16 12 12)"/><circle cx="12" cy="12" r="6" fill="#e3c98f"/><path d="M1.4 13.6 A11 3.4 0 0 0 22.6 10.4" fill="none" stroke="#cdb487" stroke-width="2" transform="rotate(-16 12 12)"/>`,
+ `<path d="M6 3h12v5a6 6 0 0 1-12 0z" fill="#ffc23a"/><path d="M6 5H3v2a3 3 0 0 0 3 3M18 5h3v2a3 3 0 0 1-3 3" fill="none" stroke="#e0a000" stroke-width="1.6"/><rect x="10.5" y="13" width="3" height="4" fill="#e0a000"/><rect x="7" y="17" width="10" height="3.5" rx="1" fill="#b97a00"/>`,
+ `<circle cx="10" cy="13" r="7.5" fill="#2a6bd1"/><path d="M6 9q3-2 5 0q1 3-2 4q-2 2-3-1z M12 14q3-1 4 2q-1 3-4 2z" fill="#4caf50"/><circle cx="20" cy="4.5" r="2.8" fill="#bdbdbd"/>`,
+ `<circle cx="12" cy="12" r="9" fill="#e9d4b4"/><path d="M3.4 9h17.2M3 12.5h18M4 16h16" stroke="#b98b63" stroke-width="1.8"/><ellipse cx="15" cy="14.3" rx="2.4" ry="1.3" fill="#c0532f"/>`,
+ `<path d="M17 6 L2 21" stroke="#9fd4ff" stroke-width="4" stroke-linecap="round" opacity=".6"/><path d="M17 6 L5 22" stroke="#cfeaff" stroke-width="2" stroke-linecap="round" opacity=".7"/><circle cx="17" cy="6" r="4" fill="#7cc4ff"/>`,
+ `<path d="M12 1.5c4 3 5 8 4 13H8c-1-5 0-10 4-13z" fill="#e94f8a"/><circle cx="12" cy="8.5" r="2" fill="#cfeaff"/><path d="M8 11l-3 5h3.2M16 11l3 5h-3.2" fill="#8a5cd6"/><path d="M10 15.5h4l-1 5h-2z" fill="#ffc23a"/>`
+];
+function islandSVG(i){const l=IS[i];
+ if(l.rev)return `<svg viewBox="0 0 100 74" aria-hidden="true"><circle cx="50" cy="44" r="28" fill="${l.c}" opacity=".2"/><path d="M26 52 Q24 30 40 24 Q52 16 64 24 Q80 30 76 52 Q64 62 50 60 Q34 62 26 52Z" fill="#8c95b8"/><path d="M32 50 Q32 34 44 30 Q54 24 64 32 Q72 40 68 50Z" fill="#a9b1cf"/><line x1="66" y1="28" x2="66" y2="4" stroke="#dfe3f6" stroke-width="2.5"/><path d="M66 4 L86 10 L66 16Z" fill="${l.c}"/><circle cx="46" cy="42" r="10" fill="#fff"/><path d="M41 42a5 5 0 1 1 1.5 3.6" stroke="#141a3a" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M39 40.5l1.8 3.6 3.2-2.4" stroke="#141a3a" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+ const ic=l.ic==="mix"?`<text x="12" y="19" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="20" fill="#8a5cd6">✱</text>`:ICON[l.ic];
+ return `<svg viewBox="0 0 100 74" aria-hidden="true"><circle cx="50" cy="42" r="31" fill="${l.c}" opacity=".22"/><circle cx="50" cy="42" r="25" fill="${l.c}"/><path d="M28 34 q22 -8 44 0 M26 46 q24 8 48 0" stroke="rgba(255,255,255,.25)" stroke-width="4" fill="none"/><circle cx="50" cy="42" r="25" fill="url(#shade)"/><line x1="66" y1="24" x2="66" y2="3" stroke="#dfe3f6" stroke-width="2.5"/><path d="M66 3 L86 9 L66 15Z" fill="#ffc23a"/><circle cx="48" cy="44" r="14" fill="#fff"/><g transform="translate(37 33) scale(.92)">${ic}</g></svg>`}
+const LOCK=`<svg class="lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" fill="#141a3a"/><path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="#141a3a" stroke-width="2.5" fill="none"/></svg>`;
+function renderMap(){
+ const m=$("#map"),mob=m.clientWidth<560;mode=mob?"m":"d";
+ const n=IS.length,cols=mob?2:4,rows=Math.ceil(n/cols),W=mob?400:1000,rh=mob?150:175,H=rows*rh;
+ const P_=IS.map((_,j)=>{const r=Math.floor(j/cols),c0=j%cols,c=r%2?cols-1-c0:c0;return[(c+.5)*W/cols,(r+.5)*rh+(mob?0:(c%2?14:-14))]});
+ m.style.aspectRatio=`${W}/${H}`;
+ let d=`M${P_[0][0]} ${P_[0][1]}`;for(let j=1;j<=MIX;j++){const [x0,y0]=P_[j-1],[x1,y1]=P_[j];d+=Math.abs(y0-y1)<40?` Q${(x0+x1)/2} ${Math.min(y0,y1)-30} ${x1} ${y1}`:` L${x1} ${y1}`}
+ const stars=Array.from({length:rows*14},(_,k)=>`<circle cx="${(k*197+37)%W}" cy="${(k*131+23)%H}" r="${k%5?1.3:2.4}" fill="#fff" opacity="${k%3?.5:.85}"/>`).join("");
+ const sm=S.st[S.mode]||{};
+ m.innerHTML=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${stars}<path d="${d}" stroke="rgba(255,255,255,.7)" stroke-width="5" stroke-dasharray="4 14" stroke-linecap="round" fill="none"/></svg>`+
+ IS.map((l,i)=>{const o=isOpen(i),s=sm[i]||0;
+  const extra=l.rev?(o?`<span class="rev">${plural(nMiss(),"question")} à revoir</span>`:""):`<span class="stars">${[0,1,2].map(k=>star(k<s)).join("")}</span>`;
+  const lab=l.rev?(o?`${l.n} : ${plural(nMiss(),"question")} à revoir`:`${l.n} : vide pour l'instant`):`Île ${i+1} : ${l.n}${o?", "+s+" étoile"+(s>1?"s":"")+" à ce niveau":", fermée"}`;
+  return `<button class="isl ${o?"":"locked"}" style="left:${P_[i][0]/W*100}%;top:${P_[i][1]/H*100}%;--d:${i}" data-i="${i}" aria-label="${lab}">${islandSVG(i)}${o?"":LOCK}<b>${l.n}</b>${extra}</button>`}).join("");
+ total();
+}
+$("#map").addEventListener("click",e=>{const b=e.target.closest(".isl");if(!b)return;const i=+b.dataset.i;
+ if(!isOpen(i)){$("#introTxt").textContent=i===REV?"Le Récif des revanches est vide : les questions que tu rates viendront s'y poser, pour que tu prennes ta revanche.":"Cette île est encore fermée ! Gagne au moins une étoile sur l'île d'avant pour l'ouvrir.";return}intro(i)});
+new ResizeObserver(()=>{if(!S)return;if(($("#map").clientWidth<560?"m":"d")!==mode)renderMap()}).observe($("#map"));
+
+/* ---- jeu ---- */
+let G=null,raf=0,tmo=0;
+function show(v){document.body.classList.toggle("playing",v==="play");["who","map","play"].forEach(x=>$("#v"+x[0].toUpperCase()+x.slice(1)).classList.toggle("hidden",v!==x));window.scrollTo(0,0)}
+function bubble(t){$("#bubble").textContent=t}
+function stop(){cancelAnimationFrame(raf);clearTimeout(tmo);try{SP&&SP.cancel()}catch(e){}}
+const SPKB=`<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#spk"/></svg>`;
+const sayQ=q=>q.say||q.q;
+const sayAll=q=>sayQ(q)+" … "+q.opts.map((o,k)=>(k+1)+" : "+o).join(" … ");
+function intro(i){
+ stop();const rev=i===REV,Pm=S.mode==="P"&&!rev,lvl=Pm?0:+S.mode;
+ G={i,rev,P:Pm,mode:rev?"R":S.mode,lvl,maxL:lvl,N:S.len,n:0,ok:0,pts:0,ecl:0,rap:0,times:[],wrong:[],pending:[],streak:0,last:"",asked:new Set(),q:null,lock:true,phase:"intro",before:dpArr(),gain:DOM.map(()=>0)};
+ if(rev)G.N=Math.min(S.len,Math.max(1,nMiss()*2));
+ show("play");bar();const l=IS[i];
+ $("#stage").innerHTML=`<span class="tag" style="background:${l.c}">${rev?"":"Île "+(i+1)+" · "}${l.n}</span><h2>${rev?"Prends ta revanche !":Pm?"Mode progressif":"Niveau "+(lvl+1)+" : "+LVN[lvl]}</h2>
+ ${i<NI?`<div class="rule"><b>Ce qu'on découvre</b>${DOM[i].r}</div>`:""}
+ ${SP||!S.lire?"":`<p class="nospeech">Cet appareil ne sait pas parler (pas de synthèse vocale). Un adulte peut lire les questions à voix haute.</p>`}
+ <p>${rev?"Voici les questions que tu as ratées. Réussis chacune rapidement pour la faire disparaître du récif.":l.mix?"Tous les thèmes mélangés : montre que tu connais tout l'espace !":""} <b>${G.N} questions.</b> Lis ou écoute la question, puis touche la bonne réponse le plus vite possible. Le haut-parleur (ou la barre Espace) relit la question et les réponses. La barre jaune, c'est la zone <b>Éclair</b> : ×3 points !</p>
+ <div class="row" style="justify-content:center"><button class="btn" id="go" type="button">Décollage !</button></div>`;
+ $("#go").onclick=()=>{try{SP&&S.lire&&SP.speak(new SpeechSynthesisUtterance(" "))}catch(e){}countdown()};$("#go").focus();
+ bubble(rev?"On ne lâche rien : c'est en recommençant qu'on apprend !":"Prêt pour le voyage ? Attache ta ceinture !");
+}
+function bar(){$("#pbar").style.width=(G.n/G.N*100)+"%";$("#count").textContent=`${Math.min(G.n+1,G.N)} / ${G.N}`;$("#live").textContent=plural(G.pts,"pt");
+ const b=$("#lvBadge");b.textContent=G.rev?"Revanche":(G.P?"↗ ":"")+LVN[G.lvl]+(G.P&&G.lvl<5?` · ${"●".repeat(G.streak)}${"○".repeat(3-G.streak)}`:"");b.className="lv"+(G.P?" p":"");b.style.background=G.rev?"var(--ko)":""}
+function countdown(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}G.phase="count";let k=3;
+ const step=()=>{if(!G||G.phase!=="count")return;if(k===0){next();return}$("#stage").innerHTML=`<div class="count" aria-live="assertive">${k}</div>`;k--;tmo=setTimeout(step,550)};step();bubble("3, 2, 1…")}
+function fromMiss(m){const q=JSON.parse(JSON.stringify(m.q));q.k=m.k;q.fromMiss=true;if(!G.rev)q.l=G.lvl;return pickOpts(q,q.l)}
+function draw(){
+ const due=G.pending.findIndex(p=>p.at<=G.n);if(due>=0){const p=G.pending.splice(due,1)[0];return fromMiss({q:p.q,k:p.q.k})}
+ const now=Date.now();
+ if(G.rev){const ks=Object.keys(S.miss);if(!ks.length)return null;let k=P(ks);for(let t=0;t<6&&k===G.last&&ks.length>1;t++)k=P(ks);return fromMiss(Object.assign({k},S.miss[k]))}
+ const cand=Object.keys(S.miss).filter(k=>!G.asked.has(k)&&S.miss[k].due<=now&&(G.i===MIX||S.miss[k].q.d===G.i));
+ if(cand.length&&Math.random()<.3){const k=P(cand);G.asked.add(k);return fromMiss(Object.assign({k},S.miss[k]))}
+ let q;for(let t=0;t<25;t++){q=makeQ(G.i===MIX?Math.floor(Math.random()*NI):G.i,G.lvl);if(q&&q.k!==G.last&&!G.asked.has(q.k))break}
+ if(!q)return null;G.asked.add(q.k);return pickOpts(q,G.lvl);
+}
+function startClock(q){if(!G||G.q!==q||G.lock||G.run)return;G.run=true;G.t0=performance.now();const tb=$("#tb"),T=tref(q);
+ const tick=()=>{if(!G||G.lock||G.q!==q)return;const t=(performance.now()-G.t0)/1000;tb.style.width=Math.min(100,t/(2*T)*100)+"%";tb.style.background=t<=T?"var(--gold)":t<=2*T?"var(--coral)":"var(--muted)";raf=requestAnimationFrame(tick)};
+ raf=requestAnimationFrame(tick)}
+function next(){
+ stop();if(G.n>=G.N){end();return}
+ const q=draw();if(!q){G.N=G.n;end();return}
+ G.q=q;G.last=q.k;G.lock=false;G.run=false;G.phase="q";bar();
+ const T=tref(q),col=G.rev?IS[REV].c:DOM[q.d].c;
+ $("#stage").innerHTML=`<span class="tag" style="background:${col}">${G.rev?"Revanche · ":G.i===MIX?"Mélange · ":""}${DOM[q.d].n}${q.fromMiss&&!G.rev?" · à revoir":""}</span>
+ <div class="qrow"><p class="qbox">${esc(q.q)}</p>${SP?`<button type="button" class="spk" id="spkBtn" aria-label="Relire la question et les réponses (barre Espace)">${SPKB}</button>`:""}</div>
+ ${q.img?pic(q.img):""}
+ <div class="timer" aria-hidden="true"><i id="tb"></i></div>
+ <div class="tlbl" aria-hidden="true"><span>Éclair : moins de ${sec(T)} s</span><span>Rapide : moins de ${sec(2*T)} s</span></div>
+ <div class="opts" id="opts">${q.opts.map((o,k)=>`<button type="button" class="opt" data-k="${k}"><i>${k+1}</i>${esc(o)}</button>`).join("")}</div>
+ <div class="fb" id="fb"></div>`;
+ $("#opts").addEventListener("click",e=>{const b=e.target.closest(".opt");if(b)choose(+b.dataset.k)});
+ if(SP)$("#spkBtn").onclick=()=>speak(sayAll(q),()=>startClock(q));
+ if(G.n===0)bubble("Touche la bonne réponse (ou tape 1, 2, 3, 4). Le haut-parleur relit tout.");
+ G.t0=performance.now();
+ if(SP&&S.lire)speak(sayQ(q),()=>startClock(q));else startClock(q);
+}
+function choose(k){
+ if(!G||G.phase!=="q"||G.lock)return;
+ const q=G.q,t=G.run?(performance.now()-G.t0)/1000:0,pick=q.opts[k],ok=pick===q.a,T=tref(q),now=Date.now();
+ G.lock=true;cancelAnimationFrame(raf);G.n++;try{SP&&SP.cancel()}catch(e){}
+ document.querySelectorAll("#opts .opt").forEach((b,j)=>{b.disabled=true;if(q.opts[j]===q.a)b.classList.add("good");else if(j===k)b.classList.add("bad")});
+ const fb=$("#fb"),fact=q.e?`<div class="fact">${esc(q.e)}</div>`:"";
+ if(ok){
+  const tier=t<=T?0:t<=2*T?1:2,mult=[3,2,1][tier],p=BASE[q.l]*mult;
+  G.pts+=p;G.ok++;G.times.push(t);if(tier===0)G.ecl++;if(tier===1)G.rap++;
+  S.dp[q.d]=(S.dp[q.d]||0)+p;G.gain[q.d]+=p;
+  const m=S.miss[q.k];if(m){if(tier<2){m.n--;m.due=now+(m.n>0?864e5:0);if(m.n<=0)delete S.miss[q.k]}else m.due=now+36e5}
+  let up=false;if(G.P){G.streak++;if(G.streak>=3){G.streak=0;if(G.lvl<5){G.lvl++;G.maxL=Math.max(G.maxL,G.lvl);up=true}}}
+  fb.innerHTML=`<span class="tier t${tier}">${["Éclair !","Rapide !","Juste !"][tier]} +${p}</span><small>${sec(t)} s</small>${fact}`;
+  save();bar();tone(true,up);
+  if(up){$("#stage").insertAdjacentHTML("beforeend",`<div class="up" aria-live="assertive"><div>Niveau supérieur !<small>${LVN[G.lvl]}</small></div></div>`);bubble("Trois d'affilée : tu montes au niveau "+LVN[G.lvl]+" !")}
+  else bubble(tier===0?P(["Comme une fusée !","Vitesse de la lumière !","Tu connais l'espace !","Bravo, astronaute !"]):tier===1?"Juste et rapide. Encore un peu plus vite ?":"C'est juste ! La prochaine fois, essaie de répondre sans hésiter.");
+  tmo=setTimeout(next,up?2200:q.e?Math.min(3600,1400+q.e.length*14):800);
+ }else{
+  G.streak=0;G.wrong.push(q);
+  S.miss[q.k]={q:{d:q.d,t:q.t,l:q.l,q:q.q,a:q.a,w:q.w,e:q.e,img:q.img,say:q.say},n:2,due:now};
+  if(!G.rev){if(G.n+2<=G.N)G.pending.push({q,at:G.n+2});if(G.n+5<=G.N)G.pending.push({q,at:G.n+5})}
+  fb.innerHTML=`<div class="rule"><b>La bonne réponse : ${esc(q.a)}</b>${fact}
+   ${SP&&q.e?`<div class="row"><button type="button" class="sbtn" id="sayE">${SPKB}Écouter l'explication</button></div>`:""}</div>
+   <div class="row" style="justify-content:center;margin-top:12px"><button class="btn" id="cont" type="button">J'ai compris</button></div>`;
+  if($("#sayE"))$("#sayE").onclick=()=>speak("La bonne réponse : "+q.a+". "+q.e);
+  save();bar();tone(false);bubble("Pas grave ! Lis bien l'explication : cette question va revenir.");
+  if(SP&&S.lire)setTimeout(()=>{if(G&&G.phase==="wait"&&G.q===q)speak("La bonne réponse : "+q.a+". "+q.e)},450);
+  G.phase="wait";const c=$("#cont");c.onclick=()=>{if(G&&G.phase==="wait")next()};setTimeout(()=>{try{c.focus()}catch(e){}},50);
+ }
+}
+document.addEventListener("keydown",e=>{
+ if(!G||e.defaultPrevented||$("#vPlay").classList.contains("hidden")||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(G.phase==="q"&&/^[1-4]$/.test(e.key)){const k=+e.key-1;if(G.q&&k<G.q.opts.length){e.preventDefault();choose(k)}}
+ else if(G.phase==="q"&&SP&&(e.key===" "||e.key==="r"||e.key==="R")){e.preventDefault();const q=G.q;speak(sayAll(q),()=>startClock(q))}
+});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&G&&G.phase==="q"&&!G.lock&&G.run)G.t0=performance.now()});
+function end(){
+ stop();G.phase="end";G.lock=true;
+ const N=G.N||1,acc=G.ok/N,score=Math.round(G.pts*acc),i=G.i,m=G.mode;
+ const s=acc>=.95&&G.ecl/N>=.6?3:acc>=.85?2:acc>=.6?1:0;
+ S.best[m]=S.best[m]||{};const prev=S.best[m][i]||0;if(score>prev)S.best[m][i]=score;
+ if(!G.rev){S.st[m]=S.st[m]||{};S.st[m][i]=Math.max(S.st[m][i]||0,s)}
+ save();total();
+ $("#pbar").style.width="100%";$("#count").textContent="Terminé !";$("#live").textContent=plural(score,"pt");
+ const avg=G.times.length?G.times.reduce((a,b)=>a+b,0)/G.times.length:0;
+ const seen=new Set(),redo=G.wrong.filter(q=>{if(seen.has(q.k))return false;seen.add(q.k);return true});
+ const l=IS[i],nxt=!G.rev&&i+1<REV;
+ const title=G.rev?(nMiss()?"Bonne revanche !":"Récif nettoyé !"):s===3?"Mission réussie !":s===2?"Très beau voyage !":s===1?"Île explorée !":"Continue de t'entraîner !";
+ $("#stage").innerHTML=`<span class="tag" style="background:${l.c}">${l.n} · ${G.rev?"Revanche":G.P?"Progressif":LVN[G.lvl]}</span><h2>${title}</h2>
+ ${G.rev?"":`<div class="big">${[0,1,2].map(k=>star(k<s)).join("")}</div>`}
+ <div class="score">${fmt(score)}</div>
+ <p class="calc">${fmt(G.pts)} points × ${Math.round(acc*100)} % de réussite${score>prev&&prev>0?" · <b>Nouveau record !</b>":prev>0?" · record : "+fmt(prev):""}</p>
+ <div class="stats"><div><b>${G.ok}/${N}</b><span>justes</span></div><div><b>${G.ecl}</b><span>en Éclair</span></div><div><b>${G.rap}</b><span>rapides</span></div><div><b>${avg?sec(avg):"–"} s</b><span>temps moyen</span></div>${G.P?`<div><b>${G.maxL+1}</b><span>niveau atteint (${LVN[G.maxL]})</span></div>`:""}</div>
+ <h3 style="margin:8px 0 4px">Mes points par thème</h3>${bilanHTML(G.before,G.gain)}
+ ${redo.length?`<div class="redo" style="margin-top:14px"><b>À retravailler (ces questions reviendront) :</b><ul>${redo.map(q=>`<li>${esc(q.img?"Le dessin":q.q)} → <b>${esc(q.a)}</b></li>`).join("")}</ul></div>`:""}
+ <div class="row"><button class="btn soft" id="again" type="button">Rejouer</button><button class="btn soft" id="toMap" type="button">La carte</button>${nxt&&isOpen(i+1)?`<button class="btn" id="nextIsl" type="button">Île suivante →</button>`:""}${!G.rev&&nMiss()?`<button class="btn" id="toRev" type="button">Prendre ma revanche</button>`:""}</div>`;
+ bubble(G.rev?(nMiss()?"Encore "+plural(nMiss(),"question")+" sur le récif. Reviens bientôt !":"Plus rien sur le récif : bravo !"):s===3?"Bravo ! Tu connais cette île par cœur. Essaie le niveau au-dessus.":s===2?"Super ! Pour 3 étoiles : presque tout juste, et au moins 60 % en Éclair.":s===1?"Bien ! Rejoue : chaque voyage t'apprend quelque chose.":"Essaie un niveau plus facile d'abord : la vitesse vient avec la justesse.");
+ tone(s>0||G.rev,s===3);
+ $("#again").onclick=()=>intro(i);$("#toMap").onclick=()=>{G=null;renderMap();show("map")};
+ if($("#nextIsl"))$("#nextIsl").onclick=()=>intro(i+1);if($("#toRev"))$("#toRev").onclick=()=>intro(REV);
+}
+$("#back").onclick=()=>{stop();G=null;renderMap();show("map")};
+
+/* ---- parents ---- */
+function syncOpts(){$("#all").checked=S.all;$("#snd").checked=S.snd;$("#len").value=String(S.len);$("#slow").checked=!!S.slow;$("#lire").checked=!!S.lire;if(SP)pickVoice()}
+$("#all").onchange=e=>{S.all=e.target.checked;save();renderMap()};
+$("#snd").onchange=e=>{S.snd=e.target.checked;save()};
+$("#len").onchange=e=>{S.len=+e.target.value;save()};
+$("#slow").onchange=e=>{S.slow=e.target.checked;save()};
+$("#lire").onchange=e=>{S.lire=e.target.checked;save()};
+$("#voice").onchange=e=>{S.voice=e.target.value;save();pickVoice()};
+$("#testV").onclick=()=>speak("Mercure, Vénus, la Terre, Mars, Jupiter, Saturne, Uranus, Neptune.");
+const dlg=$("#zeroDlg");
+function askZero(){$("#zeroP").textContent=(who?who+", es-tu":"Es-tu")+" sûr de vouloir remettre tous tes scores à 0 ?";try{dlg.showModal()}catch(e){dlg.setAttribute("open","")}$("#zeroNo").focus()}
+const closeDlg=()=>{try{dlg.close()}catch(e){dlg.removeAttribute("open")}};
+$("#zeroNo").onclick=closeDlg;
+$("#zeroYes").onclick=()=>{S.st={};S.r=Date.now();S.best={};S.dp={};S.miss={};save();closeDlg();stop();G=null;show("map");renderMap()};
+$("#reset").onclick=askZero;$("#zeroBtn").onclick=askZero;
+
+/* ---- joueurs ---- */
+function renderWho(){const box=$("#players");box.textContent="";
+ LS.get("sg-joueurs",[]).forEach(n=>{const b=document.createElement("button");b.type="button";b.className="pbtn";const t=document.createElement("span");t.textContent=n;const s=document.createElement("small");s.textContent=plural(ptsOf(LS.get(KEY+":"+n,{})),"point");b.append(t,s);b.onclick=()=>pick_(n);box.append(b)});
+ $("#whoTxt").textContent=box.children.length?"Clique sur ton prénom, ou écris-le si c'est ta première fois.":"Écris ton prénom : tes points seront gardés rien que pour toi.";$("#nm").value=""}
+function pick_(n){load(n);window.SG&&SG.sync();try{localStorage.setItem("sg-joueur",n)}catch(e){}
+ $("#whoBtn").textContent=n+" · changer";$("#whoBtn").classList.remove("hidden");$("#zeroBtn").classList.remove("hidden");syncOpts();renderChips();show("map");renderMap()}
+$("#whoF").onsubmit=e=>{e.preventDefault();let n=$("#nm").value.trim().replace(/\s+/g," ").slice(0,20);if(!n){$("#nm").focus();return}
+ n=n.charAt(0).toUpperCase()+n.slice(1);const list=LS.get("sg-joueurs",[]),f=list.find(x=>x.toLowerCase()===n.toLowerCase());if(f)n=f;else{list.push(n);list.sort((a,b)=>a.localeCompare(b,"fr"));LS.set("sg-joueurs",list)}pick_(n)};
+$("#whoBtn").onclick=()=>{stop();G=null;renderWho();show("who")};
+window.SG&&SG.init({game:KEY,title:TITLE,unit:"points",max:0,keys:["st","best","dp"],total:()=>ptsOf(S),who:()=>who,state:()=>S,apply:()=>{LS.set(KEY+":"+who,S);total();try{if(!document.querySelector("#vMap").classList.contains("hidden"))renderMap()}catch(e){}},names:()=>{try{if(!document.querySelector("#vWho").classList.contains("hidden"))renderWho()}catch(e){}}});
+renderWho();show("who");
+}
+</script>
+</body>
+</html>
