@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Révisions de français CE2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+
+/* VOICE: énergique, encourageant, bref : on révise vite et juste
+   IDEA: un archipel où chaque île est une règle du cahier ; un Grand mélange ; un récif pour les erreurs à revoir
+   PICTURE: la mer, douze îles reliées par un chemin pointillé ; Plume la chouette guide ; une toile d'araignée pour le bilan
+   COLOUR and TYPE: même famille que les autres archipels (mer turquoise, sable, corail, or) ; Baloo 2 + Nunito
+   LAYOUT: carte + niveau ; en jeu, la question en grand, une barre de temps, 2 à 4 réponses à toucher */
+:root{color-scheme:light dark;
+--bg:light-dark(#2cb5c9,#0b3a52);--sea2:light-dark(#1d95ab,#082c3f);--deep:light-dark(#0b5d75,#06212f);
+--ink:light-dark(#11303c,#e7f6fa);--card:light-dark(#ffffff,#113247);--line:light-dark(#d9eef2,#1f4a62);
+--sand:#f7d58b;--coral:#ff6b4a;--gold:#ffc23a;--ok:#2f9e52;--ko:#e0483a;--muted:light-dark(#4d6b76,#9fc3cf);--violet:#8a5cd6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+button,select{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible,summary:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+header{background:var(--deep);color:#fff;padding:18px max(4vw,16px);display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;justify-content:space-between}
+header h1{font-size:clamp(30px,5vw,48px);font-weight:800}
+header p{margin:2px 0 0;opacity:.85;font-size:16px}
+.hbtns{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.chest{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.12);border-radius:16px;padding:8px 16px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+.chest svg{width:26px;height:26px}
+.whochip{min-height:44px;border:0;border-radius:16px;padding:8px 16px;font-weight:800;background:rgba(255,255,255,.14);color:#fff}
+main{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,40px) max(3vw,12px) 40px}
+.hidden{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* cartes et boutons */
+.card{background:var(--card);color:var(--ink);border-radius:28px;padding:clamp(20px,4vw,44px);box-shadow:0 10px 0 var(--sea2);max-width:900px;margin:0 auto}
+.card h2{font-size:clamp(28px,4.5vw,42px);margin-bottom:12px}
+.btn{min-height:48px;border:0;border-radius:16px;padding:10px 20px;font-weight:800;background:var(--coral);color:#fff;box-shadow:0 4px 0 #c94a2e;transition:transform .1s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #c94a2e}
+.btn.soft{background:var(--line);color:var(--ink);box-shadow:0 4px 0 light-dark(#b6d6dd,#0a2433)}
+.btn.small{min-height:44px;padding:8px 14px;font-size:15px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0 16px}
+.center{text-align:center}.center .row{justify-content:center}
+/* qui joue */
+.who{max-width:640px}.who p{margin:0 0 18px;font-size:18px}
+.players{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:22px}
+.players:empty{display:none}
+.pbtn{min-height:64px;border:3px solid var(--line);background:none;border-radius:18px;padding:8px 12px;font-weight:800;font-size:20px;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:2px}
+.pbtn:hover{border-color:var(--coral)}.pbtn small{font-size:14px;color:var(--muted);font-weight:700}
+#whoF{display:flex;flex-wrap:wrap;gap:10px}
+#nm{flex:1 1 200px;min-height:52px;font:inherit;font-size:20px;padding:8px 14px;border-radius:14px;border:3px solid var(--line);background:transparent;color:var(--ink)}
+#nm:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+/* niveau */
+.lvlbox{background:var(--card);border-radius:24px;padding:16px clamp(16px,3vw,24px);margin-bottom:18px;box-shadow:0 6px 0 var(--sea2)}
+.lvlbox h2{font-size:22px;margin-bottom:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;border:3px solid var(--line);background:none;border-radius:99px;padding:4px 14px;font-weight:800;font-size:16px;display:inline-flex;align-items:center;gap:6px}
+.chip i{font-style:normal;display:inline-grid;place-items:center;width:24px;height:24px;border-radius:99px;background:var(--line);font-size:13px}
+.chip:hover{border-color:var(--coral)}
+.chip[aria-pressed=true]{background:var(--coral);border-color:var(--coral);color:#fff}
+.chip[aria-pressed=true] i{background:rgba(255,255,255,.3)}
+.chip.cp[aria-pressed=true]{background:var(--violet);border-color:var(--violet)}
+#lvlTxt{margin:10px 0 0;color:var(--muted);font-weight:700}
+/* carte */
+#map{position:relative;width:100%;border-radius:28px;background:radial-gradient(120% 90% at 30% 20%,light-dark(#5fd0de,#11506b),transparent 60%),var(--bg);box-shadow:inset 0 0 0 3px rgba(255,255,255,.25)}
+#map>svg{position:absolute;inset:0;width:100%;height:100%}
+.isl{position:absolute;transform:translate(-50%,-50%);border:0;background:none;padding:0;width:clamp(92px,14%,136px);display:flex;flex-direction:column;align-items:center;text-align:center;border-radius:18px}
+.isl>svg:first-child{width:100%;height:auto;animation:bob 4s ease-in-out infinite;animation-delay:calc(var(--d)*-0.5s)}
+.isl b{display:block;font-family:"Baloo 2",sans-serif;font-size:16px;line-height:1.1;background:var(--card);color:var(--ink);padding:4px 10px;border-radius:12px;margin-top:-4px;box-shadow:0 3px 0 rgba(0,0,0,.15)}
+.isl .stars{display:flex;gap:2px;margin-top:4px}
+.isl .rev{margin-top:4px;font-weight:800;font-size:14px;color:#fff;background:var(--ko);border-radius:99px;padding:1px 10px}
+.isl.locked>svg:first-child{filter:grayscale(1) brightness(.85);opacity:.7}
+.isl.locked b{opacity:.75}
+.isl:not(.locked):hover>svg:first-child{transform:scale(1.06)}
+.isl .lock{position:absolute;width:26px;top:20%;left:12%}
+@keyframes bob{50%{translate:0 -5px}}
+.st{width:20px;height:20px;fill:rgba(255,255,255,.35)}.st.on{fill:var(--gold);filter:drop-shadow(0 1px 0 #b97a00)}
+.intro{display:flex;gap:16px;align-items:center;margin:20px 0 0;font-weight:700;font-size:18px;color:light-dark(#08303d,#e7f6fa)}
+.intro svg{width:70px;flex:none}
+details.parents{margin-top:24px;background:var(--card);border-radius:20px;padding:6px 20px}
+details.parents summary{font-family:"Baloo 2",sans-serif;font-size:20px;padding:10px 0;cursor:pointer}
+details.parents p,details.parents li{max-width:72ch}
+details.parents p{margin:6px 0 12px}
+details.parents ul{margin:0 0 12px;padding-left:22px}
+details.parents table{border-collapse:collapse;margin:4px 0 14px;font-size:16px}
+details.parents td,details.parents th{border-bottom:1px solid var(--line);padding:5px 12px 5px 0;text-align:left;vertical-align:top}
+label.chk{display:flex;gap:8px;align-items:center;min-height:44px}
+label.chk input{width:22px;height:22px}
+select{min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--card);padding:4px 10px}
+/* jeu */
+.bar{display:flex;align-items:center;gap:10px 12px;flex-wrap:wrap;margin-bottom:16px}
+.prog{flex:1 1 140px;height:16px;border-radius:99px;background:rgba(255,255,255,.35);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--gold);border-radius:99px;transition:width .3s}
+.pill{font-weight:800;color:light-dark(#08303d,#fff);white-space:nowrap;font-variant-numeric:tabular-nums}
+.lv{display:inline-block;font-weight:800;font-size:14px;color:#fff;border-radius:99px;padding:4px 12px;background:var(--coral)}
+.lv.p{background:var(--violet)}
+.play{max-width:620px;text-align:center;position:relative;overflow:hidden}
+.tag{display:inline-block;font-weight:800;font-size:14px;color:#fff;border-radius:99px;padding:3px 12px;margin-bottom:6px}
+.eq{font-family:"Baloo 2",sans-serif;font-weight:800;font-size:clamp(46px,11vw,92px);line-height:1.1;margin:8px 0 10px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.eq .ans{display:inline-block;min-width:1.6em;padding:0 .12em;border-bottom:6px solid var(--coral);color:var(--coral)}
+.eq .ans.empty{color:var(--line)}
+.eq.good .ans{border-color:var(--ok);color:var(--ok)}
+.eq.bad .ans{border-color:var(--ko);color:var(--ko);text-decoration:line-through}
+.timer{height:12px;border-radius:99px;background:var(--line);overflow:hidden;margin:0 auto 6px;max-width:440px}
+.timer i{display:block;height:100%;width:0;border-radius:99px;background:var(--gold)}
+.tlbl{display:grid;grid-template-columns:1fr 1fr;max-width:440px;margin:0 auto;font-size:13px;color:var(--muted);font-weight:700}
+.fb{min-height:64px;margin:12px 0 6px;font-weight:800;font-size:22px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.fb small{font-size:17px;color:var(--muted);font-weight:700}
+.fb .tier{font-family:"Baloo 2",sans-serif;font-size:30px;line-height:1}
+.t0{color:#d18a00}.t1{color:var(--coral)}.t2{color:var(--ok)}.tko{color:var(--ko)}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:360px;margin:6px auto 0}
+.pad button{min-height:62px;border:0;border-radius:16px;background:var(--line);font-family:"Baloo 2",sans-serif;font-weight:800;font-size:30px;box-shadow:0 4px 0 light-dark(#b6d6dd,#0a2433);touch-action:manipulation}
+.pad button:active{transform:translateY(3px);box-shadow:0 1px 0 light-dark(#b6d6dd,#0a2433)}
+.pad .okk{background:var(--coral);color:#fff;box-shadow:0 4px 0 #c94a2e;font-size:24px}
+.pad .del{font-size:24px}
+.up{position:absolute;inset:0;display:grid;place-items:center;background:color-mix(in srgb,var(--violet) 92%,transparent);color:#fff;font-family:"Baloo 2",sans-serif;font-weight:800;font-size:clamp(30px,6vw,46px);line-height:1.1;padding:20px;animation:pop .9s ease both}
+.up small{display:block;font-size:20px;font-family:Nunito,sans-serif}
+@keyframes pop{0%{opacity:0;transform:scale(.8)}20%{opacity:1;transform:scale(1)}80%{opacity:1}100%{opacity:0}}
+.count{font-family:"Baloo 2",sans-serif;font-weight:800;font-size:clamp(80px,18vw,150px);color:var(--coral);line-height:1.1;margin:30px 0}
+.owlrow{display:flex;align-items:flex-end;gap:14px;max-width:900px;margin:22px auto 0}
+.owlrow svg{width:84px;flex:none}
+.bubble{position:relative;background:var(--card);border-radius:20px;padding:14px 18px;font-weight:700;font-size:18px;flex:1;margin-bottom:20px}
+.bubble::before{content:"";position:absolute;left:-12px;bottom:18px;border:12px solid transparent;border-right-color:var(--card);border-left:0}
+/* résultats */
+.big{display:flex;gap:8px;justify-content:center;margin:14px 0}
+.big .st{width:64px;height:64px;fill:var(--line)}.big .st.on{fill:var(--gold)}
+.score{font-family:"Baloo 2",sans-serif;font-weight:800;font-size:clamp(48px,10vw,80px);line-height:1;color:var(--coral);font-variant-numeric:tabular-nums}
+.calc{color:var(--muted);font-weight:700;margin:6px 0 14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:14px 0 18px}
+.stats div{background:light-dark(#f1f8fa,#0d2939);border-radius:16px;padding:10px}
+.stats b{display:block;font-family:"Baloo 2",sans-serif;font-size:28px;line-height:1.1;font-variant-numeric:tabular-nums}
+.stats span{font-size:14px;color:var(--muted);font-weight:700}
+.redo{background:light-dark(#fff4d6,#2b3b2a);border-radius:16px;padding:12px 16px;margin:0 0 18px;text-align:left}
+.redo b{display:block;margin-bottom:4px}
+.redo span{display:inline-block;font-variant-numeric:tabular-nums;font-weight:800;margin:2px 14px 2px 0}
+dialog{border:0;border-radius:24px;padding:28px;max-width:min(440px,92vw);background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.4)}
+dialog::backdrop{background:rgba(5,10,30,.6)}
+dialog h2{font-size:28px;margin-bottom:10px}dialog p{margin:0 0 22px;font-size:18px}
+dialog .row{justify-content:flex-end;margin:0}
+@media (max-width:600px){.isl b{font-size:14px;padding:3px 7px}.st{width:16px;height:16px}.pad button{min-height:56px}.owlrow svg{width:60px}.chip{font-size:15px;padding:4px 10px}}
+@media (max-width:700px){body.playing header{padding:10px 16px}body.playing header h1{font-size:24px}body.playing header p,body.playing .hbtns{display:none}body.playing main{padding-top:10px}body.playing .bar{margin-bottom:10px}.play .eq{margin:2px 0 6px}.play .fb{min-height:52px;margin:6px 0 2px;font-size:19px}.play .fb .tier{font-size:26px}}
+@media (max-height:760px) and (max-width:700px){.pad{gap:8px}.pad button{min-height:50px;font-size:26px}}
+@media (prefers-reduced-motion:reduce){.isl>svg:first-child{animation:none}.prog i{transition:none}.up{animation:none}}
+
+/* --- spécifique aux révisions de français --- */
+.qbox{font-family:"Baloo 2",Nunito,sans-serif;font-weight:800;font-size:clamp(24px,4.6vw,36px);line-height:1.25;margin:8px 0 12px;text-wrap:balance}
+.qbox small{display:block;font-family:Nunito,sans-serif;font-weight:700;font-size:clamp(16px,2.4vw,19px);color:var(--muted);margin-top:6px}
+.qbox .vb{color:var(--coral)}
+.qbox .blank{display:inline-block;min-width:2.6em;border-bottom:5px solid var(--coral);color:transparent;line-height:1}
+.qbox .blank.fill{color:var(--ok);border-color:var(--ok)}.qbox .blank.fill.bad{color:var(--ok)}
+.qbox .gap{display:inline-block;min-width:1em;color:var(--coral);border-bottom:5px solid var(--coral)}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px;max-width:640px;margin:10px auto 0}
+.opt{position:relative;min-height:62px;border:3px solid var(--line);background:none;border-radius:18px;font-weight:800;font-size:clamp(18px,2.8vw,22px);padding:10px 14px 10px 46px;color:var(--ink);text-align:left;touch-action:manipulation}
+.opt i{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-style:normal;width:26px;height:26px;border-radius:99px;background:var(--line);display:grid;place-items:center;font-size:14px}
+.opt:hover:not(:disabled){border-color:var(--coral)}
+.opt.good{background:var(--ok);border-color:var(--ok);color:#fff}.opt.good i{background:rgba(255,255,255,.3)}
+.opt.bad{background:var(--ko);border-color:var(--ko);color:#fff}.opt.bad i{background:rgba(255,255,255,.3)}
+.opt:disabled{cursor:default}
+.rule{background:light-dark(#fff4d6,#2b3b2a);border-radius:16px;padding:12px 16px;margin:10px auto 0;max-width:640px;text-align:left;font-weight:700}
+.rule b{display:block;font-family:"Baloo 2",sans-serif;font-size:19px}
+.isl .mix{margin-top:4px;font-weight:800;font-size:13px;color:#fff;background:var(--violet);border-radius:99px;padding:1px 10px}
+.radar{display:block;width:100%;max-width:440px;height:auto;margin:0 auto}
+.radar text{font:700 12px Nunito,sans-serif;fill:currentColor}
+.dlist{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px 16px;margin:10px 0 0;padding:0;list-style:none;text-align:left;font-size:15px}
+.dlist li{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:3px 0}
+.dlist b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.dlist .plus{color:var(--ok)}
+.legend{display:flex;justify-content:center;gap:16px;font-size:14px;font-weight:700;color:var(--muted);margin-top:4px}
+.legend span::before{content:"";display:inline-block;width:14px;height:10px;border-radius:3px;margin-right:6px;vertical-align:middle;background:var(--c)}
+dialog.bilan{max-width:min(620px,94vw);max-height:90vh;overflow:auto}
+.lvtop{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
+</style>
+<script src="../scores.js"></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="owl" viewBox="0 0 100 110">
+  <ellipse cx="50" cy="104" rx="30" ry="5" fill="rgba(0,0,0,.18)"/>
+  <path d="M22 30 L18 8 L36 20Z M78 30 L82 8 L64 20Z" fill="#6e4429"/>
+  <ellipse cx="50" cy="62" rx="34" ry="40" fill="#8a5a3b"/><ellipse cx="50" cy="72" rx="22" ry="27" fill="#f3d7a8"/>
+  <path d="M16 60 Q10 84 30 94 Q24 74 26 58Z M84 60 Q90 84 70 94 Q76 74 74 58Z" fill="#6e4429"/>
+  <circle cx="36" cy="44" r="14" fill="#fff"/><circle cx="64" cy="44" r="14" fill="#fff"/>
+  <circle cx="38" cy="46" r="7" fill="#1b1b1b"/><circle cx="62" cy="46" r="7" fill="#1b1b1b"/>
+  <circle cx="40" cy="43" r="2.4" fill="#fff"/><circle cx="64" cy="43" r="2.4" fill="#fff"/>
+  <path d="M45 56 L55 56 L50 66Z" fill="#ff9a2e"/>
+  <path d="M40 98 l-4 6 M44 98 l0 7 M56 98 l0 7 M60 98 l4 6" stroke="#ff9a2e" stroke-width="3" stroke-linecap="round"/>
+  <path d="M30 22 L70 22 L50 12Z" fill="#11303c"/><rect x="44" y="20" width="12" height="6" fill="#11303c"/>
+  <path d="M68 22 q4 6 2 12" stroke="#ffc23a" stroke-width="2.5" fill="none"/>
+ </symbol>
+ <symbol id="star" viewBox="0 0 24 24"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.7 7-6.3-3.9-6.3 3.9 1.7-7L2 9.2l7.1-.6z"/></symbol>
+ <symbol id="coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffc23a"/><circle cx="12" cy="12" r="7" fill="none" stroke="#b97a00" stroke-width="1.6"/><text x="12" y="16" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="10" fill="#b97a00">Aa</text></symbol>
+</svg>
+
+<header>
+ <div><h1>L'Archipel des révisions</h1><p>Français CE2 · Annie Moison — juste et rapide, jusqu'au réflexe !</p></div>
+ <div class="hbtns">
+  <div class="chest" aria-live="polite"><svg viewBox="0 0 24 24"><use href="#coin"/></svg><span id="total">0 point</span></div>
+  <button class="whochip hidden" id="whoBtn" type="button"></button>
+  <button class="whochip hidden" id="zeroBtn" type="button">Remettre à zéro</button>
+ </div>
+</header>
+
+<main>
+ <section id="vWho">
+  <div class="card who">
+   <h2>Qui révise ?</h2>
+   <p id="whoTxt">Écris ton prénom : tes points seront gardés rien que pour toi.</p>
+   <div class="players" id="players"></div>
+   <form id="whoF"><label for="nm" class="sr">Ton prénom</label><input id="nm" maxlength="20" placeholder="Ton prénom" autocomplete="off" autocapitalize="words" spellcheck="false"><button class="btn" type="submit">C'est moi !</button></form>
+  </div>
+ </section>
+
+ <section id="vMap" class="hidden">
+  <div class="lvlbox">
+   <div class="lvtop"><h2>Choisis ton niveau</h2><button class="btn small" id="bilanBtn" type="button">Mon bilan</button></div>
+   <div class="chips" id="chips" role="group" aria-label="Niveau de difficulté"></div>
+   <p id="lvlTxt"></p>
+  </div>
+  <div id="map" role="group" aria-label="Carte des îles"></div>
+  <div class="intro"><svg viewBox="0 0 100 110"><use href="#owl"/></svg><span id="introTxt">Une île par règle du cahier, puis le Grand mélange. Réponds vite et juste : plus tu vas vite, plus tu gagnes de points. Les erreurs reviennent plus tard, jusqu'à ce qu'elles soient sues.</span></div>
+  <details class="parents">
+   <summary>Le coin des parents</summary>
+   <p><b>Le contenu</b> reprend le dossier de révisions du trimestre : le sujet, le présent des verbes du 1er et du 2e groupe (avec -ger, -cer et les verbes en « se »), être / avoir / aller, ai / es / est, la phrase interrogative, ou / où, c / ç et g / ge / gu, les accords (chasse aux S) et les mots à savoir écrire. Le <b>Grand mélange</b> tire dans toutes les règles.</p>
+   <p><b>Le but : des réponses automatiques.</b> Les questions sont courtes, le temps compte (zone « Éclair » ×3, « Rapide » ×2), et la règle s'affiche après chaque erreur.</p>
+   <ul>
+    <li><b>Niveaux</b> : Découverte et Facile proposent 2 réponses et les cas simples ; Moyen et Difficile, 3 réponses et toutes les personnes ; Très difficile et Expert, 4 réponses et les pièges (-ger, -cer, verbes en « se », il impersonnel, -aux, questions à corriger), avec moins de temps. Le mode Progressif monte d'un niveau toutes les 3 bonnes réponses d'affilée.</li>
+    <li><b>Réintroduction espacée des erreurs</b> : une question ratée revient 2 puis 5 questions plus tard dans la même série. Elle reste ensuite en mémoire : elle réapparaît dans les séries suivantes de la même règle (et au Récif des revanches), puis le lendemain après une première réussite rapide. Elle disparaît après deux réussites rapides.</li>
+    <li><b>Bilan</b> : la toile d'araignée montre les points gagnés dans chaque domaine ; elle s'affiche à la fin de chaque série et avec le bouton « Mon bilan ».</li>
+   </ul>
+   <p>Étoiles : 1 à partir de 60 % de réussite, 2 à partir de 85 %, 3 avec au moins 95 % et 60 % de réponses en « Éclair ». Les touches 1 à 4 du clavier choisissent une réponse.</p>
+   <div class="row">
+    <label class="chk">Questions par série <select id="len"><option value="10">10</option><option value="15">15</option><option value="20">20</option></select></label>
+    <label class="chk"><input type="checkbox" id="all"> Ouvrir toutes les îles</label>
+    <label class="chk"><input type="checkbox" id="snd"> Petits sons</label>
+    <button class="btn soft small" id="reset" type="button">Remettre à zéro les scores</button>
+   </div>
+  </details>
+ </section>
+
+ <section id="vPlay" class="hidden">
+  <div class="bar">
+   <button class="btn soft small" id="back" type="button">← La carte</button>
+   <div class="prog" aria-hidden="true"><i id="pbar"></i></div>
+   <span class="pill" id="count"></span>
+   <span class="lv" id="lvBadge"></span>
+   <span class="pill" id="live"></span>
+  </div>
+  <div class="card play" id="stage" aria-live="polite"></div>
+  <div class="owlrow"><svg viewBox="0 0 100 110" aria-hidden="true"><use href="#owl"/></svg><div class="bubble" id="bubble"></div></div>
+ </section>
+</main>
+
+<dialog id="zeroDlg" aria-labelledby="zeroT">
+ <h2 id="zeroT">Remettre à zéro ?</h2>
+ <p id="zeroP">Es-tu sûr de vouloir remettre tous tes scores à 0 ?</p>
+ <div class="row"><button class="btn soft" id="zeroNo" type="button">Non, je garde</button><button class="btn" id="zeroYes" type="button">Oui, tout effacer</button></div>
+</dialog>
+<dialog id="bilanDlg" class="bilan" aria-labelledby="bilanT">
+ <div class="lvtop"><h2 id="bilanT">Mon bilan</h2><button class="btn soft small" id="bilanX" type="button">Fermer</button></div>
+ <div id="bilanBox"></div>
+</dialog>
+
+<script>
+{
+/* ===== Banques de questions : révisions de français CE2 (d'après le dossier de révisions du trimestre) ===== */
+const P=a=>a[Math.random()*a.length|0];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const NOPT=[2,2,3,3,4,4],TAG=[0,0,1,1,2,2];
+const BL=`<span class="blank">……</span>`;
+/* q : énoncé (HTML), a : bonne réponse, w : mauvaises réponses possibles, e : rappel de la règle */
+function Q(dom,l,q,a,w,e,read){return{dom,l,q,a,w:[...new Set(w.filter(x=>x&&x!==a))],e,read:read||q}}
+const strip=h=>String(h).replace(/<[^>]+>/g,"").replace(/……/g,"…");
+
+/* ---------- 1. Le sujet ---------- */
+const SUJ=[
+[0,"Le chat dort sur le canapé.","dort","Le chat",["le canapé","sur le canapé","dort"]],
+[0,"Valérie court dans la cour.","court","Valérie",["la cour","dans la cour","court"]],
+[0,"Les oiseaux chantent dans l'arbre.","chantent","Les oiseaux",["l'arbre","dans l'arbre","chantent"]],
+[0,"Nous jouons au parc.","jouons","Nous",["au parc","le parc","jouons"]],
+[0,"Tu manges une pomme.","manges","Tu",["une pomme","manges","pomme"]],
+[0,"Mes parents regardent un film.","regardent","Mes parents",["un film","regardent","film"]],
+[1,"Chaque matin, mon grand frère prend le bus.","prend","mon grand frère",["Chaque matin","le bus","grand"]],
+[1,"Le petit chat noir dort.","dort","Le petit chat noir",["Le petit chat","noir","petit"]],
+[1,"Dans la forêt, les loups hurlent.","hurlent","les loups",["la forêt","Dans la forêt","hurlent"]],
+[1,"Les élèves de CE2 écoutent la maîtresse.","écoutent","Les élèves de CE2",["la maîtresse","CE2","écoutent"]],
+[1,"Le Rhône se jette dans la mer.","se jette","Le Rhône",["la mer","dans la mer","se"]],
+[1,"Valérie court. Elle arrive la première.","arrive","Elle",["Valérie","la première","court"]],
+[1,"Ma sœur et moi préparons un gâteau.","préparons","Ma sœur et moi",["Ma sœur","moi","un gâteau"]],
+[2,"Il pleut depuis ce matin.","pleut","Il",["ce matin","depuis ce matin","personne : il n'y a pas de sujet"]],
+[2,"C'est une belle journée.","est","C'",["une belle journée","journée","belle"]],
+[2,"Voici une journée qui commence bien.","commence","qui",["une journée","bien","Voici"]],
+[2,"Les enfants vont aux toilettes puis ils se lavent les mains.","se lavent","ils",["Les enfants","les mains","les toilettes"]],
+[2,"Avec le silex, les hommes préhistoriques fabriquent des outils.","fabriquent","les hommes préhistoriques",["le silex","des outils","Avec le silex"]],
+[2,"Il y a du soleil.","y a","Il",["du soleil","soleil","y"]],
+[2,"Dans la grotte dorment des ours.","dorment","des ours",["la grotte","Dans la grotte","dorment"]]
+];
+function gSujet(l){const it=P(SUJ.filter(x=>x[0]<=TAG[l]));const [,s,v,a,w]=it;
+ const why=a==="C'"?"Dans « C'est », le sujet est « c' »."
+  :a==="qui"?"« qui » est sujet : c'est lui qui commence (il remplace « une journée »)."
+  :a==="Il"&&/pleut|y a/.test(v)?"C'est le « il » impersonnel : il ne représente personne, mais il est sujet."
+  :a==="des ours"?"Qui est-ce qui dort ? Ce sont des ours. Ici le sujet est placé après le verbe."
+  :`Qui est-ce qui ${v.replace(/^se /,"se ")} ? → C'est « ${a} ».`;
+ return Q(0,l,`« ${s} »<br><small>Quel est le <b>sujet</b> du verbe <b class="vb">${v}</b> ?</small>`,a,w,why,`${s} Quel est le sujet du verbe ${v} ?`)}
+
+/* ---------- conjugaison ---------- */
+const PERS=[["je"],["tu"],["il","elle","on"],["nous"],["vous"],["ils","elles"]];
+const NOMS=[["Le chien",2],["Ma sœur",2],["Mon copain",2],["Les enfants",5],["Mes parents",5],["Les élèves",5],["Léa et moi",3],["Toi et ta sœur",4]];
+const vow=s=>/^[aeéèêiîoôuh]/i.test(s);
+const PRO_REF=["me","te","se","nous","vous","se"];
+function withRef(form,p,refl){if(!refl)return form;const r=PRO_REF[p];return (p!==3&&p!==4&&vow(form)?r[0]+"'":r+" ")+form}
+function subj(p,form,useNoun){if(useNoun){const c=NOMS.filter(n=>n[1]===p);if(c.length)return P(c)[0]}const s=P(PERS[p]);if(p===0&&vow(form))return"J'";return cap(s)}
+const V1=[["jouer"],["aimer"],["arriver"],["dessiner"],["déjeuner"],["donner"],["habiter"],["travailler"],["regarder"],["chanter"],["voyager",1],["manger",1],["ranger",1],["nager",1],["plonger",1],["mélanger",1],["corriger",1],["lancer",1],["tracer",1],["commencer",1],["effacer",1],["placer",1],["avancer",1],["se réveiller",2],["s'habiller",2],["se ranger",2],["se balancer",2],["se laver",2]];
+const E1=["e","es","e","ons","ez","ent"];
+function conj1(inf,p){const refl=/^(se |s')/.test(inf),b=inf.replace(/^(se |s')/,""),st=b.slice(0,-2);let f=st+E1[p];if(p===3){if(/g$/.test(st))f=st+"eons";if(/c$/.test(st))f=st.slice(0,-1)+"çons"}return{f:withRef(f,p,refl),raw:f,st,refl,b}}
+function gPres1(l){const T=TAG[l];const v=P(T===2&&Math.random()<.65?V1.filter(x=>x[1]):V1.filter(x=>(x[1]||0)<=Math.min(T,1)))[0];
+ const special=/(ger|cer)$/.test(v.replace(/^(se |s')/,""));
+ let p=T===0?P([0,1,2]):(special&&T===2&&Math.random()<.5?3:P([0,1,2,3,4,5]));
+ const c=conj1(v,p),useNoun=T>=1&&Math.random()<.35&&!c.refl;
+ const s=subj(p,c.f,useNoun);
+ const w=new Set();E1.forEach((e,k)=>{if(k!==p){let f=c.st+e;w.add(withRef(f,p,c.refl))}});
+ if(p===3&&/g$/.test(c.st))w.add(withRef(c.st+"ons",p,c.refl));
+ if(p===3&&/c$/.test(c.st))w.add(withRef(c.st+"ons",p,c.refl));
+ if(p===5)w.add(withRef(c.st+"e",p,c.refl));
+ if(c.refl)w.add(withRef(c.raw,p===0?2:0,true));
+ const why=p===3&&/[gc]$/.test(c.st)?(/g$/.test(c.st)?"Verbe en -ger : on garde le e devant -ons pour faire le son [j] → nous "+c.raw+".":"Verbe en -cer : on met une cédille devant -ons → nous "+c.raw+".")
+  :`Verbe du 1er groupe : avec ${PERS[p].join(", ")}, la terminaison est -${E1[p]}${c.refl?" (et « "+PRO_REF[p]+" » devant le verbe)":""}.`;
+ return Q(1,l,`<small>(${v})</small><br>${s}${s.endsWith("'")?"":" "}${BL}`,c.f,[...w],why,`${v}. ${s} …`)}
+const V2=[["finir"],["choisir"],["obéir"],["réfléchir"],["grossir"],["maigrir"],["nourrir"],["ralentir"],["applaudir"],["agir"],["remplir"],["guérir"],["vieillir"],["réussir"],["bâtir"],["réagir"],["envahir"],["se salir",2]];
+const E2=["is","is","it","issons","issez","issent"];
+function gPres2(l){const T=TAG[l];const v=P(V2.filter(x=>(x[1]||0)<=T))[0],refl=/^se /.test(v),b=v.replace(/^se /,""),st=b.slice(0,-2);
+ const p=T===0?P([0,1,2]):P([0,1,2,3,4,5]),f=withRef(st+E2[p],p,refl),s=subj(p,f,T>=1&&Math.random()<.3&&!refl);
+ const w=[...E2.map(e=>st+e),st+"its",st+"ons",st+"ent",st+"isent",st+"issents"].map(x=>withRef(x,p,refl));
+ const why=`Verbe du 2e groupe (-ir, nous -issons) : ${E2.join(", ")}. Avec ${PERS[p].join(", ")} → -${E2[p]}${p===0?" (jamais de t : je réussis)":""}.`;
+ return Q(2,l,`<small>(${v})</small><br>${s}${s.endsWith("'")?"":" "}${BL}`,f,w,why,`${v}. ${s} …`)}
+const IRR={être:["suis","es","est","sommes","êtes","sont"],avoir:["ai","as","a","avons","avez","ont"],aller:["vais","vas","va","allons","allez","vont"]};
+const FR={être:["en classe.","en retard.","heureux.","à l'heure.","en vacances.","à l'école.","gentil."],avoir:["froid.","8 ans.","raison.","faim.","un frère.","peur du noir.","soif."],aller:["au cinéma.","à la piscine.","à l'école.","au parc.","chez Mamie."]};
+function gIrr(l){const T=TAG[l],vb=P(["être","avoir","aller"]),p=T===0?P([0,1,2]):P([0,1,2,3,4,5]),a=IRR[vb][p];
+ const s=p===0&&vb==="avoir"?"J'":subj(p,"x",T>=1&&Math.random()<.3),fr=P(FR[vb]);
+ let w=IRR[vb].filter((_,k)=>k!==p);
+ if(T===2){const o=Object.keys(IRR).filter(x=>x!==vb);w=shuf([...o.map(x=>IRR[x][p]),...w])}
+ const q=T===2?`${s}${s.endsWith("'")?"":" "}${BL} ${fr}<br><small>Quel verbe va ici, et à quelle forme ?</small>`:`<small>(${vb})</small><br>${s}${s.endsWith("'")?"":" "}${BL} ${fr}`;
+ return Q(3,l,q,a,w,`${vb} au présent : ${IRR[vb].map((x,k)=>PERS[k][0]+" "+x).join(", ").replace("je ai","j'ai")}.${vb==="avoir"&&T===2?" On dit « avoir froid, faim, peur, 8 ans… ».":vb==="être"&&T===2?" On dit « être gentil, en retard, en classe… ».":""}`,`${strip(q)}`)}
+
+/* ---------- ai / es / est ---------- */
+const AIE=[["J'","faim.","ai"],["Tu","gentil.","es"],["Mon chat","noir.","est"],["Tu","en vacances.","es"],["Elle","à l'heure.","est"],["J'","un frère.","ai"],["Il","en retard.","est"],["J'","peur du noir.","ai"],["Tu","mon ami.","es"],["Le ciel","bleu.","est"],["J'","huit ans.","ai"],["Tu","en classe.","es"],["Paul","heureux.","est"],["J'","mal au ventre.","ai"],["On","à l'école.","est"],["Tu","très joyeux.","es"],["Ma sœur","à la piscine.","est"],["J'","froid.","ai"],["La Loire","un fleuve.","est"]];
+function gAie(l){const [s,f,a]=P(AIE);return Q(4,l,`${s}${s.endsWith("'")?"":" "}${BL} ${f}`,a,["ai","es","est"],`Moyen mémo du cadeau : j'ai, tu es, il est. Après « ${s.replace("'","e").toLowerCase()} » on écrit « ${a} ».`,`${s} … ${f}`)}
+
+/* ---------- la phrase interrogative ---------- */
+const QFO=[["Est-ce que les petits pois sont verts ?","fermée"],["Pourquoi le hibou est-il content ?","ouverte"],["Viens-tu avec nous ?","fermée"],["Où se situent les Alpes ?","ouverte"],["Quand pars-tu en vacances ?","ouverte"],["As-tu faim ?","fermée"],["Combien de fleuves traversent la France ?","ouverte"],["Tu aimes la pizza ?","fermée"],["Qui a mangé le gâteau ?","ouverte"],["Est-ce que tu viens ?","fermée"],["Comment s'appelle ton chien ?","ouverte"],["Le Rhône se jette-t-il dans la mer ?","fermée"],["Quel animal préfères-tu ?","ouverte"]];
+const QUEL=[["animal","Quel","préfères-tu ?"],["fleur","Quelle","sent le plus bon ?"],["nombres","Quels","as-tu choisis ?"],["mers","Quelles","bordent la France ?"],["fleuve","Quel","traverse Paris ?"],["saison","Quelle","aimes-tu ?"],["fruits","Quels","manges-tu ?"],["couleurs","Quelles","vois-tu dans l'arc-en-ciel ?"],["livre","Quel","lis-tu ?"],["heure","Quelle","est-il ?"],["outils","Quels","fabriquent les hommes préhistoriques ?"],["grottes","Quelles","as-tu visitées ?"],["jour","Quel","sommes-nous ?"],["montagnes","Quelles","sont les plus hautes ?"]];
+const QBIEN=[["Quand est-ce qu'on va à la piscine ?",["C'est quand qu'on va à la piscine ?","Quand qu'on va à la piscine ?","Quand est-ce qu'on va à la piscine."]],["Où est-ce qu'on va ?",["C'est où qu'on va ?","Où qu'on va ?","Où est-ce qu'on va."]],["Qui est-ce qui vient ?",["C'est qui qui vient ?","Qui c'est qui vient ?","Qui est-ce qui vient."]],["Le Rhône se jette-t-il dans la mer ?",["Le Rhône se jette-il dans la mer ?","Le Rhône se jette t-il dans la mer ?","Le Rhône se jette-t-il dans la mer."]],["Aimes-tu la pizza ?",["Aime-tu la pizza ?","Aimes tu la pizza ?","Aimes-tu la pizza."]],["Est-ce que tu viens ?",["Est ce que tu viens ?","Est-ce-que tu viens ?","Est-ce que tu viens."]],["Va-t-il à l'école ?",["Va-il à l'école ?","Va t-il à l'école ?","Vat-il à l'école ?"]],["Pourquoi pleure-t-elle ?",["Pourquoi pleure-elle ?","Pourquoi pleure t-elle ?","Pourquoi elle pleure-t-elle ?"]],["Viens-tu avec nous ?",["Viens tu avec nous ?","Vient-tu avec nous ?","Viens-tu avec nous."]]];
+function gQuest(l){const T=TAG[l],k=P([0,...(T>=1?[1,1]:[]),...(T>=2?[2,2]:[])]);
+ if(k===0){const [q,a]=P(QFO);return Q(5,l,`« ${q} »<br><small>Question <b>fermée</b> (on répond oui ou non) ou <b>ouverte</b> ?</small>`,a,["fermée","ouverte"],a==="fermée"?"On peut répondre par oui ou par non : c'est une question fermée.":"On répond par un renseignement : c'est une question ouverte (elle commence par un mot interrogatif).",`${q} Question fermée ou ouverte ?`)}
+ if(k===1){const [n,a,t]=P(QUEL),g=a.endsWith("le")||a.endsWith("les")?"féminin":"masculin",nb=a.endsWith("s")?"pluriel":"singulier";return Q(5,l,`${BL} ${n} ${t}`,a,["Quel","Quelle","Quels","Quelles"],`« ${n} » est ${g} ${nb} → « ${a.toLowerCase()} ».`,`… ${n} ${t}`)}
+ const [a,w]=P(QBIEN);return Q(5,l,`<small>Quelle question est <b>bien écrite</b> ?</small>`,a,w,"Une question se termine par « ? ». Quand on inverse, on met un trait d'union, et -t- entre deux voyelles. On n'écrit pas « C'est quand que… » mais « Quand est-ce que… ».","Quelle question est bien écrite ?")}
+
+/* ---------- ou / où ---------- */
+const OU=[["… as-tu rangé ton livre ?","Où"],["Tu veux du jus … de l'eau ?","ou"],["Je ne sais pas … il habite.","où"],["Prends ton manteau … ton blouson.","ou"],["D'… vient le vent ?","où"],["Est-ce de l'est … de l'ouest ?","ou"],["… se situent les Alpes ?","Où"],["Venise … Paris ?","ou"],["Voici la grotte … vivaient les hommes préhistoriques.","où"],["Tu préfères le chat … le chien ?","ou"],["Par … passe la Loire ?","où"],["Il pleut … il neige ?","ou"],["La ville … je suis né est petite.","où"],["Rouge, bleu … vert ?","ou"],["… vas-tu ?","Où"],["Lundi … mardi ?","ou"],["… est mon cartable ?","Où"],["Tu viens à pied … à vélo ?","ou"]];
+function gOu(l){const [s,a]=P(OU),up=a[0]==="O";return Q(6,l,s.replace("…",BL),a,up?["Ou","Où"]:["ou","où"],a.toLowerCase()==="où"?"Ici on parle d'un lieu : où, avec un accent.":"Ici c'est un choix, on peut dire « ou bien » : ou, sans accent.",s)}
+
+/* ---------- c / ç, g / ge / gu ---------- */
+const CG=[["un gar_on","ç"],["une le_on","ç"],["un ma_on","ç"],["nous commen_ons","ç"],["nous lan_ons","ç"],["j'ai re_u","ç"],["une _erise","c"],["un _ube","c"],["une _arte","c"],["nous tra_ons","ç"],["une fa_ade","ç"],["un gla_on","ç"],["le _inéma","c"],["un _ol","c"],["un pi_on","ge"],["une _itare","gu"],["une ba_e","gu"],["nous man_ons","ge"],["nous plon_ons","ge"],["une _irafe","g"],["une _omme","g"],["une bou_ie","g"],["un dra_on","g"],["un _épard","gu"],["nous na_ons","ge"],["une oran_ade","ge"],["la _are","g"],["un _enou","g"],["une va_e","gu"],["nous ran_ons","ge"],["un plon_on","ge"],["ai_u","g"]];
+function gCg(l){const [m,a]=P(CG),cfam=a==="c"||a==="ç",opts=cfam?["c","ç"]:["g","ge","gu"],full=m.replace("_",a);
+ const nxt=m.split("_")[1][0];
+ const why=cfam?(a==="ç"?`Devant ${nxt}, « c » se lit [k] : pour entendre [s], on met une cédille → ${full}.`:`Devant ${nxt}, « c » ${/[ei]/.test(nxt)?"se lit déjà [s] : pas de cédille":"se lit [k]"} → ${full}.`)
+  :a==="ge"?`Devant ${nxt}, « g » se lit [g] : pour entendre [j], on ajoute un e → ${full}.`:a==="gu"?`Devant ${nxt}, « g » se lit [j] : pour entendre [g], on ajoute un u → ${full}.`:`« g » devant ${nxt} donne déjà le bon son → ${full}.`;
+ return Q(7,l,m.replace("_",`<span class="gap">_</span>`)+`<br><small>Quelle lettre manque ?</small>`,a,opts,why,m.replace("_","…"))}
+
+/* ---------- accords ---------- */
+const ACC=[["mangent","mange","des pommes","des pomme"],["mangent","mange","des gâteaux","des gâteau"],["rangent","range","leurs cahiers","leurs cahier"],["rangent","range","leurs jouets","leurs jouet"],["regardent","regarde","des dessins animés","des dessin animés"],["écoutent","écoute","les explications","les explication"],["choisissent","choisisse","des livres","des livre"],["dessinent","dessine","des maisons","des maison"]];
+const ACC2=[["dessinent","dessine","des animaux","des animals"],["observent","observe","des végétaux","des végétals"],["ramassent","ramasse","des minéraux","des minérals"],["regardent","regarde","des chevaux","des chevals"]];
+const SUJP=[["Les enfants","Les enfant"],["Les élèves","Les élève"],["Mes parents","Mes parent"],["Les filles","Les fille"],["Mes cousins","Mes cousin"],["Les garçons","Les garçon"]];
+function gAcc(l){const T=TAG[l],[s,s1]=P(SUJP),[v,v1,o,o1]=P(T===2&&Math.random()<.5?ACC2:ACC);
+ const ok=`${s} ${v} ${o}.`,w=[`${s1} ${v} ${o}.`,`${s} ${v1} ${o}.`,`${s} ${v} ${o1}.`,`${s} ${v1}s ${o}.`,`${s1} ${v1} ${o1}.`];
+ return Q(8,l,`<small>Quelle phrase est <b>bien accordée</b> ?</small>`,ok,T===0?[w[1],w[4]]:w,`Chasse aux S : « ${s.split(" ")[0].toLowerCase()} » → ${s.split(" ")[1]} avec un s ; le sujet est au pluriel (ils) → verbe en -ent : ${v}.${/aux/.test(o)?" Pluriel en -aux : "+o.split(" ")[1]+".":""}`,"Quelle phrase est bien accordée ?")}
+
+/* ---------- mots à savoir écrire ---------- */
+const MOTS=[["un siècle",["un sièqle","un siecle","un sciècle"]],["une année",["une anée","une annèe","une anné"]],["une semaine",["une semène","une semeine","une semainne"]],["l'automne",["l'autonne","l'automme","l'otomne"]],["le printemps",["le printemp","le printant","le printemt"]],["l'hiver",["l'hivers","l'iver","l'hiveur"]],["l'été",["l'étè","l'éter","l'étai"]],["une saison",["une saizon","une saisson","une seson"]],["jamais",["jamé","jamai","jammais"]],["personne",["persone","perssonne","pèrsonne"]],["aucun",["aucin","ocun","aucunt"]],["la Méditerranée",["la Méditéranée","la Méditerannée","la Méditerrannée"]],["une montagne",["une montanie","une montagnie","une monttagne"]],["les Pyrénées",["les Pyrénés","les Pirénées","les Pyrennées"]],["un fleuve",["un fleuv","un flleuve","un fleve"]],["l'océan Atlantique",["l'océant Atlantique","l'ocean Atlantique","l'océan Atlantic"]],["les Vosges",["les Voges","les Vausges","les Vosge"]],["le Massif central",["le Massif centrale","le Massife central","le Masif central"]],["un carnivore",["un carnivor","un carnivort","un karnivore"]],["un omnivore",["un omnivor","un homnivore","un omnivorre"]],["un végétarien",["un végétarient","un végétarrien","un vègétarien"]],["un insecte",["un insect","un inssecte","un inseste"]],["une incisive",["une incisife","une insisive","une incissive"]],["une molaire",["une molère","une mollaire","une molairre"]],["une chaîne alimentaire",["une chêne alimentaire","une chaîne alimentère","une chaîne alimantaire"]],["un biface",["un bifasse","un bifface","un byface"]],["le silex",["le silexe","le sillex","le cilex"]],["une grotte",["une grote","une grrotte","une grotes"]],["la cueillette",["la ceuillette","la cueuillette","la cueillète"]],["nomade",["nomad","naumade","nommade"]],["la Préhistoire",["la Préistoire","la Préhistoir","la Prèhistoire"]],["déjeuner",["déjeunner","dèjeuner","déjeunér"]],["travailler",["travaillier","travayer","travailer"]],["voyager",["voiager","voyajer","vouayager"]],["habiter",["abiter","habitter","habiteur"]],["s'habiller",["s'abiller","s'habiler","s'habbiller"]],["se réveiller",["se reveiller","se réveiler","se réveiyer"]],["des animaux",["des animals","des animeaux","des animauxs"]],["des végétaux",["des végétals","des végéteaux","des végétauxs"]],["des minéraux",["des minérals","des minéreaux","des minérauxs"]],["un minéral",["un minérale","un minérall","un minérail"]]];
+function gMots(l){const [a,w]=P(MOTS);return Q(9,l,`<small>Comment s'écrit ce mot ?</small>`,a,w,`On écrit « ${a} ». Pour le retenir : je le regarde, je l'épelle, je ferme les yeux, je l'écris, je compare.`,"Comment s'écrit ce mot ?")}
+
+/* ---------- les domaines ---------- */
+const DOM=[
+ {n:"Le sujet",s:"Sujet",c:"#1d77d8",i:"S",g:gSujet,r:"Le sujet fait l'action et commande le verbe. Je trouve le verbe, puis je demande « Qui est-ce qui … ? »."},
+ {n:"Présent 1er groupe",s:"1er groupe",c:"#ff6b4a",i:"-er",g:gPres1,r:"Verbes en -er : e, es, e, ons, ez, ent. -ger → nous mangeons ; -cer → nous lançons."},
+ {n:"Présent 2e groupe",s:"2e groupe",c:"#e94f8a",i:"-ir",g:gPres2,r:"Verbes en -ir qui font -issons : is, is, it, issons, issez, issent. Je réussis (sans t)."},
+ {n:"Être, avoir, aller",s:"être/avoir/aller",c:"#8a5cd6",i:"3",g:gIrr,r:"être : suis, es, est, sommes, êtes, sont. avoir : ai, as, a, avons, avez, ont. aller : vais, vas, va, allons, allez, vont."},
+ {n:"ai, es, est",s:"ai / es / est",c:"#f59e0b",i:"ai",g:gAie,r:"Moyen mémo du cadeau : j'ai, tu es, il est."},
+ {n:"La phrase interrogative",s:"Questions",c:"#0ea5e9",i:"?",g:gQuest,r:"Fermée : oui ou non. Ouverte : un mot interrogatif. Quel s'accorde avec le nom. Inversion : trait d'union, -t- entre deux voyelles."},
+ {n:"ou / où",s:"ou / où",c:"#14b8a6",i:"où",g:gOu,r:"ou = ou bien (un choix). où = un lieu."},
+ {n:"c / ç, g / ge / gu",s:"c/ç · g/gu",c:"#2f9e52",i:"ç",g:gCg,r:"Devant a, o, u : ç pour [s], ge pour [j]. Devant e, i : gu pour [g]."},
+ {n:"Les accords",s:"Accords",c:"#ef4444",i:"s",g:gAcc,r:"Chasse aux S : du déterminant au nom (les enfants). Sujet pluriel → verbe en -ent (ils mangent)."},
+ {n:"Les mots à savoir écrire",s:"Mots",c:"#a16207",i:"Aa",g:gMots,r:"Je regarde le mot, je l'épelle, je ferme les yeux, je l'écris, je compare."}
+];
+function makeQ(dom,l){for(let t=0;t<20;t++){const q=DOM[dom].g(l);const w=shuf(q.w).slice(0,NOPT[l]-1);if(w.length){q.opts=shuf([q.a,...w]);q.k=dom+"|"+strip(q.q)+"|"+q.a;return q}}return null}
+
+const $=s=>document.querySelector(s);
+const KEY="revisions-ce2",TITLE="Révisions de français CE2";
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const fmt=n=>Math.round(n).toLocaleString("fr-FR");
+const plural=(n,w)=>fmt(n)+" "+w+(n>1?"s":"");
+const LVN=["Découverte","Facile","Moyen","Difficile","Très difficile","Expert"];
+const LVD=["2 réponses, les cas simples, beaucoup de temps.","2 réponses, un peu moins de temps.","3 réponses, toutes les personnes.","3 réponses, moins de temps.","4 réponses et les pièges (-ger, -cer, se, -aux…).","4 réponses, les pièges, et il faut être très rapide !"];
+const BASE=[10,20,30,45,65,90],TB=[3.5,3,2.5,2,1.6,1.2];
+const tref=q=>TB[q.l]+strip(q.read).length/11;
+const sec=x=>(Math.round(x*10)/10).toString().replace(".",",");
+const NI=DOM.length,MIX=NI,REV=NI+1;
+const IS=[...DOM.map(d=>({n:d.n,c:d.c,s:d.i})),{n:"Grand mélange",c:"#8a5cd6",s:"✱",mix:1},{n:"Récif des revanches",c:"#e0483a",rev:1}];
+
+let who=null,S=null,ac=null;
+function load(n){who=n;S=Object.assign({mode:"0",st:{},best:{},dp:{},miss:{},all:false,snd:true,len:15},LS.get(KEY+":"+n,{}))}
+function save(){if(who){LS.set(KEY+":"+who,S);window.SG&&SG.push()}}
+const ptsOf=s=>Object.values(s.best||{}).reduce((t,o)=>t+Object.values(o).reduce((a,b)=>a+b,0),0);
+function total(){$("#total").textContent=plural(ptsOf(S),"point")}
+const nMiss=()=>Object.keys(S.miss).length;
+const anyStar=j=>Object.values(S.st).some(o=>(o[j]||0)>0);
+const isOpen=i=>i===REV?nMiss()>0:(i===0||S.all||anyStar(i-1));
+const star=on=>`<svg class="st${on?" on":""}" viewBox="0 0 24 24"><use href="#star"/></svg>`;
+function tone(ok,up){if(!S.snd)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime;(up?[523,659,784,1047]:ok?[880,1175]:[320,240]).forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.type="triangle";o.frequency.value=f;g.gain.setValueAtTime(.0001,t+i*.08);g.gain.exponentialRampToValueAtTime(.16,t+i*.08+.015);g.gain.exponentialRampToValueAtTime(.0001,t+i*.08+.18);o.connect(g).connect(ac.destination);o.start(t+i*.08);o.stop(t+i*.08+.22)})}catch(e){}}
+
+/* ---- toile d'araignée ---- */
+function niceMax(v){if(v<=50)return 50;const m=10**Math.floor(Math.log10(v));return Math.ceil(v/m*2)/2*m}
+function radar(now,before){
+ const n=NI,W=520,H=400,cx=W/2,cy=H/2+4,R=128,mx=niceMax(Math.max(...now,1));
+ const pt=(i,v)=>{const a=-Math.PI/2+i*2*Math.PI/n,r=R*Math.min(v/mx,1);return[cx+r*Math.cos(a),cy+r*Math.sin(a)]};
+ const ring=f=>DOM.map((_,i)=>pt(i,mx*f).join(",")).join(" ");
+ let s=`<svg class="radar" viewBox="0 0 ${W} ${H}" role="img" aria-label="Toile d'araignée des points par domaine">`;
+ [.25,.5,.75,1].forEach(f=>s+=`<polygon points="${ring(f)}" fill="none" stroke="currentColor" stroke-opacity=".15"/>`);
+ DOM.forEach((d,i)=>{const [x,y]=pt(i,mx);s+=`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="currentColor" stroke-opacity=".15"/>`;
+  const a=-Math.PI/2+i*2*Math.PI/n,lx=cx+(R+18)*Math.cos(a),ly=cy+(R+18)*Math.sin(a),an=Math.abs(Math.cos(a))<.2?"middle":Math.cos(a)>0?"start":"end";
+  s+=`<text x="${lx.toFixed(1)}" y="${(ly+4).toFixed(1)}" text-anchor="${an}">${d.s}</text>`});
+ s+=`<text x="${cx+4}" y="${cy-R-2}" font-size="10" fill-opacity=".5">${fmt(mx)}</text>`;
+ if(before)s+=`<polygon points="${before.map((v,i)=>pt(i,v).join(",")).join(" ")}" fill="var(--muted)" fill-opacity=".18" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+ s+=`<polygon points="${now.map((v,i)=>pt(i,v).join(",")).join(" ")}" fill="var(--coral)" fill-opacity=".3" stroke="var(--coral)" stroke-width="2.5" stroke-linejoin="round"/>`;
+ now.forEach((v,i)=>{const [x,y]=pt(i,v);s+=`<circle cx="${x}" cy="${y}" r="3.5" fill="var(--coral)"/>`});
+ return s+"</svg>";
+}
+const dpArr=()=>DOM.map((_,i)=>Math.round(S.dp[i]||0));
+function bilanHTML(before,gain){const now=dpArr();
+ return radar(now,before)+(before?`<div class="legend"><span style="--c:var(--muted)">avant</span><span style="--c:var(--coral)">maintenant</span></div>`:"")+
+ `<ul class="dlist">${DOM.map((d,i)=>`<li><span>${d.s}</span><b>${fmt(now[i])}${gain&&gain[i]?` <span class="plus">+${fmt(gain[i])}</span>`:""}</b></li>`).join("")}</ul>`}
+const bdlg=$("#bilanDlg");
+$("#bilanBtn").onclick=()=>{$("#bilanBox").innerHTML=`<p>Les points gagnés dans chaque domaine de révision, depuis le début. Plus la toile est grande et régulière, mieux c'est !</p>`+bilanHTML()+(nMiss()?`<p><b>${plural(nMiss(),"question")}</b> à revoir au Récif des revanches.</p>`:"");try{bdlg.showModal()}catch(e){bdlg.setAttribute("open","")}};
+$("#bilanX").onclick=()=>{try{bdlg.close()}catch(e){bdlg.removeAttribute("open")}};
+
+/* ---- niveau ---- */
+function renderChips(){
+ $("#chips").innerHTML=LVN.map((n,k)=>`<button type="button" class="chip" data-m="${k}" aria-pressed="${S.mode===String(k)}"><i>${k+1}</i>${n}</button>`).join("")+`<button type="button" class="chip cp" data-m="P" aria-pressed="${S.mode==="P"}"><i>↗</i>Progressif</button>`;
+ $("#lvlTxt").textContent=S.mode==="P"?"Commence en Découverte et monte d'un niveau toutes les 3 bonnes réponses d'affilée.":LVD[+S.mode];
+}
+$("#chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;S.mode=b.dataset.m;save();renderChips();renderMap()});
+
+/* ---- carte ---- */
+let mode="";
+function islandSVG(i){const l=IS[i];
+ if(l.rev)return `<svg viewBox="0 0 100 74" aria-hidden="true"><ellipse cx="50" cy="60" rx="46" ry="11" fill="var(--sea2)"/><path d="M10 58 Q16 34 30 40 Q36 22 50 30 Q62 18 72 34 Q86 30 90 58Z" fill="#8c9aa3"/><path d="M22 56 Q28 42 38 46 Q46 34 56 42 Q66 34 76 46 L80 56Z" fill="#a9b6bd"/><line x1="66" y1="34" x2="66" y2="4" stroke="#5b3a22" stroke-width="3"/><path d="M66 4 L88 11 L66 18Z" fill="${l.c}"/><circle cx="40" cy="44" r="10" fill="#fff"/><path d="M35 44a5 5 0 1 1 1.5 3.6" stroke="#11303c" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M33 42.5l1.8 3.6 3.2-2.4" stroke="#11303c" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+ const fs=l.s.length>2?12:l.s.length>1?15:19;
+ return `<svg viewBox="0 0 100 74" aria-hidden="true"><ellipse cx="50" cy="58" rx="47" ry="13" fill="var(--sea2)"/><ellipse cx="50" cy="52" rx="43" ry="15" fill="#e9bd62"/><ellipse cx="50" cy="48" rx="40" ry="12" fill="#f7d58b"/><path d="M22 48 Q48 6 78 48Z" fill="#2f8f4a"/><path d="M30 47 Q47 16 64 47Z" fill="#4cb866"/><line x1="70" y1="44" x2="70" y2="10" stroke="#5b3a22" stroke-width="3"/><path d="M70 10 L92 17 L70 24Z" fill="${l.c}"/><circle cx="46" cy="37" r="12" fill="#fff"/><text x="46" y="${37+fs*.35}" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="${fs}" fill="#11303c">${l.s}</text></svg>`}
+const LOCK=`<svg class="lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" fill="#11303c"/><path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="#11303c" stroke-width="2.5" fill="none"/></svg>`;
+function renderMap(){
+ const m=$("#map"),mob=m.clientWidth<560;mode=mob?"m":"d";
+ const n=IS.length,cols=mob?2:4,rows=Math.ceil(n/cols),W=mob?400:1000,rh=mob?150:175,H=rows*rh;
+ const P_=IS.map((_,j)=>{const r=Math.floor(j/cols),c0=j%cols,c=r%2?cols-1-c0:c0;return[(c+.5)*W/cols,(r+.5)*rh+(mob?0:(c%2?14:-14))]});
+ m.style.aspectRatio=`${W}/${H}`;
+ let d=`M${P_[0][0]} ${P_[0][1]}`;for(let j=1;j<=MIX;j++){const [x0,y0]=P_[j-1],[x1,y1]=P_[j];d+=Math.abs(y0-y1)<40?` Q${(x0+x1)/2} ${Math.min(y0,y1)-30} ${x1} ${y1}`:` L${x1} ${y1}`}
+ const waves=Array.from({length:rows*4},(_,k)=>`<path d="M${(k*197)%W} ${(k*131+60)%H} q10 -8 20 0 t20 0" stroke="rgba(255,255,255,.45)" stroke-width="3" fill="none" stroke-linecap="round"/>`).join("");
+ const sm=S.st[S.mode]||{};
+ m.innerHTML=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${waves}<path d="${d}" stroke="rgba(255,255,255,.85)" stroke-width="5" stroke-dasharray="4 14" stroke-linecap="round" fill="none"/></svg>`+
+ IS.map((l,i)=>{const o=isOpen(i),s=sm[i]||0;
+  const extra=l.rev?(o?`<span class="rev">${plural(nMiss(),"question")} à revoir</span>`:""):`<span class="stars">${[0,1,2].map(k=>star(k<s)).join("")}</span>`;
+  const lab=l.rev?(o?`${l.n} : ${plural(nMiss(),"question")} à revoir`:`${l.n} : vide pour l'instant`):`Île ${i+1} : ${l.n}${o?", "+s+" étoile"+(s>1?"s":"")+" à ce niveau":", fermée"}`;
+  return `<button class="isl ${o?"":"locked"}" style="left:${P_[i][0]/W*100}%;top:${P_[i][1]/H*100}%;--d:${i}" data-i="${i}" aria-label="${lab}">${islandSVG(i)}${o?"":LOCK}<b>${l.n}</b>${extra}</button>`}).join("");
+ total();
+}
+$("#map").addEventListener("click",e=>{const b=e.target.closest(".isl");if(!b)return;const i=+b.dataset.i;
+ if(!isOpen(i)){$("#introTxt").textContent=i===REV?"Le Récif des revanches est vide : les questions que tu rates viendront s'y échouer, pour que tu prennes ta revanche.":"Cette île est encore fermée ! Gagne au moins une étoile sur l'île d'avant pour l'ouvrir.";return}intro(i)});
+new ResizeObserver(()=>{if(!S)return;if(($("#map").clientWidth<560?"m":"d")!==mode)renderMap()}).observe($("#map"));
+
+/* ---- jeu ---- */
+let G=null,raf=0,tmo=0;
+function show(v){document.body.classList.toggle("playing",v==="play");["who","map","play"].forEach(x=>$("#v"+x[0].toUpperCase()+x.slice(1)).classList.toggle("hidden",v!==x));window.scrollTo(0,0)}
+function bubble(t){$("#bubble").textContent=t}
+function stop(){cancelAnimationFrame(raf);clearTimeout(tmo)}
+function intro(i){
+ stop();const rev=i===REV,Pm=S.mode==="P"&&!rev,lvl=Pm?0:+S.mode;
+ G={i,rev,P:Pm,mode:rev?"R":S.mode,lvl,maxL:lvl,N:S.len,n:0,ok:0,pts:0,ecl:0,rap:0,times:[],wrong:[],pending:[],streak:0,last:"",asked:new Set(),q:null,lock:true,phase:"intro",before:dpArr(),gain:DOM.map(()=>0)};
+ if(rev)G.N=Math.min(S.len,Math.max(1,nMiss()*2));
+ show("play");bar();const l=IS[i];
+ $("#stage").innerHTML=`<span class="tag" style="background:${l.c}">${rev?"":"Île "+(i+1)+" · "}${l.n}</span><h2>${rev?"Prends ta revanche !":Pm?"Mode progressif":"Niveau "+(lvl+1)+" : "+LVN[lvl]}</h2>
+ ${i<NI?`<div class="rule"><b>La règle</b>${DOM[i].r}</div>`:""}
+ <p>${rev?"Voici les questions que tu as ratées. Réussis chacune rapidement pour la faire disparaître du récif.":l.mix?"Toutes les règles mélangées : montre que tu sais tout !":""} <b>${G.N} questions.</b> Choisis la bonne réponse le plus vite possible (ou touches 1, 2, 3, 4). La barre jaune, c'est la zone <b>Éclair</b> : ×3 points !</p>
+ <div class="row" style="justify-content:center"><button class="btn" id="go" type="button">C'est parti !</button></div>`;
+ $("#go").onclick=countdown;$("#go").focus();
+ bubble(rev?"On ne lâche rien : c'est en recommençant que ça rentre !":"Lis bien la règle, puis lance-toi !");
+}
+function bar(){$("#pbar").style.width=(G.n/G.N*100)+"%";$("#count").textContent=`${Math.min(G.n+1,G.N)} / ${G.N}`;$("#live").textContent=plural(G.pts,"pt");
+ const b=$("#lvBadge");b.textContent=G.rev?"Revanche":(G.P?"↗ ":"")+LVN[G.lvl]+(G.P&&G.lvl<5?` · ${"●".repeat(G.streak)}${"○".repeat(3-G.streak)}`:"");b.className="lv"+(G.P?" p":"");b.style.background=G.rev?"var(--ko)":""}
+function countdown(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}G.phase="count";let k=3;
+ const step=()=>{if(!G||G.phase!=="count")return;if(k===0){next();return}$("#stage").innerHTML=`<div class="count" aria-live="assertive">${k}</div>`;k--;tmo=setTimeout(step,550)};step();bubble("Concentre-toi…")}
+function fromMiss(m){const q=Object.assign({},m.q);q.l=G.rev?q.l:Math.max(q.l,0);const w=shuf(q.w).slice(0,Math.max(1,(G.rev?NOPT[q.l]:NOPT[G.lvl])-1));q.opts=shuf([q.a,...w]);q.k=m.k;q.fromMiss=true;return q}
+function draw(){
+ const due=G.pending.findIndex(p=>p.at<=G.n);if(due>=0){const p=G.pending.splice(due,1)[0];return fromMiss({q:p.q,k:p.q.k})}
+ const now=Date.now();
+ if(G.rev){const ks=Object.keys(S.miss);if(!ks.length)return null;let k=P(ks);for(let t=0;t<6&&k===G.last&&ks.length>1;t++)k=P(ks);return fromMiss(Object.assign({k},S.miss[k]))}
+ const cand=Object.keys(S.miss).filter(k=>!G.asked.has(k)&&S.miss[k].due<=now&&(G.i===MIX||S.miss[k].q.dom===G.i));
+ if(cand.length&&Math.random()<.3){const k=P(cand);G.asked.add(k);return fromMiss(Object.assign({k},S.miss[k]))}
+ let q;for(let t=0;t<15;t++){q=makeQ(G.i===MIX?Math.floor(Math.random()*NI):G.i,G.lvl);if(q&&q.k!==G.last&&!G.asked.has(q.k))break}
+ if(q)G.asked.add(q.k);return q;
+}
+function next(){
+ stop();if(G.n>=G.N){end();return}
+ const q=draw();if(!q){G.N=G.n;end();return}
+ G.q=q;G.last=q.k;G.lock=false;G.phase="q";bar();
+ const T=tref(q),col=G.rev?IS[REV].c:DOM[q.dom].c;
+ $("#stage").innerHTML=`<span class="tag" style="background:${col}">${G.rev?"Revanche · ":G.i===MIX?"Mélange · ":""}${DOM[q.dom].n}${q.fromMiss&&!G.rev?" · à revoir":""}</span>
+ <div class="qbox" id="qb">${q.q}</div>
+ <div class="timer" aria-hidden="true"><i id="tb"></i></div>
+ <div class="tlbl" aria-hidden="true"><span>Éclair : moins de ${sec(T)} s</span><span>Rapide : moins de ${sec(2*T)} s</span></div>
+ <div class="opts" id="opts">${q.opts.map((o,k)=>`<button type="button" class="opt" data-k="${k}"><i>${k+1}</i>${o}</button>`).join("")}</div>
+ <div class="fb" id="fb"></div>`;
+ $("#opts").addEventListener("click",e=>{const b=e.target.closest(".opt");if(b)choose(+b.dataset.k)});
+ if(G.n===0)bubble("C'est parti ! Clique sur la bonne réponse, ou tape 1, 2, 3 ou 4.");
+ G.t0=performance.now();const tb=$("#tb");
+ const tick=()=>{if(!G||G.lock)return;const t=(performance.now()-G.t0)/1000;tb.style.width=Math.min(100,t/(2*T)*100)+"%";tb.style.background=t<=T?"var(--gold)":t<=2*T?"var(--coral)":"var(--muted)";raf=requestAnimationFrame(tick)};
+ raf=requestAnimationFrame(tick);
+}
+function fillBlank(q){const b=document.querySelector("#qb .blank");if(b){b.textContent=q.a;b.classList.add("fill")}const g=document.querySelector("#qb .gap");if(g){g.textContent=q.a}}
+function choose(k){
+ if(!G||G.phase!=="q"||G.lock)return;
+ const q=G.q,t=(performance.now()-G.t0)/1000,ok=q.opts[k]===q.a,T=tref(q),now=Date.now();
+ G.lock=true;cancelAnimationFrame(raf);G.n++;
+ document.querySelectorAll("#opts .opt").forEach((b,j)=>{b.disabled=true;if(q.opts[j]===q.a)b.classList.add("good");else if(j===k)b.classList.add("bad")});
+ fillBlank(q);const fb=$("#fb");
+ if(ok){
+  const tier=t<=T?0:t<=2*T?1:2,mult=[3,2,1][tier],p=BASE[G.rev?q.l:G.lvl]*mult;
+  G.pts+=p;G.ok++;G.times.push(t);if(tier===0)G.ecl++;if(tier===1)G.rap++;
+  S.dp[q.dom]=(S.dp[q.dom]||0)+p;G.gain[q.dom]+=p;
+  const m=S.miss[q.k];if(m){if(tier<2){m.n--;m.due=now+(m.n>0?864e5:0);if(m.n<=0)delete S.miss[q.k]}else m.due=now+36e5}
+  let up=false;if(G.P){G.streak++;if(G.streak>=3){G.streak=0;if(G.lvl<5){G.lvl++;G.maxL=Math.max(G.maxL,G.lvl);up=true}}}
+  fb.innerHTML=`<span class="tier t${tier}">${["Éclair !","Rapide !","Juste !"][tier]} +${p}</span><small>${sec(t)} s</small>`;
+  save();bar();tone(true,up);
+  if(up){$("#stage").insertAdjacentHTML("beforeend",`<div class="up" aria-live="assertive"><div>Niveau supérieur !<small>${LVN[G.lvl]}</small></div></div>`);bubble("Trois d'affilée : tu montes au niveau "+LVN[G.lvl]+" !")}
+  else bubble(tier===0?P(["Réflexe !","Comme l'éclair !","Tu le sais par cœur !","Ça, c'est rapide !"]):tier===1?"Juste et rapide. Encore un peu plus vite ?":"C'est juste ! La prochaine fois, essaie de répondre sans hésiter.");
+  tmo=setTimeout(next,up?1100:650);
+ }else{
+  G.streak=0;G.wrong.push(q);
+  S.miss[q.k]={q:{dom:q.dom,l:G.rev?q.l:G.lvl,q:q.q,a:q.a,w:q.w,e:q.e,read:q.read},n:2,due:now};
+  if(!G.rev){if(G.n+2<=G.N)G.pending.push({q,at:G.n+2});if(G.n+5<=G.N)G.pending.push({q,at:G.n+5})}
+  fb.innerHTML=`<div class="rule"><b>La bonne réponse : ${q.a}</b>${q.e}</div><div class="row" style="justify-content:center;margin-top:12px"><button class="btn" id="cont" type="button">J'ai compris</button></div>`;
+  save();bar();tone(false);bubble("Pas grave ! Lis bien la règle : cette question va revenir.");
+  G.phase="wait";const c=$("#cont");c.onclick=()=>{if(G&&G.phase==="wait")next()};setTimeout(()=>{try{c.focus()}catch(e){}},50);
+ }
+}
+document.addEventListener("keydown",e=>{
+ if(!G||e.defaultPrevented||$("#vPlay").classList.contains("hidden")||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(G.phase==="q"&&/^[1-4]$/.test(e.key)){const k=+e.key-1;if(G.q&&k<G.q.opts.length){e.preventDefault();choose(k)}}
+});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&G&&G.phase==="q"&&!G.lock)G.t0=performance.now()});
+function redoTxt(q){let m=q.q.replace(/<br>\s*<small>[\s\S]*?<\/small>/g,"").replace(/^<small>[\s\S]*?<\/small>$/,"").trim();
+ const u=`<u>${q.a}</u>`;
+ if(/class="blank"/.test(m))return m.replace(/<span class="blank">[^<]*<\/span>/,u).replace(/<small>|<\/small>|<br>/g," ");
+ if(/class="gap"/.test(m))return m.replace(/<span class="gap">[^<]*<\/span>/,u);
+ if(!m)return `${strip(q.q)} → ${u}`;
+ return `${strip(m)} → ${u}`}
+function end(){
+ stop();G.phase="end";G.lock=true;
+ const N=G.N||1,acc=G.ok/N,score=Math.round(G.pts*acc),i=G.i,m=G.mode;
+ const s=acc>=.95&&G.ecl/N>=.6?3:acc>=.85?2:acc>=.6?1:0;
+ S.best[m]=S.best[m]||{};const prev=S.best[m][i]||0;if(score>prev)S.best[m][i]=score;
+ if(!G.rev){S.st[m]=S.st[m]||{};S.st[m][i]=Math.max(S.st[m][i]||0,s)}
+ save();total();
+ $("#pbar").style.width="100%";$("#count").textContent="Terminé !";$("#live").textContent=plural(score,"pt");
+ const avg=G.times.length?G.times.reduce((a,b)=>a+b,0)/G.times.length:0;
+ const seen=new Set(),redo=G.wrong.filter(q=>{if(seen.has(q.k))return false;seen.add(q.k);return true});
+ const l=IS[i],nxt=!G.rev&&i+1<REV;
+ const title=G.rev?(nMiss()?"Bonne revanche !":"Récif nettoyé !"):s===3?"Réflexe acquis !":s===2?"Très bien joué !":s===1?"Île explorée !":"Continue de t'entraîner !";
+ $("#stage").innerHTML=`<span class="tag" style="background:${l.c}">${l.n} · ${G.rev?"Revanche":G.P?"Progressif":LVN[G.lvl]}</span><h2>${title}</h2>
+ ${G.rev?"":`<div class="big">${[0,1,2].map(k=>star(k<s)).join("")}</div>`}
+ <div class="score">${fmt(score)}</div>
+ <p class="calc">${fmt(G.pts)} points × ${Math.round(acc*100)} % de réussite${score>prev&&prev>0?" · <b>Nouveau record !</b>":prev>0?" · record : "+fmt(prev):""}</p>
+ <div class="stats"><div><b>${G.ok}/${N}</b><span>justes</span></div><div><b>${G.ecl}</b><span>en Éclair</span></div><div><b>${G.rap}</b><span>rapides</span></div><div><b>${avg?sec(avg):"–"} s</b><span>temps moyen</span></div>${G.P?`<div><b>${G.maxL+1}</b><span>niveau atteint (${LVN[G.maxL]})</span></div>`:""}</div>
+ <h3 style="margin:8px 0 4px">Mes points par domaine</h3>${bilanHTML(G.before,G.gain)}
+ ${redo.length?`<div class="redo" style="margin-top:14px"><b>À retravailler (ces questions reviendront) :</b>${redo.map(q=>`<span>${redoTxt(q)}</span>`).join("")}</div>`:""}
+ <div class="row"><button class="btn soft" id="again" type="button">Rejouer</button><button class="btn soft" id="toMap" type="button">La carte</button>${nxt&&isOpen(i+1)?`<button class="btn" id="nextIsl" type="button">Île suivante →</button>`:""}${!G.rev&&nMiss()?`<button class="btn" id="toRev" type="button">Prendre ma revanche</button>`:""}</div>`;
+ bubble(G.rev?(nMiss()?"Encore "+plural(nMiss(),"question")+" sur le récif. Reviens bientôt !":"Plus rien sur le récif : bravo !"):s===3?"Bravo ! Ces règles sont devenues des réflexes. Essaie le niveau au-dessus.":s===2?"Super ! Pour 3 étoiles : presque tout juste, et au moins 60 % en Éclair.":s===1?"Bien ! Rejoue : chaque série rend tes réponses plus rapides.":"Essaie un niveau plus facile d'abord : la vitesse vient avec la justesse.");
+ tone(s>0||G.rev,s===3);
+ $("#again").onclick=()=>intro(i);$("#toMap").onclick=()=>{G=null;renderMap();show("map")};
+ if($("#nextIsl"))$("#nextIsl").onclick=()=>intro(i+1);if($("#toRev"))$("#toRev").onclick=()=>intro(REV);
+}
+$("#back").onclick=()=>{stop();G=null;renderMap();show("map")};
+
+/* ---- parents ---- */
+function syncOpts(){$("#all").checked=S.all;$("#snd").checked=S.snd;$("#len").value=String(S.len)}
+$("#all").onchange=e=>{S.all=e.target.checked;save();renderMap()};
+$("#snd").onchange=e=>{S.snd=e.target.checked;save()};
+$("#len").onchange=e=>{S.len=+e.target.value;save()};
+const dlg=$("#zeroDlg");
+function askZero(){$("#zeroP").textContent=(who?who+", es-tu":"Es-tu")+" sûr de vouloir remettre tous tes scores à 0 ?";try{dlg.showModal()}catch(e){dlg.setAttribute("open","")}$("#zeroNo").focus()}
+const closeDlg=()=>{try{dlg.close()}catch(e){dlg.removeAttribute("open")}};
+$("#zeroNo").onclick=closeDlg;
+$("#zeroYes").onclick=()=>{S.st={};S.r=Date.now();S.best={};S.dp={};S.miss={};save();closeDlg();stop();G=null;show("map");renderMap()};
+$("#reset").onclick=askZero;$("#zeroBtn").onclick=askZero;
+
+/* ---- joueurs ---- */
+function renderWho(){const box=$("#players");box.textContent="";
+ LS.get("sg-joueurs",[]).forEach(n=>{const b=document.createElement("button");b.type="button";b.className="pbtn";const t=document.createElement("span");t.textContent=n;const s=document.createElement("small");s.textContent=plural(ptsOf(LS.get(KEY+":"+n,{})),"point");b.append(t,s);b.onclick=()=>pick_(n);box.append(b)});
+ $("#whoTxt").textContent=box.children.length?"Clique sur ton prénom, ou écris-le si c'est ta première fois.":"Écris ton prénom : tes points seront gardés rien que pour toi.";$("#nm").value=""}
+function pick_(n){load(n);window.SG&&SG.sync();try{localStorage.setItem("sg-joueur",n)}catch(e){}
+ $("#whoBtn").textContent=n+" · changer";$("#whoBtn").classList.remove("hidden");$("#zeroBtn").classList.remove("hidden");syncOpts();renderChips();show("map");renderMap()}
+$("#whoF").onsubmit=e=>{e.preventDefault();let n=$("#nm").value.trim().replace(/\s+/g," ").slice(0,20);if(!n){$("#nm").focus();return}
+ n=n.charAt(0).toUpperCase()+n.slice(1);const list=LS.get("sg-joueurs",[]),f=list.find(x=>x.toLowerCase()===n.toLowerCase());if(f)n=f;else{list.push(n);list.sort((a,b)=>a.localeCompare(b,"fr"));LS.set("sg-joueurs",list)}pick_(n)};
+$("#whoBtn").onclick=()=>{stop();G=null;renderWho();show("who")};
+window.SG&&SG.init({game:KEY,title:TITLE,unit:"points",max:0,keys:["st","best","dp"],total:()=>ptsOf(S),who:()=>who,state:()=>S,apply:()=>{LS.set(KEY+":"+who,S);total();try{if(!document.querySelector("#vMap").classList.contains("hidden"))renderMap()}catch(e){}},names:()=>{try{if(!document.querySelector("#vWho").classList.contains("hidden"))renderWho()}catch(e){}}});
+renderWho();show("who");
+}
+</script>
+</body>
+</html>
