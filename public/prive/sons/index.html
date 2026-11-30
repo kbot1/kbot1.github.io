@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L'Archipel des sons</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playwrite+FR+Moderne&display=swap" rel="stylesheet">
+<style>
+
+/* VOICE: doux, encourageant, très bref : l'enfant apprend à lire
+   IDEA: un archipel où chaque île est un type de syllabe ; on écoute un son, on choisit comment il s'écrit
+   PICTURE: la mer, dix îles reliées par un chemin pointillé ; Plume la chouette guide ; une toile d'araignée pour le bilan
+   COLOUR and TYPE: même famille que les autres archipels (mer turquoise, sable, corail, or) ; Baloo 2 + Nunito, Andika pour les lettres à lire
+   LAYOUT: carte + niveau ; en jeu, un gros haut-parleur, une barre de temps, 2 à 4 écritures à toucher */
+:root{color-scheme:light dark;
+--bg:light-dark(#2cb5c9,#0b3a52);--sea2:light-dark(#1d95ab,#082c3f);--deep:light-dark(#0b5d75,#06212f);
+--ink:light-dark(#11303c,#e7f6fa);--card:light-dark(#ffffff,#113247);--line:light-dark(#d9eef2,#1f4a62);
+--sand:#f7d58b;--coral:#ff6b4a;--gold:#ffc23a;--ok:#2f9e52;--ko:#e0483a;--muted:light-dark(#4d6b76,#9fc3cf);--violet:#8a5cd6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+button,select{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible,summary:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+header{background:var(--deep);color:#fff;padding:18px max(4vw,16px);display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;justify-content:space-between}
+header h1{font-size:clamp(30px,5vw,48px);font-weight:800}
+header p{margin:2px 0 0;opacity:.85;font-size:16px}
+.hbtns{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.chest{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.12);border-radius:16px;padding:8px 16px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+.chest svg{width:26px;height:26px}
+.whochip{min-height:44px;border:0;border-radius:16px;padding:8px 16px;font-weight:800;background:rgba(255,255,255,.14);color:#fff}
+main{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,40px) max(3vw,12px) 40px}
+.hidden{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* cartes et boutons */
+.card{background:var(--card);color:var(--ink);border-radius:28px;padding:clamp(20px,4vw,44px);box-shadow:0 10px 0 var(--sea2);max-width:900px;margin:0 auto}
+.card h2{font-size:clamp(28px,4.5vw,42px);margin-bottom:12px}
+.btn{min-height:48px;border:0;border-radius:16px;padding:10px 20px;font-weight:800;background:var(--coral);color:#fff;box-shadow:0 4px 0 #c94a2e;transition:transform .1s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #c94a2e}
+.btn.soft{background:var(--line);color:var(--ink);box-shadow:0 4px 0 light-dark(#b6d6dd,#0a2433)}
+.btn.small{min-height:44px;padding:8px 14px;font-size:15px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0 16px}
+.center{text-align:center}.center .row{justify-content:center}
+/* qui joue */
+.who{max-width:640px}.who p{margin:0 0 18px;font-size:18px}
+.players{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:22px}
+.players:empty{display:none}
+.pbtn{min-height:64px;border:3px solid var(--line);background:none;border-radius:18px;padding:8px 12px;font-weight:800;font-size:20px;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:2px}
+.pbtn:hover{border-color:var(--coral)}.pbtn small{font-size:14px;color:var(--muted);font-weight:700}
+#whoF{display:flex;flex-wrap:wrap;gap:10px}
+#nm{flex:1 1 200px;min-height:52px;font:inherit;font-size:20px;padding:8px 14px;border-radius:14px;border:3px solid var(--line);background:transparent;color:var(--ink)}
+#nm:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+/* niveau */
+.lvlbox{background:var(--card);border-radius:24px;padding:16px clamp(16px,3vw,24px);margin-bottom:18px;box-shadow:0 6px 0 var(--sea2)}
+.lvlbox h2{font-size:22px;margin-bottom:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;border:3px solid var(--line);background:none;border-radius:99px;padding:4px 14px;font-weight:800;font-size:16px;display:inline-flex;align-items:center;gap:6px}
+.chip i{font-style:normal;display:inline-grid;place-items:center;width:24px;height:24px;border-radius:99px;background:var(--line);font-size:13px}
+.chip:hover{border-color:var(--coral)}
+.chip[aria-pressed=true]{background:var(--coral);border-color:var(--coral);color:#fff}
+.chip[aria-pressed=true] i{background:rgba(255,255,255,.3)}
+.chip.cp[aria-pressed=true]{background:var(--violet);border-color:var(--violet)}
+#lvlTxt{margin:10px 0 0;color:var(--muted);font-weight:700}
+/* carte */
+#map{position:relative;width:100%;border-radius:28px;background:radial-gradient(120% 90% at 30% 20%,light-dark(#5fd0de,#11506b),transparent 60%),var(--bg);box-shadow:inset 0 0 0 3px rgba(255,255,255,.25)}
+#map>svg{position:absolute;inset:0;width:100%;height:100%}
+.isl{position:absolute;transform:translate(-50%,-50%);border:0;background:none;padding:0;width:clamp(92px,14%,136px);display:flex;flex-direction:column;align-items:center;text-align:center;border-radius:18px}
+.isl>svg:first-child{width:100%;height:auto;animation:bob 4s ease-in-out infinite;animation-delay:calc(var(--d)*-0.5s)}
+.isl b{display:block;font-family:"Baloo 2",sans-serif;font-size:16px;line-height:1.1;background:var(--card);color:var(--ink);padding:4px 10px;border-radius:12px;margin-top:-4px;box-shadow:0 3px 0 rgba(0,0,0,.15)}
+.isl .stars{display:flex;gap:2px;margin-top:4px}
+.isl .rev{margin-top:4px;font-weight:800;font-size:14px;color:#fff;background:var(--ko);border-radius:99px;padding:1px 10px}
+.isl.locked>svg:first-child{filter:grayscale(1) brightness(.85);opacity:.7}
+.isl.locked b{opacity:.75}
+.isl:not(.locked):hover>svg:first-child{transform:scale(1.06)}
+.isl .lock{position:absolute;width:26px;top:20%;left:12%}
+@keyframes bob{50%{translate:0 -5px}}
+.st{width:20px;height:20px;fill:rgba(255,255,255,.35)}.st.on{fill:var(--gold);filter:drop-shadow(0 1px 0 #b97a00)}
+.intro{display:flex;gap:16px;align-items:center;margin:20px 0 0;font-weight:700;font-size:18px;color:light-dark(#08303d,#e7f6fa)}
+.intro svg{width:70px;flex:none}
+details.parents{margin-top:24px;background:var(--card);border-radius:20px;padding:6px 20px}
+details.parents summary{font-family:"Baloo 2",sans-serif;font-size:20px;padding:10px 0;cursor:pointer}
+details.parents p,details.parents li{max-width:72ch}
+details.parents p{margin:6px 0 12px}
+details.parents ul{margin:0 0 12px;padding-left:22px}
+details.parents table{border-collapse:collapse;margin:4px 0 14px;font-size:16px}
+details.parents td,details.parents th{border-bottom:1px solid var(--line);padding:5px 12px 5px 0;text-align:left;vertical-align:top}
+label.chk{display:flex;gap:8px;align-items:center;min-height:44px}
+label.chk input{width:22px;height:22px}
+select{min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--card);padding:4px 10px}
+/* jeu */
+.bar{display:flex;align-items:center;gap:10px 12px;flex-wrap:wrap;margin-bottom:16px}
+.prog{flex:1 1 140px;height:16px;border-radius:99px;background:rgba(255,255,255,.35);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--gold);border-radius:99px;transition:width .3s}
+.pill{font-weight:800;color:light-dark(#08303d,#fff);white-space:nowrap;font-variant-numeric:tabular-nums}
+.lv{display:inline-block;font-weight:800;font-size:14px;color:#fff;border-radius:99px;padding:4px 12px;background:var(--coral)}
+.lv.p{background:var(--violet)}
+.play{max-width:620px;text-align:center;position:relative;overflow:hidden}
+.tag{display:inline-block;font-weight:800;font-size:14px;color:#fff;border-radius:99px;padding:3px 12px;margin-bottom:6px}
+.eq{font-family:"Baloo 2",sans-serif;font-weight:800;font-size:clamp(46px,11vw,92px);line-height:1.1;margin:8px 0 10px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.eq .ans{display:inline-block;min-width:1.6em;padding:0 .12em;border-bottom:6px solid var(--coral);color:var(--coral)}
+.eq .ans.empty{color:var(--line)}
+.eq.good .ans{border-color:var(--ok);color:var(--ok)}
+.eq.bad .ans{border-color:var(--ko);color:var(--ko);text-decoration:line-through}
+.timer{height:12px;border-radius:99px;background:var(--line);overflow:hidden;margin:0 auto 6px;max-width:440px}
+.timer i{display:block;height:100%;width:0;border-radius:99px;background:var(--gold)}
+.tlbl{display:grid;grid-template-columns:1fr 1fr;max-width:440px;margin:0 auto;font-size:13px;color:var(--muted);font-weight:700}
+.fb{min-height:64px;margin:12px 0 6px;font-weight:800;font-size:22px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.fb small{font-size:17px;color:var(--muted);font-weight:700}
+.fb .tier{font-family:"Baloo 2",sans-serif;font-size:30px;line-height:1}
+.t0{color:#d18a00}.t1{color:var(--coral)}.t2{color:var(--ok)}.tko{color:var(--ko)}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:360px;margin:6px auto 0}
+.pad button{min-height:62px;border:0;border-radius:16px;background:var(--line);font-family:"Baloo 2",sans-serif;font-weight:800;font-size:30px;box-shadow:0 4px 0 light-dark(#b6d6dd,#0a2433);touch-action:manipulation}
+.pad button:active{transform:translateY(3px);box-shadow:0 1px 0 light-dark(#b6d6dd,#0a2433)}
+.pad .okk{background:var(--coral);color:#fff;box-shadow:0 4px 0 #c94a2e;font-size:24px}
+.pad .del{font-size:24px}
+.up{position:absolute;inset:0;display:grid;place-items:center;background:color-mix(in srgb,var(--violet) 92%,transparent);color:#fff;font-family:"Baloo 2",sans-serif;font-weight:800;font-size:clamp(30px,6vw,46px);line-height:1.1;padding:20px;animation:pop .9s ease both}
+.up small{display:block;font-size:20px;font-family:Nunito,sans-serif}
+@keyframes pop{0%{opacity:0;transform:scale(.8)}20%{opacity:1;transform:scale(1)}80%{opacity:1}100%{opacity:0}}
+.count{font-family:"Baloo 2",sans-serif;font-weight:800;font-size:clamp(80px,18vw,150px);color:var(--coral);line-height:1.1;margin:30px 0}
+.owlrow{display:flex;align-items:flex-end;gap:14px;max-width:900px;margin:22px auto 0}
+.owlrow svg{width:84px;flex:none}
+.bubble{position:relative;background:var(--card);border-radius:20px;padding:14px 18px;font-weight:700;font-size:18px;flex:1;margin-bottom:20px}
+.bubble::before{content:"";position:absolute;left:-12px;bottom:18px;border:12px solid transparent;border-right-color:var(--card);border-left:0}
+/* résultats */
+.big{display:flex;gap:8px;justify-content:center;margin:14px 0}
+.big .st{width:64px;height:64px;fill:var(--line)}.big .st.on{fill:var(--gold)}
+.score{font-family:"Baloo 2",sans-serif;font-weight:800;font-size:clamp(48px,10vw,80px);line-height:1;color:var(--coral);font-variant-numeric:tabular-nums}
+.calc{color:var(--muted);font-weight:700;margin:6px 0 14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:14px 0 18px}
+.stats div{background:light-dark(#f1f8fa,#0d2939);border-radius:16px;padding:10px}
+.stats b{display:block;font-family:"Baloo 2",sans-serif;font-size:28px;line-height:1.1;font-variant-numeric:tabular-nums}
+.stats span{font-size:14px;color:var(--muted);font-weight:700}
+.redo{background:light-dark(#fff4d6,#2b3b2a);border-radius:16px;padding:12px 16px;margin:0 0 18px;text-align:left}
+.redo b{display:block;margin-bottom:4px}
+.redo span{display:inline-block;font-variant-numeric:tabular-nums;font-weight:800;margin:2px 14px 2px 0}
+dialog{border:0;border-radius:24px;padding:28px;max-width:min(440px,92vw);background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.4)}
+dialog::backdrop{background:rgba(5,10,30,.6)}
+dialog h2{font-size:28px;margin-bottom:10px}dialog p{margin:0 0 22px;font-size:18px}
+dialog .row{justify-content:flex-end;margin:0}
+@media (max-width:600px){.isl b{font-size:14px;padding:3px 7px}.st{width:16px;height:16px}.pad button{min-height:56px}.owlrow svg{width:60px}.chip{font-size:15px;padding:4px 10px}}
+@media (max-width:700px){body.playing header{padding:10px 16px}body.playing header h1{font-size:24px}body.playing header p,body.playing .hbtns{display:none}body.playing main{padding-top:10px}body.playing .bar{margin-bottom:10px}.play .eq{margin:2px 0 6px}.play .fb{min-height:52px;margin:6px 0 2px;font-size:19px}.play .fb .tier{font-size:26px}}
+@media (max-height:760px) and (max-width:700px){.pad{gap:8px}.pad button{min-height:50px;font-size:26px}}
+@media (prefers-reduced-motion:reduce){.isl>svg:first-child{animation:none}.prog i{transition:none}.up{animation:none}}
+
+/* --- spécifique à l'Archipel des sons --- */
+.listen{display:flex;justify-content:center;align-items:center;gap:14px;flex-wrap:wrap;margin:8px 0 10px}
+.spk{width:clamp(96px,22vw,128px);height:clamp(96px,22vw,128px);border:0;border-radius:50%;background:var(--coral);color:#fff;box-shadow:0 6px 0 #c94a2e;display:grid;place-items:center;touch-action:manipulation}
+.spk svg{width:56%;height:56%}
+.spk:active{transform:translateY(4px);box-shadow:0 2px 0 #c94a2e}
+.spk.on{animation:pulse .7s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.07)}}
+.exb,.sbtn{min-height:48px;border:3px solid var(--line);background:none;border-radius:16px;padding:6px 14px;font-weight:800;display:inline-flex;gap:8px;align-items:center;color:var(--ink)}
+.exb svg,.sbtn svg{width:22px;height:22px;flex:none}
+.exb:hover,.sbtn:hover{border-color:var(--coral)}
+.ask{font-weight:800;color:var(--muted);margin:0 0 10px}
+.rd{font-family:"Andika",Nunito,sans-serif;font-weight:700;letter-spacing:.01em}
+body.cursive .rd{font-family:"Playwrite FR Moderne","Andika",cursive;font-weight:400;letter-spacing:0}
+.opts.sons{grid-template-columns:repeat(2,minmax(0,1fr));max-width:560px}
+.opt.rd{text-align:center;padding:8px 12px 8px 40px;font-size:clamp(36px,9vw,58px);min-height:100px;line-height:1.15}
+body.cursive .opt.rd{font-size:clamp(28px,6.5vw,44px)}
+.opt.rd i{font-family:Nunito,sans-serif;font-weight:800}
+.rule .rd{font-size:1.6em;line-height:1.2}
+.rule .row{margin:10px 0 0}
+.exl{font-weight:700;font-size:18px;color:var(--muted);margin-top:4px}
+.exl .rd{color:var(--ink);font-size:1.3em}
+.rd b{color:var(--coral)}
+.nospeech{background:var(--ko);color:#fff;border-radius:14px;padding:10px 14px;font-weight:700;text-align:left}
+.redo .rd{font-size:1.25em}
+.redo .ri{display:inline-block;margin:4px 18px 4px 0}.redo .ri span,.redo .ri b{display:inline;margin:0}
+@media (max-width:420px){.opt.rd{min-height:84px}}
+.qbox{font-family:"Baloo 2",Nunito,sans-serif;font-weight:800;font-size:clamp(24px,4.6vw,36px);line-height:1.25;margin:8px 0 12px;text-wrap:balance}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px;max-width:640px;margin:10px auto 0}
+.opt{position:relative;min-height:62px;border:3px solid var(--line);background:none;border-radius:18px;font-weight:800;font-size:clamp(18px,2.8vw,22px);padding:10px 14px 10px 46px;color:var(--ink);text-align:left;touch-action:manipulation}
+.opt i{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-style:normal;width:26px;height:26px;border-radius:99px;background:var(--line);display:grid;place-items:center;font-size:14px}
+.opt:hover:not(:disabled){border-color:var(--coral)}
+.opt.good{background:var(--ok);border-color:var(--ok);color:#fff}.opt.good i{background:rgba(255,255,255,.3)}
+.opt.bad{background:var(--ko);border-color:var(--ko);color:#fff}.opt.bad i{background:rgba(255,255,255,.3)}
+.opt:disabled{cursor:default}
+.rule{background:light-dark(#fff4d6,#2b3b2a);border-radius:16px;padding:12px 16px;margin:10px auto 0;max-width:640px;text-align:left;font-weight:700}
+.rule>b{display:block;font-family:"Baloo 2",sans-serif;font-size:19px}
+.isl .mix{margin-top:4px;font-weight:800;font-size:13px;color:#fff;background:var(--violet);border-radius:99px;padding:1px 10px}
+.radar{display:block;width:100%;max-width:440px;height:auto;margin:0 auto}
+.radar text{font:700 12px Nunito,sans-serif;fill:currentColor}
+.dlist{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px 16px;margin:10px 0 0;padding:0;list-style:none;text-align:left;font-size:15px}
+.dlist li{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:3px 0}
+.dlist b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.dlist .plus{color:var(--ok)}
+.legend{display:flex;justify-content:center;gap:16px;font-size:14px;font-weight:700;color:var(--muted);margin-top:4px}
+.legend span::before{content:"";display:inline-block;width:14px;height:10px;border-radius:3px;margin-right:6px;vertical-align:middle;background:var(--c)}
+dialog.bilan{max-width:min(620px,94vw);max-height:90vh;overflow:auto}
+.lvtop{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
+</style>
+<script src="../scores.js"></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="owl" viewBox="0 0 100 110">
+  <ellipse cx="50" cy="104" rx="30" ry="5" fill="rgba(0,0,0,.18)"/>
+  <path d="M22 30 L18 8 L36 20Z M78 30 L82 8 L64 20Z" fill="#6e4429"/>
+  <ellipse cx="50" cy="62" rx="34" ry="40" fill="#8a5a3b"/><ellipse cx="50" cy="72" rx="22" ry="27" fill="#f3d7a8"/>
+  <path d="M16 60 Q10 84 30 94 Q24 74 26 58Z M84 60 Q90 84 70 94 Q76 74 74 58Z" fill="#6e4429"/>
+  <circle cx="36" cy="44" r="14" fill="#fff"/><circle cx="64" cy="44" r="14" fill="#fff"/>
+  <circle cx="38" cy="46" r="7" fill="#1b1b1b"/><circle cx="62" cy="46" r="7" fill="#1b1b1b"/>
+  <circle cx="40" cy="43" r="2.4" fill="#fff"/><circle cx="64" cy="43" r="2.4" fill="#fff"/>
+  <path d="M45 56 L55 56 L50 66Z" fill="#ff9a2e"/>
+  <path d="M40 98 l-4 6 M44 98 l0 7 M56 98 l0 7 M60 98 l4 6" stroke="#ff9a2e" stroke-width="3" stroke-linecap="round"/>
+  <path d="M30 22 L70 22 L50 12Z" fill="#11303c"/><rect x="44" y="20" width="12" height="6" fill="#11303c"/>
+  <path d="M68 22 q4 6 2 12" stroke="#ffc23a" stroke-width="2.5" fill="none"/>
+ </symbol>
+ <symbol id="star" viewBox="0 0 24 24"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.7 7-6.3-3.9-6.3 3.9 1.7-7L2 9.2l7.1-.6z"/></symbol>
+ <symbol id="coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffc23a"/><circle cx="12" cy="12" r="7" fill="none" stroke="#b97a00" stroke-width="1.6"/><text x="12" y="15.5" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="9" fill="#b97a00">ou</text></symbol>
+ <symbol id="spk" viewBox="0 0 24 24"><path d="M3.5 9h4l5-4.2v14.4l-5-4.2h-4z" fill="currentColor"/><path d="M15.5 8.6a4.8 4.8 0 0 1 0 6.8M18.3 5.8a8.8 8.8 0 0 1 0 12.4" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/></symbol>
+</svg>
+
+<header>
+ <div><h1>L'Archipel des sons</h1><p>Apprendre à lire : j'écoute le son, je choisis comment il s'écrit.</p></div>
+ <div class="hbtns">
+  <div class="chest" aria-live="polite"><svg viewBox="0 0 24 24"><use href="#coin"/></svg><span id="total">0 point</span></div>
+  <button class="whochip hidden" id="whoBtn" type="button"></button>
+  <button class="whochip hidden" id="zeroBtn" type="button">Remettre à zéro</button>
+ </div>
+</header>
+
+<main>
+ <section id="vWho">
+  <div class="card who">
+   <h2>Qui lit aujourd'hui ?</h2>
+   <p id="whoTxt">Écris ton prénom : tes points seront gardés rien que pour toi.</p>
+   <div class="players" id="players"></div>
+   <form id="whoF"><label for="nm" class="sr">Ton prénom</label><input id="nm" maxlength="20" placeholder="Ton prénom" autocomplete="off" autocapitalize="words" spellcheck="false"><button class="btn" type="submit">C'est moi !</button></form>
+  </div>
+ </section>
+
+ <section id="vMap" class="hidden">
+  <div class="lvlbox">
+   <div class="lvtop"><h2>Choisis ton niveau</h2><button class="btn small" id="bilanBtn" type="button">Mon bilan</button></div>
+   <div class="chips" id="chips" role="group" aria-label="Niveau de difficulté"></div>
+   <p id="lvlTxt"></p>
+  </div>
+  <div id="map" role="group" aria-label="Carte des îles"></div>
+  <div class="intro"><svg viewBox="0 0 100 110"><use href="#owl"/></svg><span id="introTxt">Une île par type de syllabe, des voyelles jusqu'aux syllabes à deux consonnes. Écoute le son, puis touche la bonne écriture le plus vite possible. Les erreurs reviennent plus tard, jusqu'à ce qu'elles soient sues.</span></div>
+  <details class="parents">
+   <summary>Le coin des parents</summary>
+   <p><b>Le principe</b> : l'appareil prononce un son ou une syllabe (synthèse vocale française du navigateur), l'enfant choisit parmi 2 à 4 écritures. Chaque écriture proposée se prononce différemment : jamais deux bonnes réponses (on ne propose pas « an » et « en » ensemble, ni « au » et « o »).</p>
+   <table>
+    <tr><th>Île</th><th>Ce qu'on travaille</th></tr>
+    <tr><td>1. Les voyelles</td><td>a, i, o, u, puis é, è</td></tr>
+    <tr><td>2. Syllabes simples</td><td>consonne + voyelle : ma, li, ro, pu, fé, le…</td></tr>
+    <tr><td>3. Syllabes inversées</td><td>voyelle + consonne : al, or, il, ar… (piège : la / al)</td></tr>
+    <tr><td>4. Sons ou, on, an…</td><td>ou, on, an, oi, puis in, eu, au, en, puis eau, ain, ein, un, ai, ei, oin</td></tr>
+    <tr><td>5. Syllabes à son composé</td><td>mou, lon, ban, toi, fin, peu…</td></tr>
+    <tr><td>6. ch, ph, qu…</td><td>ch, ph, qu, gu, g doux (ge, gi), c doux (ce, ci, ç), gn, ill</td></tr>
+    <tr><td>7. Deux consonnes</td><td>bra, cli, tro, pla, flé… (pièges : bra / bar, pla / pra)</td></tr>
+    <tr><td>8. Syllabes fermées</td><td>par, sol, mur, lac, mer…</td></tr>
+   </table>
+   <ul>
+    <li><b>Niveaux</b> : Découverte et Facile proposent 2 écritures assez différentes et les sons les plus simples ; Moyen et Difficile, 3 écritures dont une proche ; Très difficile et Expert, 4 écritures qui se ressemblent (b/d, p/q, m/n, la/al, bra/bar, ou/on…), tous les sons, sans le bouton « Un mot », avec moins de temps. Le mode Progressif monte d'un niveau toutes les 3 bonnes réponses d'affilée.</li>
+    <li><b>Le chronomètre</b> démarre quand le son a fini d'être prononcé. Zone « Éclair » ×3, « Rapide » ×2. Réécouter (gros haut-parleur ou barre Espace) ne coûte rien, mais le temps continue.</li>
+    <li><b>Après une erreur</b>, on peut réécouter le bon son et comment se lit l'écriture choisie, avec un mot exemple. La question revient 2 puis 5 questions plus tard, puis dans les séries suivantes et au Récif des revanches.</li>
+    <li><b>Bilan</b> : la toile d'araignée montre les points gagnés par type de syllabe.</li>
+   </ul>
+   <p>La voix dépend de l'appareil : choisissez ci-dessous la plus claire (les voix « Google » ou « Amélie / Thomas » sont souvent les meilleures). Si aucune voix française n'apparaît, installez-en une dans les réglages du téléphone ou de l'ordinateur.</p>
+   <div class="row">
+    <label class="chk">Voix <select id="voice"></select></label>
+    <label class="chk"><input type="checkbox" id="slow"> Voix lente</label>
+    <button class="btn soft small" id="testV" type="button">Tester la voix</button>
+   </div>
+   <div class="row">
+    <label class="chk">Écriture <select id="font"><option value="s">script (a, g)</option><option value="c">cursive (attachée)</option></select></label>
+    <label class="chk">Questions par série <select id="len"><option value="10">10</option><option value="15">15</option><option value="20">20</option></select></label>
+    <label class="chk"><input type="checkbox" id="all"> Ouvrir toutes les îles</label>
+    <label class="chk"><input type="checkbox" id="snd"> Petits sons</label>
+    <button class="btn soft small" id="reset" type="button">Remettre à zéro les scores</button>
+   </div>
+  </details>
+ </section>
+
+ <section id="vPlay" class="hidden">
+  <div class="bar">
+   <button class="btn soft small" id="back" type="button">← La carte</button>
+   <div class="prog" aria-hidden="true"><i id="pbar"></i></div>
+   <span class="pill" id="count"></span>
+   <span class="lv" id="lvBadge"></span>
+   <span class="pill" id="live"></span>
+  </div>
+  <div class="card play" id="stage" aria-live="polite"></div>
+  <div class="owlrow"><svg viewBox="0 0 100 110" aria-hidden="true"><use href="#owl"/></svg><div class="bubble" id="bubble"></div></div>
+ </section>
+</main>
+
+<dialog id="zeroDlg" aria-labelledby="zeroT">
+ <h2 id="zeroT">Remettre à zéro ?</h2>
+ <p id="zeroP">Es-tu sûr de vouloir remettre tous tes scores à 0 ?</p>
+ <div class="row"><button class="btn soft" id="zeroNo" type="button">Non, je garde</button><button class="btn" id="zeroYes" type="button">Oui, tout effacer</button></div>
+</dialog>
+<dialog id="bilanDlg" class="bilan" aria-labelledby="bilanT">
+ <div class="lvtop"><h2 id="bilanT">Mon bilan</h2><button class="btn soft small" id="bilanX" type="button">Fermer</button></div>
+ <div id="bilanBox"></div>
+</dialog>
+
+<script>
+{
+/* ===== L'univers des écritures : chaque écriture a sa prononciation (ph) =====
+   codes : a i o y(=u) e(=é) E(=è) @(=e) u(=ou) O(=on) A(=an) I(=in) W(=oi) WI(=oin) 2(=eu) ;
+   consonnes p b t d k g f v s j m n N(=gn) l r ch, j aussi pour le yod de « ail ».
+   Deux écritures de même code se prononcent pareil : elles ne sont jamais proposées ensemble. */
+const P=a=>a[Math.random()*a.length|0];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const NOPT=[2,2,3,3,4,4],TAG=[0,0,1,1,2,2];
+const IT=[];
+/* w : écriture, ph : prononciation, say : texte donné à la voix, ex : mot exemple ([...] = la partie à repérer) */
+function add(dom,t,w,ph,say,ex){if(IT.some(x=>x.w===w))return;IT.push({dom,t,w,ph,say:say||w,ex:ex||""})}
+
+/* 0. voyelles */
+[["a","a",0,"","ch[a]t"],["i","i",0,"","n[i]d"],["o","o",0,"","vél[o]"],["u","y",0,"","l[u]ne"],["é","e",1,"","ét[é]"],["è","E",1,"ait","m[è]re"]]
+ .forEach(([w,ph,t,s,ex])=>add(0,t,w,ph,s,ex));
+/* 1. syllabes simples consonne + voyelle */
+const C1=[["m","m",0],["l","l",0],["r","r",0],["s","s",0],["f","f",0],["n","n",0],["v","v",1],["p","p",1],["b","b",1],["t","t",1],["d","d",1],["j","j",2],["c","k",2],["g","g",2]];
+const V1=[["a","a",0],["i","i",0],["o","o",0],["u","y",0],["é","e",1],["e","@",1]];
+C1.forEach(([c,cp,ct])=>V1.forEach(([v,vp,vt])=>{
+ if(/[cg]/.test(c)&&!/[aou]/.test(v))return;
+ if(v==="e"&&!/[lmdnrtsj]/.test(c))return;
+ if(c+v==="cu")return;
+ add(1,Math.max(ct,vt),c+v,cp+"-"+vp)}));
+/* 2. syllabes inversées voyelle + consonne (la voix lit un mot qui se prononce pareil) */
+[["al","a-l","halle",0],["ar","a-r","art",0],["or","o-r","or",0],["il","i-l","il",0],["if","i-f","if",1],["ur","y-r","hure",1],["el","E-l","elle",1],["as","a-s","as",1],["os","o-s","os",1],["ic","i-k","hic",2],["op","o-p","hop",2],["ir","i-r","ire",2],["us","y-s","us",2],["of","o-f","off",2],["ip","i-p","hip",2]]
+ .forEach(([w,ph,s,t])=>add(2,t,w,ph,s));
+/* 3. sons voyelles écrits avec plusieurs lettres */
+[["ou","u","ou",0,"l[ou]p"],["on","O","on",0,"mout[on]"],["an","A","an",0,"mam[an]"],["oi","W","oie",0,"r[oi]"],
+ ["in","I","hein",1,"lap[in]"],["eu","2","eux",1,"f[eu]"],["au","o","au",1,"j[au]ne"],["en","A","en",1,"[en]fant"],
+ ["eau","o","eau",2,"chap[eau]"],["ain","I","hein",2,"m[ain]"],["ein","I","hein",2,"p[ein]ture"],["un","I","un",2,"l[un]di"],["ai","E","ait",2,"l[ai]t"],["ei","E","ait",2,"n[ei]ge"],["oin","WI","oint",2,"c[oin]"]]
+ .forEach(([w,ph,s,t,ex])=>add(3,t,w,ph,s,ex));
+/* 4. consonne + son composé */
+const C4=[["m","m",0],["l","l",0],["r","r",0],["s","s",0],["f","f",0],["n","n",0],["v","v",1],["p","p",1],["b","b",1],["t","t",1],["d","d",1]];
+const V4=[["ou","u",0],["on","O",0],["an","A",0],["oi","W",0],["in","I",1],["eu","2",1],["au","o",2]];
+C4.forEach(([c,cp,ct])=>V4.forEach(([v,vp,vt])=>add(4,Math.max(ct,vt),c+v,cp+"-"+vp)));
+/* 5. consonnes composées et lettres qui changent de son */
+[["cha","ch-a","chat",0,"[ch]at"],["cho","ch-o","chaud",0,"[ch]ocolat"],["chou","ch-u","chou",0,"[ch]ou"],["chon","ch-O","chon",1,"cou[ch]on"],
+ ["pha","f-a","fa",1,"élé[ph]ant"],["pho","f-o","faux",1,"[ph]oto"],["phi","f-i","fi",1,"dau[ph]in"],
+ ["qui","k-i","qui",1,"re[qu]in"],["quoi","k-W","quoi",1,"[qu]oi"],["que","k-@","que",1,"pla[qu]e"],
+ ["gui","g-i","gui",2,"[gu]itare"],["gué","g-e","gué",2,"[gu]épard"],["gi","j-i","j'y",2,"[g]irafe"],["gé","j-e","j'ai",2,"[g]éant"],["ge","j-@","je",2,"[g]enou"],
+ ["ce","s-@","ce",2,"[c]erise"],["ci","s-i","si",2,"[c]inéma"],["cé","s-e","ces",2,"[c]éréale"],["ça","s-a","ça",2,"fa[ç]ade"],["çu","s-y","su",2,"re[ç]u"],
+ ["gna","N-a","gna",2,"ga[gn]ant"],["gno","N-o","gno",2,"champi[gn]on"],["ail","a-j","ail",2,"port[ail]"],["ouille","u-j","ouille",2,"gren[ouille]"]]
+ .forEach(([w,ph,s,t,ex])=>add(5,t,w,ph,s,ex));
+/* 6. deux consonnes + voyelle */
+const B6=[["br","b-r",0],["bl","b-l",0],["pr","p-r",0],["pl","p-l",0],["tr","t-r",0],["fr","f-r",0],["dr","d-r",1],["cr","k-r",1],["cl","k-l",1],["gr","g-r",1],["fl","f-l",1],["gl","g-l",2],["vr","v-r",2]];
+const V6=[["a","a",0],["i","i",0],["o","o",0],["u","y",0],["é","e",1],["ou","u",1],["on","O",2],["an","A",2]];
+B6.forEach(([c,cp,ct])=>V6.forEach(([v,vp,vt])=>add(6,Math.max(ct,vt),c+v,cp+"-"+vp)));
+/* 7. syllabes fermées consonne + voyelle + consonne (de vrais petits mots) */
+[["par","p-a-r",0],["tir","t-i-r",0],["mal","m-a-l",0],["sol","s-o-l",0],["mur","m-y-r",0],["bol","b-o-l",0],["fil","f-i-l",0],["vol","v-o-l",0],["dur","d-y-r",0],["sur","s-y-r",0],["bar","b-a-r",0],
+ ["lac","l-a-k",1],["sac","s-a-k",1],["roc","r-o-k",1],["col","k-o-l",1],["cap","k-a-p",1],["pic","p-i-k",1],["car","k-a-r",1],["pur","p-y-r",1],["cor","k-o-r",1],["mer","m-E-r",1],["ver","v-E-r",1],["fer","f-E-r",1],
+ ["bec","b-E-k",2],["sel","s-E-l",2],["sec","s-E-k",2],["nul","n-y-l",2],["bus","b-y-s",2],["tic","t-i-k",2],["fil","f-i-l",2],["mil","m-i-l",2]]
+ .forEach(([w,ph,t])=>add(7,t,w,ph));
+
+/* ressemblance visuelle entre deux écritures (plus c'est petit, plus elles se ressemblent) */
+const CF=new Set("bd db pq qp bp pb dq qd mn nm nu un ft tf lr rl ao oa éè èé eé ée eè èe ij ji ce ec".split(" "));
+function dist(a,b){const n=a.length,m=b.length,D=[];for(let i=0;i<=n;i++)D[i]=[i];for(let j=0;j<=m;j++)D[0][j]=j;
+ for(let i=1;i<=n;i++)for(let j=1;j<=m;j++){const x=a[i-1],y=b[j-1],c=x===y?0:CF.has(x+y)?.4:1;let v=Math.min(D[i-1][j]+1,D[i][j-1]+1,D[i-1][j-1]+c);
+  if(i>1&&j>1&&x===b[j-2]&&a[i-2]===y)v=Math.min(v,D[i-2][j-2]+.5);D[i][j]=v}
+ let d=D[n][m];if([...a].sort().join("")===[...b].sort().join(""))d=Math.min(d,.5);return d}
+
+/* ---------- les îles (types de syllabes) ---------- */
+const DOM=[
+ {n:"Les voyelles",s:"Voyelles",c:"#1d77d8",i:"a",r:"Les voyelles chantent leur son : a, i, o, u, é, è."},
+ {n:"Syllabes simples",s:"Simples",c:"#ff6b4a",i:"ma",r:"Une consonne + une voyelle : m + a → ma. Je fais glisser le son de la consonne jusqu'à la voyelle."},
+ {n:"Syllabes inversées",s:"Inversées",c:"#e94f8a",i:"al",r:"Ici la voyelle vient d'abord : a + l → al. Attention à ne pas lire « la » !"},
+ {n:"Sons ou, on, an…",s:"ou, on, an…",c:"#8a5cd6",i:"ou",r:"Plusieurs lettres pour un seul son : ou, on, an / en, in / ain / ein / un, oi, eu, au / eau, ai / ei."},
+ {n:"Syllabes à son composé",s:"mou, lon…",c:"#f59e0b",i:"mou",r:"Une consonne + un son composé : m + ou → mou ; l + on → lon ; t + oi → toi."},
+ {n:"ch, ph, qu, gu…",s:"ch, ph, qu…",c:"#0ea5e9",i:"ch",r:"ch → chat ; ph se lit f ; qu se lit k ; gu devant e, i se lit g ; g devant e, i se lit j ; c devant e, i et ç se lisent s ; gn → agneau ; ill / ail → fille, ail."},
+ {n:"Deux consonnes",s:"bra, cli…",c:"#2f9e52",i:"bra",r:"Deux consonnes qui se suivent : b + r + a → bra. Attention, « bar » ne se lit pas pareil !"},
+ {n:"Syllabes fermées",s:"par, sol…",c:"#ef4444",i:"par",r:"Consonne + voyelle + consonne : p + a + r → par. On entend bien la dernière consonne."}
+];
+function makeQ(dom,l){const T=TAG[l],pool=IT.filter(x=>x.dom===dom&&x.t<=T);if(!pool.length)return null;const it=P(pool);
+ const others=IT.filter(x=>x.ph!==it.ph&&x.w!==it.w),tri=x=>[x.w,x.ph,x.say];
+ const near=others.map(x=>({x,d:dist(it.w,x.w)+Math.random()*.3})).sort((a,b)=>a.d-b.d).slice(0,10).map(o=>tri(o.x));
+ const same=shuf(others.filter(x=>x.dom===dom&&x.t<=T)).slice(0,12).map(tri);
+ return{dom,l,a:it.w,aph:it.ph,say:it.say,ex:it.ex,near,same,k:dom+"|"+it.w}}
+/* choisit les mauvaises réponses selon le niveau : au hasard dans l'île (facile) → de plus en plus ressemblantes (difficile) */
+function pickOpts(q,l){const n=NOPT[l]-1,out=[],ph=new Set([q.aph]),same=q.same.length?q.same:q.near;
+ const take=x=>{if(x&&out.length<n&&!ph.has(x[1])){out.push(x);ph.add(x[1])}};
+ if(l<=1)shuf(same).forEach(take);
+ else if(l<=3){take(P(q.near.slice(0,3)));shuf(same).forEach(take)}
+ else shuf(q.near.slice(0,n+2)).forEach(take);
+ shuf(q.near).forEach(take);
+ q.opts=shuf([[q.a,q.aph,q.say],...out]);return q}
+const exHTML=ex=>ex.replace(/\[(.+?)\]/,"<b>$1</b>");
+const exWord=ex=>ex.replace(/[\[\]]/g,"");
+
+const $=s=>document.querySelector(s);
+const KEY="sons-lecture",TITLE="L'Archipel des sons";
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const fmt=n=>Math.round(n).toLocaleString("fr-FR");
+const plural=(n,w)=>fmt(n)+" "+w+(n>1?"s":"");
+const LVN=["Découverte","Facile","Moyen","Difficile","Très difficile","Expert"];
+const LVD=["2 écritures bien différentes, les sons les plus simples, beaucoup de temps.","2 écritures, un peu moins de temps.","3 écritures dont une qui ressemble, plus de sons.","3 écritures, moins de temps.","4 écritures qui se ressemblent (b/d, la/al, ou/on…), tous les sons.","4 écritures qui se ressemblent, tous les sons, et il faut être très rapide !"];
+const BASE=[10,20,30,45,65,90],TB=[4,3.5,3,2.6,2.2,1.8];
+const tref=q=>TB[q.l]+.35*NOPT[q.l];
+const sec=x=>(Math.round(x*10)/10).toString().replace(".",",");
+const NI=DOM.length,MIX=NI,REV=NI+1;
+const IS=[...DOM.map(d=>({n:d.n,c:d.c,s:d.i})),{n:"Grand mélange",c:"#8a5cd6",s:"✱",mix:1},{n:"Récif des revanches",c:"#e0483a",rev:1}];
+
+let who=null,S=null,ac=null;
+function load(n){who=n;S=Object.assign({mode:"0",st:{},best:{},dp:{},miss:{},all:false,snd:true,len:15,voice:"",slow:false,font:"s"},LS.get(KEY+":"+n,{}))}
+function save(){if(who){LS.set(KEY+":"+who,S);window.SG&&SG.push()}}
+const ptsOf=s=>Object.values(s.best||{}).reduce((t,o)=>t+Object.values(o).reduce((a,b)=>a+b,0),0);
+function total(){$("#total").textContent=plural(ptsOf(S),"point")}
+const nMiss=()=>Object.keys(S.miss).length;
+const anyStar=j=>Object.values(S.st).some(o=>(o[j]||0)>0);
+const isOpen=i=>i===REV?nMiss()>0:(i===0||S.all||anyStar(i-1));
+const star=on=>`<svg class="st${on?" on":""}" viewBox="0 0 24 24"><use href="#star"/></svg>`;
+function tone(ok,up){if(!S.snd)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime;(up?[523,659,784,1047]:ok?[880,1175]:[320,240]).forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.type="triangle";o.frequency.value=f;g.gain.setValueAtTime(.0001,t+i*.08);g.gain.exponentialRampToValueAtTime(.16,t+i*.08+.015);g.gain.exponentialRampToValueAtTime(.0001,t+i*.08+.18);o.connect(g).connect(ac.destination);o.start(t+i*.08);o.stop(t+i*.08+.22)})}catch(e){}}
+
+/* ---- la voix ---- */
+const SP=window.speechSynthesis||null;let VO=null,spkT=0;
+const frVoices=()=>SP?SP.getVoices().filter(v=>/^fr/i.test(v.lang)):[];
+function pickVoice(){const L=frVoices();
+ VO=(S&&L.find(v=>v.name===S.voice))||L.find(v=>/fr[-_]FR/i.test(v.lang)&&/google|amélie|amelie|audrey|thomas|denise|marie|julie/i.test(v.name))||L.find(v=>/fr[-_]FR/i.test(v.lang))||L[0]||null;
+ const sel=$("#voice");sel.innerHTML=L.length?L.map(v=>`<option value="${v.name.replace(/"/g,"&quot;")}">${v.name.replace(/</g,"&lt;")} (${v.lang})</option>`).join(""):`<option value="">aucune voix française</option>`;if(VO)sel.value=VO.name}
+if(SP){pickVoice();SP.onvoiceschanged=pickVoice}
+function speak(text,cb,rate){
+ let done=false;const fin=()=>{if(done)return;done=true;clearTimeout(spkT);document.querySelectorAll(".spk.on").forEach(b=>b.classList.remove("on"));cb&&cb()};
+ if(!SP||!text){fin();return}
+ try{SP.cancel();document.querySelectorAll(".spk").forEach(b=>b.classList.add("on"));
+  const u=new SpeechSynthesisUtterance(text);u.lang="fr-FR";if(VO)u.voice=VO;u.rate=(rate||.85)*(S&&S.slow?.75:1);u.onend=fin;u.onerror=fin;
+  clearTimeout(spkT);spkT=setTimeout(fin,4500);setTimeout(()=>SP.speak(u),40)}catch(e){fin()}}
+
+/* ---- toile d'araignée ---- */
+function niceMax(v){if(v<=50)return 50;const m=10**Math.floor(Math.log10(v));return Math.ceil(v/m*2)/2*m}
+function radar(now,before){
+ const n=NI,W=520,H=400,cx=W/2,cy=H/2+4,R=128,mx=niceMax(Math.max(...now,1));
+ const pt=(i,v)=>{const a=-Math.PI/2+i*2*Math.PI/n,r=R*Math.min(v/mx,1);return[cx+r*Math.cos(a),cy+r*Math.sin(a)]};
+ const ring=f=>DOM.map((_,i)=>pt(i,mx*f).join(",")).join(" ");
+ let s=`<svg class="radar" viewBox="0 0 ${W} ${H}" role="img" aria-label="Toile d'araignée des points par type de syllabe">`;
+ [.25,.5,.75,1].forEach(f=>s+=`<polygon points="${ring(f)}" fill="none" stroke="currentColor" stroke-opacity=".15"/>`);
+ DOM.forEach((d,i)=>{const [x,y]=pt(i,mx);s+=`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="currentColor" stroke-opacity=".15"/>`;
+  const a=-Math.PI/2+i*2*Math.PI/n,lx=cx+(R+18)*Math.cos(a),ly=cy+(R+18)*Math.sin(a),an=Math.abs(Math.cos(a))<.2?"middle":Math.cos(a)>0?"start":"end";
+  s+=`<text x="${lx.toFixed(1)}" y="${(ly+4).toFixed(1)}" text-anchor="${an}">${d.s}</text>`});
+ s+=`<text x="${cx+4}" y="${cy-R-2}" font-size="10" fill-opacity=".5">${fmt(mx)}</text>`;
+ if(before)s+=`<polygon points="${before.map((v,i)=>pt(i,v).join(",")).join(" ")}" fill="var(--muted)" fill-opacity=".18" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+ s+=`<polygon points="${now.map((v,i)=>pt(i,v).join(",")).join(" ")}" fill="var(--coral)" fill-opacity=".3" stroke="var(--coral)" stroke-width="2.5" stroke-linejoin="round"/>`;
+ now.forEach((v,i)=>{const [x,y]=pt(i,v);s+=`<circle cx="${x}" cy="${y}" r="3.5" fill="var(--coral)"/>`});
+ return s+"</svg>";
+}
+const dpArr=()=>DOM.map((_,i)=>Math.round(S.dp[i]||0));
+function bilanHTML(before,gain){const now=dpArr();
+ return radar(now,before)+(before?`<div class="legend"><span style="--c:var(--muted)">avant</span><span style="--c:var(--coral)">maintenant</span></div>`:"")+
+ `<ul class="dlist">${DOM.map((d,i)=>`<li><span>${d.n}</span><b>${fmt(now[i])}${gain&&gain[i]?` <span class="plus">+${fmt(gain[i])}</span>`:""}</b></li>`).join("")}</ul>`}
+const bdlg=$("#bilanDlg");
+$("#bilanBtn").onclick=()=>{$("#bilanBox").innerHTML=`<p>Les points gagnés pour chaque type de syllabe, depuis le début. Plus la toile est grande et régulière, mieux c'est !</p>`+bilanHTML()+(nMiss()?`<p><b>${plural(nMiss(),"son")}</b> à revoir au Récif des revanches.</p>`:"");try{bdlg.showModal()}catch(e){bdlg.setAttribute("open","")}};
+$("#bilanX").onclick=()=>{try{bdlg.close()}catch(e){bdlg.removeAttribute("open")}};
+
+/* ---- niveau ---- */
+function renderChips(){
+ $("#chips").innerHTML=LVN.map((n,k)=>`<button type="button" class="chip" data-m="${k}" aria-pressed="${S.mode===String(k)}"><i>${k+1}</i>${n}</button>`).join("")+`<button type="button" class="chip cp" data-m="P" aria-pressed="${S.mode==="P"}"><i>↗</i>Progressif</button>`;
+ $("#lvlTxt").textContent=S.mode==="P"?"Commence en Découverte et monte d'un niveau toutes les 3 bonnes réponses d'affilée.":LVD[+S.mode];
+}
+$("#chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;S.mode=b.dataset.m;save();renderChips();renderMap()});
+
+/* ---- carte ---- */
+let mode="";
+function islandSVG(i){const l=IS[i];
+ if(l.rev)return `<svg viewBox="0 0 100 74" aria-hidden="true"><ellipse cx="50" cy="60" rx="46" ry="11" fill="var(--sea2)"/><path d="M10 58 Q16 34 30 40 Q36 22 50 30 Q62 18 72 34 Q86 30 90 58Z" fill="#8c9aa3"/><path d="M22 56 Q28 42 38 46 Q46 34 56 42 Q66 34 76 46 L80 56Z" fill="#a9b6bd"/><line x1="66" y1="34" x2="66" y2="4" stroke="#5b3a22" stroke-width="3"/><path d="M66 4 L88 11 L66 18Z" fill="${l.c}"/><circle cx="40" cy="44" r="10" fill="#fff"/><path d="M35 44a5 5 0 1 1 1.5 3.6" stroke="#11303c" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M33 42.5l1.8 3.6 3.2-2.4" stroke="#11303c" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+ const fs=l.s.length>2?13:l.s.length>1?16:20;
+ return `<svg viewBox="0 0 100 74" aria-hidden="true"><ellipse cx="50" cy="58" rx="47" ry="13" fill="var(--sea2)"/><ellipse cx="50" cy="52" rx="43" ry="15" fill="#e9bd62"/><ellipse cx="50" cy="48" rx="40" ry="12" fill="#f7d58b"/><path d="M22 48 Q48 6 78 48Z" fill="#2f8f4a"/><path d="M30 47 Q47 16 64 47Z" fill="#4cb866"/><line x1="70" y1="44" x2="70" y2="10" stroke="#5b3a22" stroke-width="3"/><path d="M70 10 L92 17 L70 24Z" fill="${l.c}"/><circle cx="46" cy="37" r="12.5" fill="#fff"/><text x="46" y="${37+fs*.35}" text-anchor="middle" font-family="Andika,Baloo 2,sans-serif" font-weight="700" font-size="${fs}" fill="#11303c">${l.s}</text></svg>`}
+const LOCK=`<svg class="lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" fill="#11303c"/><path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="#11303c" stroke-width="2.5" fill="none"/></svg>`;
+function renderMap(){
+ const m=$("#map"),mob=m.clientWidth<560;mode=mob?"m":"d";
+ const n=IS.length,cols=mob?2:4,rows=Math.ceil(n/cols),W=mob?400:1000,rh=mob?150:175,H=rows*rh;
+ const P_=IS.map((_,j)=>{const r=Math.floor(j/cols),c0=j%cols,c=r%2?cols-1-c0:c0;return[(c+.5)*W/cols,(r+.5)*rh+(mob?0:(c%2?14:-14))]});
+ m.style.aspectRatio=`${W}/${H}`;
+ let d=`M${P_[0][0]} ${P_[0][1]}`;for(let j=1;j<=MIX;j++){const [x0,y0]=P_[j-1],[x1,y1]=P_[j];d+=Math.abs(y0-y1)<40?` Q${(x0+x1)/2} ${Math.min(y0,y1)-30} ${x1} ${y1}`:` L${x1} ${y1}`}
+ const waves=Array.from({length:rows*4},(_,k)=>`<path d="M${(k*197)%W} ${(k*131+60)%H} q10 -8 20 0 t20 0" stroke="rgba(255,255,255,.45)" stroke-width="3" fill="none" stroke-linecap="round"/>`).join("");
+ const sm=S.st[S.mode]||{};
+ m.innerHTML=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${waves}<path d="${d}" stroke="rgba(255,255,255,.85)" stroke-width="5" stroke-dasharray="4 14" stroke-linecap="round" fill="none"/></svg>`+
+ IS.map((l,i)=>{const o=isOpen(i),s=sm[i]||0;
+  const extra=l.rev?(o?`<span class="rev">${plural(nMiss(),"son")} à revoir</span>`:""):`<span class="stars">${[0,1,2].map(k=>star(k<s)).join("")}</span>`;
+  const lab=l.rev?(o?`${l.n} : ${plural(nMiss(),"son")} à revoir`:`${l.n} : vide pour l'instant`):`Île ${i+1} : ${l.n}${o?", "+s+" étoile"+(s>1?"s":"")+" à ce niveau":", fermée"}`;
+  return `<button class="isl ${o?"":"locked"}" style="left:${P_[i][0]/W*100}%;top:${P_[i][1]/H*100}%;--d:${i}" data-i="${i}" aria-label="${lab}">${islandSVG(i)}${o?"":LOCK}<b>${l.n}</b>${extra}</button>`}).join("");
+ total();
+}
+$("#map").addEventListener("click",e=>{const b=e.target.closest(".isl");if(!b)return;const i=+b.dataset.i;
+ if(!isOpen(i)){$("#introTxt").textContent=i===REV?"Le Récif des revanches est vide : les sons que tu rates viendront s'y échouer, pour que tu prennes ta revanche.":"Cette île est encore fermée ! Gagne au moins une étoile sur l'île d'avant pour l'ouvrir.";return}intro(i)});
+new ResizeObserver(()=>{if(!S)return;if(($("#map").clientWidth<560?"m":"d")!==mode)renderMap()}).observe($("#map"));
+
+/* ---- jeu ---- */
+let G=null,raf=0,tmo=0;
+function show(v){document.body.classList.toggle("playing",v==="play");["who","map","play"].forEach(x=>$("#v"+x[0].toUpperCase()+x.slice(1)).classList.toggle("hidden",v!==x));window.scrollTo(0,0)}
+function bubble(t){$("#bubble").textContent=t}
+function stop(){cancelAnimationFrame(raf);clearTimeout(tmo);try{SP&&SP.cancel()}catch(e){}}
+const SPKB=`<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#spk"/></svg>`;
+function intro(i){
+ stop();const rev=i===REV,Pm=S.mode==="P"&&!rev,lvl=Pm?0:+S.mode;
+ G={i,rev,P:Pm,mode:rev?"R":S.mode,lvl,maxL:lvl,N:S.len,n:0,ok:0,pts:0,ecl:0,rap:0,times:[],wrong:[],pending:[],streak:0,last:"",asked:new Set(),q:null,lock:true,phase:"intro",before:dpArr(),gain:DOM.map(()=>0)};
+ if(rev)G.N=Math.min(S.len,Math.max(1,nMiss()*2));
+ show("play");bar();const l=IS[i];
+ $("#stage").innerHTML=`<span class="tag" style="background:${l.c}">${rev?"":"Île "+(i+1)+" · "}${l.n}</span><h2>${rev?"Prends ta revanche !":Pm?"Mode progressif":"Niveau "+(lvl+1)+" : "+LVN[lvl]}</h2>
+ ${i<NI?`<div class="rule"><b>Ce qu'on apprend</b>${DOM[i].r}</div>`:""}
+ ${SP?"":`<p class="nospeech">Cet appareil ne sait pas parler (pas de synthèse vocale). Essaie avec un autre navigateur, ou demande à un adulte de lire les sons.</p>`}
+ <p>${rev?"Voici les sons que tu as ratés. Réussis chacun rapidement pour le faire disparaître du récif.":l.mix?"Tous les sons mélangés : montre que tu sais tout lire !":""} <b>${G.N} sons.</b> Écoute bien, puis touche la bonne écriture le plus vite possible. Le gros haut-parleur (ou la barre Espace) fait réécouter. La barre jaune, c'est la zone <b>Éclair</b> : ×3 points !</p>
+ <div class="row" style="justify-content:center"><button class="btn" id="go" type="button">C'est parti !</button></div>`;
+ $("#go").onclick=()=>{try{SP&&SP.speak(new SpeechSynthesisUtterance(" "))}catch(e){}countdown()};$("#go").focus();
+ bubble(rev?"On ne lâche rien : c'est en recommençant qu'on apprend à lire !":"Ouvre grand les oreilles, puis lance-toi !");
+}
+function bar(){$("#pbar").style.width=(G.n/G.N*100)+"%";$("#count").textContent=`${Math.min(G.n+1,G.N)} / ${G.N}`;$("#live").textContent=plural(G.pts,"pt");
+ const b=$("#lvBadge");b.textContent=G.rev?"Revanche":(G.P?"↗ ":"")+LVN[G.lvl]+(G.P&&G.lvl<5?` · ${"●".repeat(G.streak)}${"○".repeat(3-G.streak)}`:"");b.className="lv"+(G.P?" p":"");b.style.background=G.rev?"var(--ko)":""}
+function countdown(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}G.phase="count";let k=3;
+ const step=()=>{if(!G||G.phase!=="count")return;if(k===0){next();return}$("#stage").innerHTML=`<div class="count" aria-live="assertive">${k}</div>`;k--;tmo=setTimeout(step,550)};step();bubble("Écoute bien…")}
+function fromMiss(m){const q=JSON.parse(JSON.stringify(m.q));q.k=m.k;q.fromMiss=true;if(!G.rev)q.l=G.lvl;return pickOpts(q,q.l)}
+function draw(){
+ const due=G.pending.findIndex(p=>p.at<=G.n);if(due>=0){const p=G.pending.splice(due,1)[0];return fromMiss({q:p.q,k:p.q.k})}
+ const now=Date.now();
+ if(G.rev){const ks=Object.keys(S.miss);if(!ks.length)return null;let k=P(ks);for(let t=0;t<6&&k===G.last&&ks.length>1;t++)k=P(ks);return fromMiss(Object.assign({k},S.miss[k]))}
+ const cand=Object.keys(S.miss).filter(k=>!G.asked.has(k)&&S.miss[k].due<=now&&(G.i===MIX||S.miss[k].q.dom===G.i));
+ if(cand.length&&Math.random()<.3){const k=P(cand);G.asked.add(k);return fromMiss(Object.assign({k},S.miss[k]))}
+ let q;for(let t=0;t<15;t++){q=makeQ(G.i===MIX?Math.floor(Math.random()*NI):G.i,G.lvl);if(q&&q.k!==G.last&&!G.asked.has(q.k))break}
+ if(!q)return null;G.asked.add(q.k);return pickOpts(q,G.lvl);
+}
+function startClock(q){if(!G||G.q!==q||G.lock||G.run)return;G.run=true;G.t0=performance.now();const tb=$("#tb"),T=tref(q);
+ const tick=()=>{if(!G||G.lock||G.q!==q)return;const t=(performance.now()-G.t0)/1000;tb.style.width=Math.min(100,t/(2*T)*100)+"%";tb.style.background=t<=T?"var(--gold)":t<=2*T?"var(--coral)":"var(--muted)";raf=requestAnimationFrame(tick)};
+ raf=requestAnimationFrame(tick)}
+function next(){
+ stop();if(G.n>=G.N){end();return}
+ const q=draw();if(!q){G.N=G.n;end();return}
+ G.q=q;G.last=q.k;G.lock=false;G.run=false;G.phase="q";bar();
+ const T=tref(q),col=G.rev?IS[REV].c:DOM[q.dom].c,exOk=q.ex&&q.l<4;
+ $("#stage").innerHTML=`<span class="tag" style="background:${col}">${G.rev?"Revanche · ":G.i===MIX?"Mélange · ":""}${DOM[q.dom].n}${q.fromMiss&&!G.rev?" · à revoir":""}</span>
+ <div class="listen"><button type="button" class="spk" id="spkBtn" aria-label="Réécouter le son (barre Espace)">${SPKB}</button>${exOk?`<button type="button" class="exb" id="exb">${SPKB}Un mot</button>`:""}</div>
+ <p class="ask">Comment s'écrit ce que tu entends ?</p>
+ <div class="timer" aria-hidden="true"><i id="tb"></i></div>
+ <div class="tlbl" aria-hidden="true"><span>Éclair : moins de ${sec(T)} s</span><span>Rapide : moins de ${sec(2*T)} s</span></div>
+ <div class="opts sons" id="opts">${q.opts.map((o,k)=>`<button type="button" class="opt rd" data-k="${k}"><i>${k+1}</i>${o[0]}</button>`).join("")}</div>
+ <div class="fb" id="fb"></div>`;
+ $("#opts").addEventListener("click",e=>{const b=e.target.closest(".opt");if(b)choose(+b.dataset.k)});
+ $("#spkBtn").onclick=()=>speak(q.say,()=>startClock(q));
+ if(exOk)$("#exb").onclick=()=>speak(exWord(q.ex),()=>startClock(q),.9);
+ if(G.n===0)bubble("Écoute, puis touche la bonne écriture (ou tape 1, 2, 3, 4). Le haut-parleur fait réécouter.");
+ G.t0=performance.now();
+ speak(q.say,()=>startClock(q));
+}
+function choose(k){
+ if(!G||G.phase!=="q"||G.lock)return;
+ const q=G.q,t=G.run?(performance.now()-G.t0)/1000:0,pick=q.opts[k],ok=pick[0]===q.a,T=tref(q),now=Date.now();
+ G.lock=true;cancelAnimationFrame(raf);G.n++;
+ document.querySelectorAll("#opts .opt").forEach((b,j)=>{b.disabled=true;if(q.opts[j][0]===q.a)b.classList.add("good");else if(j===k)b.classList.add("bad")});
+ const fb=$("#fb"),exl=q.ex?`<div class="exl">comme dans <span class="rd">${exHTML(q.ex)}</span></div>`:"";
+ if(ok){
+  const tier=t<=T?0:t<=2*T?1:2,mult=[3,2,1][tier],p=BASE[q.l]*mult;
+  G.pts+=p;G.ok++;G.times.push(t);if(tier===0)G.ecl++;if(tier===1)G.rap++;
+  S.dp[q.dom]=(S.dp[q.dom]||0)+p;G.gain[q.dom]+=p;
+  const m=S.miss[q.k];if(m){if(tier<2){m.n--;m.due=now+(m.n>0?864e5:0);if(m.n<=0)delete S.miss[q.k]}else m.due=now+36e5}
+  let up=false;if(G.P){G.streak++;if(G.streak>=3){G.streak=0;if(G.lvl<5){G.lvl++;G.maxL=Math.max(G.maxL,G.lvl);up=true}}}
+  fb.innerHTML=`<span class="tier t${tier}">${["Éclair !","Rapide !","Juste !"][tier]} +${p}</span><small>${sec(t)} s</small>${exl}`;
+  save();bar();tone(true,up);
+  if(up){$("#stage").insertAdjacentHTML("beforeend",`<div class="up" aria-live="assertive"><div>Niveau supérieur !<small>${LVN[G.lvl]}</small></div></div>`);bubble("Trois d'affilée : tu montes au niveau "+LVN[G.lvl]+" !")}
+  else bubble(tier===0?P(["Bien lu !","Comme l'éclair !","Tu le reconnais tout de suite !","Super oreille !"]):tier===1?"Juste et rapide. Encore un peu plus vite ?":"C'est juste ! La prochaine fois, essaie de répondre sans hésiter.");
+  tmo=setTimeout(next,up?1300:q.ex?1100:750);
+ }else{
+  G.streak=0;G.wrong.push(q);
+  S.miss[q.k]={q:{dom:q.dom,l:q.l,a:q.a,aph:q.aph,say:q.say,ex:q.ex,near:q.near,same:q.same},n:2,due:now};
+  if(!G.rev){if(G.n+2<=G.N)G.pending.push({q,at:G.n+2});if(G.n+5<=G.N)G.pending.push({q,at:G.n+5})}
+  fb.innerHTML=`<div class="rule"><b>Il fallait choisir : <span class="rd">${q.a}</span></b>${exl}
+   <div class="row"><button type="button" class="sbtn" data-s="g">${SPKB}« ${q.a} »</button><button type="button" class="sbtn" data-s="b">${SPKB}« ${pick[0]} » se lit…</button>${q.ex?`<button type="button" class="sbtn" data-s="e">${SPKB}${exWord(q.ex)}</button>`:""}</div></div>
+   <div class="row" style="justify-content:center;margin-top:12px"><button class="btn" id="cont" type="button">J'ai compris</button></div>`;
+  fb.querySelectorAll(".sbtn").forEach(b=>b.onclick=()=>{const s=b.dataset.s;speak(s==="g"?q.say:s==="b"?pick[2]:exWord(q.ex),null,s==="e"?.9:.85)});
+  save();bar();tone(false);bubble("Pas grave ! Écoute la différence : ce son va revenir.");
+  setTimeout(()=>{if(G&&G.phase==="wait"&&G.q===q)speak(q.say)},450);
+  G.phase="wait";const c=$("#cont");c.onclick=()=>{if(G&&G.phase==="wait")next()};setTimeout(()=>{try{c.focus()}catch(e){}},50);
+ }
+}
+document.addEventListener("keydown",e=>{
+ if(!G||e.defaultPrevented||$("#vPlay").classList.contains("hidden")||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(G.phase==="q"&&/^[1-4]$/.test(e.key)){const k=+e.key-1;if(G.q&&k<G.q.opts.length){e.preventDefault();choose(k)}}
+ else if(G.phase==="q"&&(e.key===" "||e.key==="r"||e.key==="R")){e.preventDefault();const q=G.q;speak(q.say,()=>startClock(q))}
+});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&G&&G.phase==="q"&&!G.lock)G.t0=performance.now()});
+function end(){
+ stop();G.phase="end";G.lock=true;
+ const N=G.N||1,acc=G.ok/N,score=Math.round(G.pts*acc),i=G.i,m=G.mode;
+ const s=acc>=.95&&G.ecl/N>=.6?3:acc>=.85?2:acc>=.6?1:0;
+ S.best[m]=S.best[m]||{};const prev=S.best[m][i]||0;if(score>prev)S.best[m][i]=score;
+ if(!G.rev){S.st[m]=S.st[m]||{};S.st[m][i]=Math.max(S.st[m][i]||0,s)}
+ save();total();
+ $("#pbar").style.width="100%";$("#count").textContent="Terminé !";$("#live").textContent=plural(score,"pt");
+ const avg=G.times.length?G.times.reduce((a,b)=>a+b,0)/G.times.length:0;
+ const seen=new Set(),redo=G.wrong.filter(q=>{if(seen.has(q.k))return false;seen.add(q.k);return true});
+ const l=IS[i],nxt=!G.rev&&i+1<REV;
+ const title=G.rev?(nMiss()?"Bonne revanche !":"Récif nettoyé !"):s===3?"Lecture éclair !":s===2?"Très bien lu !":s===1?"Île explorée !":"Continue de t'entraîner !";
+ $("#stage").innerHTML=`<span class="tag" style="background:${l.c}">${l.n} · ${G.rev?"Revanche":G.P?"Progressif":LVN[G.lvl]}</span><h2>${title}</h2>
+ ${G.rev?"":`<div class="big">${[0,1,2].map(k=>star(k<s)).join("")}</div>`}
+ <div class="score">${fmt(score)}</div>
+ <p class="calc">${fmt(G.pts)} points × ${Math.round(acc*100)} % de réussite${score>prev&&prev>0?" · <b>Nouveau record !</b>":prev>0?" · record : "+fmt(prev):""}</p>
+ <div class="stats"><div><b>${G.ok}/${N}</b><span>justes</span></div><div><b>${G.ecl}</b><span>en Éclair</span></div><div><b>${G.rap}</b><span>rapides</span></div><div><b>${avg?sec(avg):"–"} s</b><span>temps moyen</span></div>${G.P?`<div><b>${G.maxL+1}</b><span>niveau atteint (${LVN[G.maxL]})</span></div>`:""}</div>
+ <h3 style="margin:8px 0 4px">Mes points par type de syllabe</h3>${bilanHTML(G.before,G.gain)}
+ ${redo.length?`<div class="redo" style="margin-top:14px"><b>À retravailler (ces sons reviendront) :</b>${redo.map(q=>`<span class="ri"><span class="rd">${q.a}</span>${q.ex?` (<span class="rd">${exHTML(q.ex)}</span>)`:""}</span>`).join("")}</div>`:""}
+ <div class="row"><button class="btn soft" id="again" type="button">Rejouer</button><button class="btn soft" id="toMap" type="button">La carte</button>${nxt&&isOpen(i+1)?`<button class="btn" id="nextIsl" type="button">Île suivante →</button>`:""}${!G.rev&&nMiss()?`<button class="btn" id="toRev" type="button">Prendre ma revanche</button>`:""}</div>`;
+ bubble(G.rev?(nMiss()?"Encore "+plural(nMiss(),"son")+" sur le récif. Reviens bientôt !":"Plus rien sur le récif : bravo !"):s===3?"Bravo ! Tu lis ces sons sans hésiter. Essaie le niveau au-dessus.":s===2?"Super ! Pour 3 étoiles : presque tout juste, et au moins 60 % en Éclair.":s===1?"Bien ! Rejoue : chaque série rend ta lecture plus rapide.":"Essaie un niveau plus facile d'abord : la vitesse vient avec la justesse.");
+ tone(s>0||G.rev,s===3);
+ $("#again").onclick=()=>intro(i);$("#toMap").onclick=()=>{G=null;renderMap();show("map")};
+ if($("#nextIsl"))$("#nextIsl").onclick=()=>intro(i+1);if($("#toRev"))$("#toRev").onclick=()=>intro(REV);
+}
+$("#back").onclick=()=>{stop();G=null;renderMap();show("map")};
+
+/* ---- parents ---- */
+function applyFont(){document.body.classList.toggle("cursive",S&&S.font==="c")}
+function syncOpts(){$("#all").checked=S.all;$("#snd").checked=S.snd;$("#len").value=String(S.len);$("#slow").checked=!!S.slow;$("#font").value=S.font||"s";applyFont();if(SP)pickVoice()}
+$("#all").onchange=e=>{S.all=e.target.checked;save();renderMap()};
+$("#snd").onchange=e=>{S.snd=e.target.checked;save()};
+$("#len").onchange=e=>{S.len=+e.target.value;save()};
+$("#slow").onchange=e=>{S.slow=e.target.checked;save()};
+$("#font").onchange=e=>{S.font=e.target.value;save();applyFont()};
+$("#voice").onchange=e=>{S.voice=e.target.value;save();pickVoice()};
+$("#testV").onclick=()=>speak("ou… on… an… cha… bra");
+const dlg=$("#zeroDlg");
+function askZero(){$("#zeroP").textContent=(who?who+", es-tu":"Es-tu")+" sûr de vouloir remettre tous tes scores à 0 ?";try{dlg.showModal()}catch(e){dlg.setAttribute("open","")}$("#zeroNo").focus()}
+const closeDlg=()=>{try{dlg.close()}catch(e){dlg.removeAttribute("open")}};
+$("#zeroNo").onclick=closeDlg;
+$("#zeroYes").onclick=()=>{S.st={};S.r=Date.now();S.best={};S.dp={};S.miss={};save();closeDlg();stop();G=null;show("map");renderMap()};
+$("#reset").onclick=askZero;$("#zeroBtn").onclick=askZero;
+
+/* ---- joueurs ---- */
+function renderWho(){const box=$("#players");box.textContent="";
+ LS.get("sg-joueurs",[]).forEach(n=>{const b=document.createElement("button");b.type="button";b.className="pbtn";const t=document.createElement("span");t.textContent=n;const s=document.createElement("small");s.textContent=plural(ptsOf(LS.get(KEY+":"+n,{})),"point");b.append(t,s);b.onclick=()=>pick_(n);box.append(b)});
+ $("#whoTxt").textContent=box.children.length?"Clique sur ton prénom, ou écris-le si c'est ta première fois.":"Écris ton prénom : tes points seront gardés rien que pour toi.";$("#nm").value=""}
+function pick_(n){load(n);window.SG&&SG.sync();try{localStorage.setItem("sg-joueur",n)}catch(e){}
+ $("#whoBtn").textContent=n+" · changer";$("#whoBtn").classList.remove("hidden");$("#zeroBtn").classList.remove("hidden");syncOpts();renderChips();show("map");renderMap()}
+$("#whoF").onsubmit=e=>{e.preventDefault();let n=$("#nm").value.trim().replace(/\s+/g," ").slice(0,20);if(!n){$("#nm").focus();return}
+ n=n.charAt(0).toUpperCase()+n.slice(1);const list=LS.get("sg-joueurs",[]),f=list.find(x=>x.toLowerCase()===n.toLowerCase());if(f)n=f;else{list.push(n);list.sort((a,b)=>a.localeCompare(b,"fr"));LS.set("sg-joueurs",list)}pick_(n)};
+$("#whoBtn").onclick=()=>{stop();G=null;renderWho();show("who")};
+window.SG&&SG.init({game:KEY,title:TITLE,unit:"points",max:0,keys:["st","best","dp"],total:()=>ptsOf(S),who:()=>who,state:()=>S,apply:()=>{LS.set(KEY+":"+who,S);total();try{if(!document.querySelector("#vMap").classList.contains("hidden"))renderMap()}catch(e){}},names:()=>{try{if(!document.querySelector("#vWho").classList.contains("hidden"))renderWho()}catch(e){}}});
+renderWho();show("who");
+}
+</script>
+</body>
+</html>
